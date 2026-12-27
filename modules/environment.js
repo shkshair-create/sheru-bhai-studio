@@ -238,3 +238,41 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  const sync=()=>{S.environment=estateBlue?night18:day18;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=estateBlue?1.08:.97;glass18.emissiveIntensity=estateBlue?.48:.09;const restore=document.querySelector('#studio-photo-background button');if(!restore||restore.disabled)S.background=S.environment};estateMood.addEventListener('click',sync);sync();
  const clear=document.querySelector('#studio-photo-background button');clear?.addEventListener('click',sync);
 })();
+
+// Environment batch 19: facade depth and photographic skies.
+(()=>{
+ const root=new T.Group();root.name='Batch 19 facade';S.add(root);
+ const cut=M(0xb6a78d,.9), coping=M(0x817466,.92), bronze=M(0x514337,.62,.22), jamb=M(0x8b7964,.95), steel=M(0x505761,.78,.16);
+ const b=(name,x,y,z,w,h,d,m)=>{const o=B(x,y,z,w,h,d,m,root);o.name=name;return o};
+ // Projecting base course and belt course separate the two stories.
+ for(const x of [-8.1,8.1])for(const [y,h,d] of [[.26,.34,.26],[2.52,.15,.20]])b('Facade stone course',x,y,-8.40,7.75,h,d,cut);
+ // Parapet overhang and drip edge cast a narrow shadow on the wings.
+ for(const x of [-8.1,8.1])for(const [y,h,d] of [[5.025,.14,.40],[5.135,.08,.54]])b('Parapet coping',x,y,-8.55,7.89,h,d,coping);
+ // Offset window surrounds with projected sills create actual reveal depth.
+ for(const x of [-10,-8,-6,6,8,10])for(const y of [1.25,3.65]){
+  b('Stone lintel',x,y+.957,-8.19,1.65,.112,.23,cut);b('Drip sill',x,y-.964,-8.13,1.66,.10,.38,cut);
+  for(const n of [-1,1])b('Window jamb',x+n*.755,y,-8.23,.083,1.8,.21,jamb);
+ }
+ // Portico's fascia and bronze door frame are separate from the flat sign wall.
+ b('Portico fascia',0,2.66,-5.16,8.75,.135,.21,cut);
+ for(const n of [-1,1])b('Bronze portal jamb',n*1.095,1.12,-7.79,.07,2.24,.12,bronze);
+ b('Bronze portal head',0,2.255,-7.79,2.26,.10,.13,bronze);
+ // Introduce roof setbacks and mechanical crowns to the original distant blocks.
+ const towers=S.children.filter(o=>o.isMesh&&o.position.z<=-31&&o.position.z>=-33&&o.scale.z===2.5);
+ for(let i=0;i<towers.length;i+=2){const t=towers[i],x=t.position.x,z=t.position.z,y=t.position.y+t.scale.y/2;
+  b('Skyline setback',x+.16,y+.20,z,1.64,.44,1.98,steel);if(i%4===0)b('Skyline mechanical crown',x+.36,y+.56,z,.76,.34,1.23,steel);
+ }
+ // Poly Haven CC0 captures; original procedural sky remains an offline fallback.
+ const ids=['qwantani_sunset_puresky','qwantani_dusk_1_puresky'], maps=[null,null], pending=[false,false];
+ const canShow=()=>{const look=document.querySelector('#studio-render-preset')?.value, weather=document.querySelector('#studio-weather-mode')?.value, photo=document.querySelector('#studio-photo-background button');return (!look||look==='estate')&&(!weather||weather==='clear')&&(!photo||photo.disabled)};
+ let loader;const prepare=(i)=>{if(pending[i]||maps[i])return;pending[i]=true;
+  loader??=import('https://esm.sh/three@0.160.0/examples/jsm/loaders/RGBELoader.js?bundle').then(({RGBELoader})=>new RGBELoader());
+  const id=ids[i];loader.then(l=>l.loadAsync('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/'+id+'_1k.hdr')).then(map=>{
+   map.mapping=T.EquirectangularReflectionMapping;map.name=id;maps[i]=map;
+  }).catch(()=>{});
+ };
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);
+  root.visible=document.querySelector('#studio-render-preset')?.value!=='green';
+  const i=estateBlue?1:0;if(canShow()){prepare(i);if(maps[i]){S.background=maps[i];S.environment=maps[i]}}
+ };
+})();
