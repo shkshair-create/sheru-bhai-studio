@@ -173,6 +173,17 @@ export function createAudioLane() {
     woodKnock(position={}) { voice('triangle',211,89,0.15,0.15,0,false,{position}); },
     softImpact(position={}) { voice('sine',110,37,0.31,0.21,0,false,{position}); },
     suspenseRise(position={}) { voice('triangle',92,173,0.92,0.13,0,false,{position}); },
+    radioClick(position={}) { voice('noise',2100,360,0.12,0.13,0,false,{position}); },
+    dispatchTone(position={}) { voice('sine',540,730,0.27,0.105,0,false,{position}); },
+    garageRattle(position={}) { voice('noise',980,245,0.55,0.14,0,false,{position}); },
+    walkieStatic(position={}) { voice('noise',1530,1400,0.32,0.12,0,false,{position}); },
+    streetSignal(position={}) { voice('triangle',810,650,0.18,0.095,0,false,{position}); },
+    policeSiren(position={}) {
+      for(let i=0;i<2;i++) {
+        voice('triangle',475,925,.52,.115,i*.98,false,{position,duck:true});
+        voice('triangle',925,480,.58,.105,i*.98+.41,false,{position,duck:true});
+      }
+    },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
