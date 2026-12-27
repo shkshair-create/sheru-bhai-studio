@@ -74,13 +74,31 @@ export function createAudioLane() {
       voice('triangle',root,root*.99,.32,.15);
       voice('triangle',root*1.25,root*1.24,.32,.09);
     },
-    footstep(character=0){
+    footstep(character=0, surface='stone'){
       const [pitch,texture]=feet[character]||feet[0];
       voice('sine',pitch,pitch*.62,.105,.19);
-      voice('noise',texture,texture*.57,.146,.25);
+      const scale = surface === 'grass' ? .63 : surface === 'wood' ? 1.32 : 1;
+      const variation = .91 + Math.random()*.18;
+      voice('noise',texture*scale*variation,texture*scale*.57,.146,surface === 'grass' ? .16 : .25);
     },
     startAmbience(){if(!wind) wind=voice('noise',280,420,1,.16,0,true);}, stopAmbience,
-    bird(){voice('sine',2340,3420,.14,.05);voice('sine',3100,2200,.17,.038,.19);},
+    bird(call='chirp') {
+      const low=call==='coo';
+      voice('sine',low?410:2340,low?540:3420,low?.23:.14,.05);
+      voice('sine',low?560:3100,low?390:2200,low?.29:.17,.038,low?.27:.19);
+    },
+    doorCreak(closing=false) {
+      voice('triangle',260,closing?145:460,.48,.08);
+      voice('noise',820,400,.35,.095);
+      if(closing) voice('sine',100,54,.12,.15,.43);
+    },
+    uiClick() { voice('triangle',1100,620,.075,.08); },
+    tireSkid() { voice('noise',1800,530,.52,.17); voice('triangle',490,300,.31,.045); },
+    landing(weight=1) {
+      const w=Number.isFinite(weight)?Math.max(.25,Math.min(1,weight)):1;
+      voice('sine',85,38,.24,.27*w);
+      voice('noise',510,125,.21,.2*w);
+    },
     whoosh(){voice('noise',380,2400,.19,.35);voice('noise',2200,270,.29,.29,.12);},
     stop(){stopEngine();stopAmbience();rotor?.forEach(fade);rotor=null;fade(fountain);fountain=null;}
   };
