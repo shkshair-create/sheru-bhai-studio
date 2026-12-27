@@ -129,20 +129,34 @@ const sheruImportedCharacter=(()=>{
  const aliases={...core};for(const [slot,names] of Object.entries(limb))for(const [n,short] of [['left','l'],['right','r']])aliases[slot+short]=names.flatMap(x=>[n+x,x+n,short+x,x+short]);
  function detect(input,override={}){
   const root=input?.scene??input;if(!root?.traverse)throw new TypeError('Pass a loaded glTF scene or Object3D');
-  const skins=[],bones=new Set();root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton?.bones){skins.push(o);for(const b of o.skeleton.bones)if(b?.isBone)bones.add(b)}});
-  const by=new Map();for(const b of bones){const n=norm(b.name);if(!by.has(n))by.set(n,b);else by.set(n,null)}
-  const mapping={},used=new Set();for(const slot of Object.keys(aliases)){if(override[slot]==null)continue;const b=by.get(norm(override[slot]));if(b&&!used.has(b)){mapping[slot]=b;used.add(b)}}for(const [slot,names] of Object.entries(aliases)){if(override[slot]!=null)continue;const b=names.map(n=>by.get(n)).find(x=>x&&!used.has(x));if(b){mapping[slot]=b;used.add(b)}}
-  return {root,skins,mapping,boneCount:bones.size};
+  const skins=[],groups=[];root.traverse(o=>{if(!o.isSkinnedMesh||!o.skeleton?.bones)return;skins.push(o);const bones=o.skeleton.bones.filter(b=>b?.isBone);if(!bones.length)return;const set=new Set(bones),related=groups.filter(g=>bones.some(b=>g.has(b)));for(const g of related){for(const b of g)set.add(b);groups.splice(groups.indexOf(g),1)}groups.push(set)});
+  const aliases13={...aliases,hips:[...aliases.hips,'cog','pelvisbone'],head:[...aliases.head,'headbone','headjnt'],jaw:[...aliases.jaw,'lowerjaw','chinbone']};
+  for(const side of ['l','r']){const sideword=side==='l'?'left':'right';for(const [role,names] of Object.entries({thigh:['femur','thighjoint'],shin:['tibia','knee','shinjoint'],arm:['humerus','shoulderarm'],elbow:['ulna','elbow','forearmjoint']}))aliases13[role+side]=[...aliases[role+side],...names.flatMap(x=>[sideword+x,x+sideword,side+x,x+side])]}
+  const clean=name=>norm(String(name||'').split(/[/\\]/).pop()).replace(/^(armature|skeleton|bip0*1|def|bn|jnt)(?=[a-z])/,'').replace(/(?:joint|jnt|bone)$/,'');
+  const ids=(name)=>[norm(name),clean(name)];
+  const recognized=new Set(Object.values(aliases13).flat().flatMap(ids));
+  groups.sort((a,b)=>score(b)-score(a));function score(g){let hits=0;for(const b of g)if(ids(b.name).some(x=>recognized.has(x)))hits++;return hits}
+  const bones=groups[0]||new Set(), exact=new Map(), canonical=new Map();
+  function add(index,key,b){if(!key)return;if(!index.has(key))index.set(key,b);else if(index.get(key)!==b)index.set(key,null)}
+  for(const b of bones){add(exact,String(b.name||'').toLowerCase(),b);for(const key of ids(b.name))add(canonical,key,b)}
+  const mapping={},used=new Set(),ambiguous=new Set(),rejected=[];
+  function assign(slot,b){if(b&&!used.has(b)){mapping[slot]=b;used.add(b)}}
+  function resolve(name){const key=String(name).toLowerCase();if(exact.has(key))return exact.get(key);for(const n of ids(name))if(canonical.has(n)){const b=canonical.get(n);if(b)return b;ambiguous.add(n)}return null}
+  for(const slot of Object.keys(aliases13))if(override[slot]!=null)assign(slot,resolve(override[slot]));
+  for(const [slot,names] of Object.entries(aliases13))if(override[slot]==null)for(const name of names){const b=resolve(name);if(b&&!used.has(b)){assign(slot,b);break}}
+  function descends(child,parent){for(let n=child.parent;n;n=n.parent)if(n===parent)return true;return false}
+  for(const side of ['l','r'])for(const [lower,upper] of [['shin','thigh'],['elbow','arm']]){const a=lower+side,b=upper+side;if(mapping[a]&&mapping[b]&&override[a]==null&&!descends(mapping[a],mapping[b])){delete mapping[a];rejected.push(a)}}
+  return {root,skins,mapping,boneCount:bones.size,discovery:{skeletonGroups:groups.length,ambiguous:[...ambiguous],rejected}};
  }
  function bind(input,three,options={}){
-  const {root,skins,mapping,boneCount}=detect(input,options.map),entries={},targets=[];
+  const {root,skins,mapping,boneCount,discovery}=detect(input,options.map),entries={},targets=[];
   root.updateWorldMatrix(true,true);const basis=root.getWorldQuaternion(new three.Quaternion());
   const x=new three.Vector3(1,0,0),y=new three.Vector3(0,1,0),z=new three.Vector3(0,0,1),delta=new three.Quaternion();
   for(const [role,bone] of Object.entries(mapping)){const q=bone.getWorldQuaternion(new three.Quaternion()).invert().multiply(basis);entries[role]={bone,rest:bone.quaternion.clone(),x:x.clone().applyQuaternion(q),y:y.clone().applyQuaternion(q),z:z.clone().applyQuaternion(q)}}
   root.traverse(mesh=>{const d=mesh.morphTargetDictionary,v=mesh.morphTargetInfluences;if(!d||!v)return;for(const [name,i] of Object.entries(d)){const n=norm(name);if(['jawopen','mouthopen','visemeaa'].includes(n)){targets.push({v,i,rest:v[i]});break}}});
   const activeEntries=Object.values(entries),rootY=root.position.y, scale=Number.isFinite(options.bobScale)?options.bobScale:1, id=Number.isFinite(options.id)?options.id:0;
   const missing=Object.keys(aliases).filter(k=>!entries[k]),walkReady=['thighl','thighr','shinl','shinr'].every(k=>entries[k]);
-  const report=Object.freeze({boneCount,skinnedMeshes:skins.length,missing:Object.freeze(missing),walkReady,canTalk:!!(entries.jaw||targets.length),mouthMeshes:targets.length});
+  const report=Object.freeze({boneCount,skinnedMeshes:skins.length,discovery:Object.freeze(discovery),missing:Object.freeze(missing),walkReady,canTalk:!!(entries.jaw||targets.length),mouthMeshes:targets.length});
   function tilt(k,axis,angle){const e=entries[k];if(e&&angle)e.bone.quaternion.multiply(delta.setFromAxisAngle(e[axis],angle))}
   function reset(){for(const e of activeEntries)e.bone.quaternion.copy(e.rest);for(const m of targets)m.v[m.i]=m.rest;if(options.rootBob)root.position.y=rootY}
   function update(t,state={}){
