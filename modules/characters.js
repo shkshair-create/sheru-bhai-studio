@@ -87,3 +87,17 @@ const sheruPerformance=(()=>{
  function releaseTension(t,at,amount=.5){const w=smooth((t-at)/.75)*unit(amount);return {shoulderDrop:.025*w,jawRelease:.16*w,handOpen:.22*w}}
  return Object.freeze({microExpression,weightShift,gestureVariant,idleStyle,listeningTilt,releaseTension});
 })();
+
+
+// Batch 10: close-up and full-body acting beats.
+const sheruActingBeats=(()=>{
+ const unit=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=unit(x);return x*x*(3-2*x)};
+ const beat=(t,at,attack,hold,decay)=>ease((t-at)/attack)*ease((at+attack+hold+decay-t)/decay);
+ function suppressedSmile(t,at,side=1){const w=beat(t,at,.16,.08,.38),s=side<0?-1:1;return {cornerLeft:w*(s<0?.14:.055),cornerRight:w*(s>0?.14:.055),cheekLift:.075*w}}
+ function hesitantReply(t,at){const w=beat(t,at-.3,.13,.10,.18),b=beat(t,at-.14,.07,0,.13);return {lipPress:.14*w,jawOpen:.07*b,chinDip:.035*w}}
+ function stanceRecovery(t,at,foot){const w=beat(t,at,.22,.08,.51),s=foot==='left'?-1:1;return {pelvisX:.032*s*w,torsoRoll:-.031*s*w,loadedFoot:foot,load:.5+.27*w}}
+ function gestureAccent(t,at,style=0){const i=((Math.trunc(style)%3)+3)%3,w=beat(t,at-.11,.17,.06,.28);return {elbow:[.32,.21,.14][i]*w,wrist:[-.08,.12,-.04][i]*w,handOpen:[.4,.14,.22][i]*w}}
+ function rootedIdle(t,phase=0){const u=t*1.7+phase;return {ribLift:.006*Math.sin(u),pelvisDrift:.009*Math.sin(.42*u),kneesSoft:.026+.009*Math.sin(.59*u+1)}}
+ function eyeLead(delta,t,at){const d=Math.max(-.44,Math.min(.44,delta)),eye=ease((t-at)/.1),head=ease((t-at-.1)/.31);return {eyes:d*eye-.64*d*head,head:.64*d*head}}
+ return Object.freeze({suppressedSmile,hesitantReply,stanceRecovery,gestureAccent,rootedIdle,eyeLead});
+})();
