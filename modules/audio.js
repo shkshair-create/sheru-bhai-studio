@@ -368,11 +368,25 @@ export function createDialogueLane() {
 }
 
 // Call once per studio frame with movement state; this bridge owns no render loop.
-export function createStudioMotionAudio(audio=createAudioLane()) {
+export function createStudioMotionAudio(audio=createAudioLane(), readStory=()=>
+  typeof playing==='boolean' && typeof st==='number' ? {playing,time:st} : null) {
+  const score=[[.4,'courtyardBreeze'],[4.3,'stableBell'],[5.4,'horseHooves'],[8.1,'dholEntry'],[12.2,'nightCrickets'],[16.2,'distantThunder']];
+  let previousStory=-1;
+  function scoreFrame(night) {
+    const state=readStory();
+    if(!state||!Number.isFinite(state.time))return;
+    const time=state.time;
+    const before=time<previousStory?-1:previousStory;
+    previousStory=time;
+    if(!state.playing || (before>=0&&time-before>1.25))return;
+    for(const [at,cue] of score)if(at>before&&at<=time&&(before>=0||time-at<.9)&&
+      (cue!=='nightCrickets'||night))audio[cue]?.();
+  }
   const lights=new Map(), tires=new Map();
   return {unlock:()=>audio.unlock(),
     update(frame,dt){
       if(!Number.isFinite(dt)||dt<=0||!frame)return;
+      scoreFrame(frame.night);
       const seen=new Set();
       for(const c of frame.characters||[]){
         seen.add(c.index);
@@ -393,6 +407,6 @@ export function createStudioMotionAudio(audio=createAudioLane()) {
       }
       for(const id of lights.keys())if(!vehicles.has(id)){lights.delete(id);tires.delete(id);}
     },
-    reset(){lights.clear();tires.clear();audio.stop();}
+    reset(){previousStory=-1;lights.clear();tires.clear();audio.stop();}
   };
 }
