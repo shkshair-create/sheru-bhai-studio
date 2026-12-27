@@ -1,6 +1,7 @@
 // Call unlock() from a tap before triggering cues. No external assets.
 export function createAudioLane() {
-  let ctx, bus, noise, wind, motor;
+  let ctx, bus, noise, wind, motor, rotor, fountain;
+  let engineKind = 'car';
   const voices = new Set();
   const feet = [[92,520],[115,650],[75,360],[132,780]];
   async function unlock() {
@@ -44,11 +45,35 @@ export function createAudioLane() {
   return {unlock,
     startEngine(kind='car') {
       if(ctx?.state !== 'running') return;
-      stopEngine(); const base=kind==='bike'?92:48;
+      stopEngine(); engineKind = kind; const base=kind==='bike'?92:48;
       voice('noise',210,490,.31,.13);
       voice('sawtooth',base*.6,base*1.5,.45,.12);
-      motor=voice('triangle',base*1.5,base,.3,.16,.27,true);
+      motor=voice('triangle',base*1.5,base,.3,.16,0,true);
     }, stopEngine,
+    // Feed actual RPM from the vehicle controller; smooth noisy frame updates.
+    setEngineRPM(rpm) {
+      if (!motor || !Number.isFinite(rpm)) return;
+      const bike = engineKind === 'bike';
+      const revs = Math.max(0, Math.min(1, (rpm - (bike ? 1100 : 700)) / (bike ? 9500 : 6000)));
+      const t = ctx.currentTime;
+      motor.freq.cancelScheduledValues(t);
+      motor.freq.setTargetAtTime((bike ? 92 : 48) * (1 + 2.7 * revs), t, .075);
+    },
+    startRotor() {
+      if (rotor) return;
+      const blade = voice('triangle',27,31,.65,.10,0,true);
+      if (!blade) return;
+      const air = voice('noise',320,470,.6,.065,0,true);
+      rotor = [blade, air];
+    },
+    stopRotor() { rotor?.forEach(fade); rotor=null; },
+    startFountain() { if (!fountain) fountain=voice('noise',1250,1480,.7,.09,0,true); },
+    stopFountain() { fade(fountain); fountain=null; },
+    horn(kind='car') {
+      const root = kind === 'bike' ? 490 : 370;
+      voice('triangle',root,root*.99,.32,.15);
+      voice('triangle',root*1.25,root*1.24,.32,.09);
+    },
     footstep(character=0){
       const [pitch,texture]=feet[character]||feet[0];
       voice('sine',pitch,pitch*.62,.105,.19);
@@ -57,6 +82,6 @@ export function createAudioLane() {
     startAmbience(){if(!wind) wind=voice('noise',280,420,1,.16,0,true);}, stopAmbience,
     bird(){voice('sine',2340,3420,.14,.05);voice('sine',3100,2200,.17,.038,.19);},
     whoosh(){voice('noise',380,2400,.19,.35);voice('noise',2200,270,.29,.29,.12);},
-    stop(){stopEngine();stopAmbience();}
+    stop(){stopEngine();stopAmbience();rotor?.forEach(fade);rotor=null;fade(fountain);fountain=null;}
   };
 }
