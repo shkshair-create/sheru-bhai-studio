@@ -167,6 +167,12 @@ export function createAudioLane() {
       voice('noise',450,1350,.24,.085,.12,false,{position});
       [147,196,294].forEach((f,i)=>voice('triangle',f,f,.28,.065,.24+i*.085,false,{position}));
     },
+    clothSnap(position={}) { voice('noise',2300,480,0.19,0.16,0,false,{position}); },
+    switchToggle(position={}) { voice('triangle',950,310,0.072,0.11,0,false,{position}); },
+    notificationChime(position={}) { voice('sine',710,890,0.31,0.105,0,false,{position}); },
+    woodKnock(position={}) { voice('triangle',211,89,0.15,0.15,0,false,{position}); },
+    softImpact(position={}) { voice('sine',110,37,0.31,0.21,0,false,{position}); },
+    suspenseRise(position={}) { voice('triangle',92,173,0.92,0.13,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
