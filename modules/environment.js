@@ -24,3 +24,18 @@ const estateH=S.children.find(o=>o.isHemisphereLight),estateA=estateEnvironment(
   const relief=tex(256,256,g=>{g.fillStyle='#535353';g.fillRect(0,0,256,256);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){const shade=140+((x*19+y*13+35)%34);g.fillStyle='rgb('+shade+','+shade+','+shade+')';g.fillRect(x*64+y%2*32+1,y*32+1,62,30)}for(let i=0;i<760;i++){g.fillStyle=i%2?'#ffffff28':'#18181836';g.fillRect(i*89%256,i*67%256,2+i%4,1)}});relief.colorSpace=T.NoColorSpace;masonry.bumpMap=relief;masonry.bumpScale=.027;masonry.needsUpdate=true;
   const glint=tex(64,64,g=>{const k=g.createLinearGradient(0,0,64,64);k.addColorStop(0,'#bde4ff95');k.addColorStop(.38,'#bde4ff20');k.addColorStop(.64,'#bde4ff00');k.addColorStop(1,'#bde4ff00');g.fillStyle=k;g.fillRect(0,0,64,64)});const glaze=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:glint,transparent:true,depthWrite:false,opacity:.29}),12);let n=0;for(const x of [-10,-8,-6,6,8,10])for(const y of [1.25,3.65]){d.position.set(x,y,-8.201);d.scale.set(1.22,1.58,1);d.updateMatrix();glaze.setMatrixAt(n++,d.matrix)}sceneDetails.add(glaze);
 })();
+// Environment batch 7: architectural close-up details and exterior depth cues.
+(()=>{const detail=new T.Group();S.add(detail);const ivory=M(0xc7b393,.83),recess=M(0x685b4d,.91),iron7=M(0x2c302e,.54,.34),bright=M(0xb59459,.52,.47),soil7=M(0x39372c,.96);const block=(x,y,z,w,h,d,m)=>B(x,y,z,w,h,d,m,detail);function instances(geo,mat,list){const a=new T.InstancedMesh(geo,mat,list.length),d=new T.Object3D;list.forEach(([x,y,z,w,h,k,color],i)=>{d.position.set(x,y,z);d.scale.set(w,h,k);d.updateMatrix();a.setMatrixAt(i,d.matrix);if(color!==undefined)a.setColorAt(i,new T.Color(color))});detail.add(a);return a}
+// Layered cornice and under-eave brackets.
+for(const [y,z,h,d] of [[4.82,-8.34,.11,.39],[4.94,-8.31,.095,.5],[5.025,-8.32,.072,.54]])block(0,y,z,24.2,h,d,ivory);const brackets=[];for(let i=0;i<24;i++){let x=-11.5+i;if(Math.abs(x)>4.4)brackets.push([x,4.73,-8.16,.115,.15,.18])}instances(box,recess,brackets);
+// Low terrace apron and threshold bands.
+for(const [y,z,h,d] of [[.047,-5.10,.09,.48],[.111,-5.39,.075,.47],[.169,-5.68,.062,.43]]){block(0,y,z,4.91,h,d,ivory);block(0,y+.026,z+.18,4.90,.009,.027,recess)}
+// Mansion wall lanterns, with a brighter dusk setting.
+const bulb=new T.MeshStandardMaterial({color:0xf3c68b,emissive:0xffb362,emissiveIntensity:.42,roughness:.57});for(const x of [-5.04,5.04,-11.21,11.21]){block(x,2.32,-8.39,.15,.31,.095,iron7);block(x,2.32,-8.25,.06,.066,.25,bright);block(x,2.28,-8.079,.15,.25,.125,bulb);block(x,2.43,-8.08,.197,.06,.17,iron7);block(x,2.13,-8.08,.19,.044,.16,iron7)}estateMood.addEventListener('click',()=>{bulb.emissiveIntensity=estateBlue?1.5:.42});
+// Sculpted cypress silhouettes for deeper entrance composition.
+const canopy=[],stems=[];for(const x of [-11.5,-9.1,9.1,11.5]){const z=-7.2+(Math.abs(x)>10?1.28:0);stems.push([x,.25,z,.075,.5,.075]);for(let i=0;i<5;i++){const w=.43-i*.062;canopy.push([x,.57+i*.27,z,w,.49-i*.051,w,[0x374c32,0x4b623c,0x536b42][i%3]])}}instances(tire,soil7,stems);instances(new T.IcosahedronGeometry(1,1),M(0xffffff,.98),canopy);
+// Separately batched turf seams along the main court edges.
+const seams=[];for(const side of [-1,1])for(let i=0;i<28;i++){const z=-4.7+i*.61,x=side*(2.53+.026*Math.sin(i));seams.push([x,.033,z,.095,.052,.549,i%3===0?0x8e826e:0xb2a28b])}instances(box,M(0xffffff,.96),seams);
+// Fountain inner tile band: dark wet grout and alternating ceramic glints.
+const tiles=[];for(let i=0;i<48;i++){const a=i*Math.PI/24;tiles.push([10+1.91*Math.cos(a),.217,9+1.91*Math.sin(a),.064,.036,.064,[0x305d61,0x75978e,0x577d79,0x385b61][i%4]])}instances(box,M(0xffffff,.32,.16),tiles);
+})();
