@@ -12,7 +12,22 @@ const brakeBright=lit(0xff4c38);const rearDim=lit(0x9d2019);const tread=M(0x3335
 const smoke=new T.MeshBasicMaterial({color:0xc4b9a3,transparent:true,opacity:.24,depthWrite:false});
 const group=(p,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 const visible=o=>{o.castShadow=o.receiveShadow=false;o.visible=false;return o};
-function setup(home,bike,i){const [x]=home,p=find(home), yaw=p.rotation.y, wheelNodes=[];
+// Batch 14: paired close-up details, with shared materials and geometry.
+const grilleMat=M(0x181c1e,.8,.12),plateMat=M(0xd8d7c9,.56,.16),handleMat=M(0x949b9d,.33,.61),wiperMat=M(0x222628,.85),tailpipeMat=M(0xa4a9a9,.29,.72),trimMat=M(0x424b50,.41,.44);
+function carDetail(p,i){
+ const suv=i===1;
+ const grille=B(0,.411,1.752,.72,.139,.029,grilleMat,p);grille.castShadow=false;
+ for(let j=-2;j<=2;j++)B(0,.411+j*.023,1.77,.66,.009,.008,trimMat,p).castShadow=false;
+ for(const z of [-1.74,1.79]){B(0,.41,z,.365,.102,.017,plateMat,p).castShadow=false;for(let j=-2;j<=2;j++)B(j*.046,.412,z+Math.sign(z)*.011,.015,.041,.006,grilleMat,p).castShadow=false;}
+ for(const n of [-1,1]){
+  for(const z of [-.50,.35])B(n*.883,.641,z,.026,.027,.115,handleMat,p).castShadow=false;
+  const w=B(n*.24,suv?1.13:.966,.46,.31,.018,.018,wiperMat,p);w.rotation.y=n*.26;w.castShadow=false;
+  const pipe=mesh(tire,n*.56,.292,-1.63,.064,.21,.061,tailpipeMat,p);pipe.rotation.x=Math.PI/2;pipe.castShadow=false;
+  const bore=mesh(tire,n*.56,.292,-1.739,.044,.008,.042,grilleMat,p);bore.rotation.x=Math.PI/2;bore.castShadow=false;
+  B(n*.895,.382,-.02,.032,.037,1.48,trimMat,p).castShadow=false;
+ }
+}
+function setup(home,bike,i){const [x]=home,p=find(home), yaw=p.rotation.y, wheelNodes=[];if(!bike)carDetail(p,i);
  if(!bike){const coats=new Map();for(const o of p.children){const m=o.material;if(!m||m.metalness!==.47)continue;if(!coats.has(m))coats.set(m,new T.MeshPhysicalMaterial({color:m.color,roughness:x<-8?.29:.23,metalness:.37,clearcoat:x<-8?.58:.72,clearcoatRoughness:x<-8?.24:.16,envMapIntensity:.85}));o.material=coats.get(m);}}
 for(const x of bike?[0]:[-.84,.84])for(const z of bike?[-.68,.66]:[-1.12,1.12]){
  const r=bike?.29:.33,steer=group(p,x,r,z),spin=group(steer,0,0,0);
