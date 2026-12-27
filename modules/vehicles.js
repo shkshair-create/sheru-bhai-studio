@@ -28,8 +28,15 @@ return {p,home,yaw,bike,i,wheelNodes,fork,kick,doors,fog,dust,mirrors,rpm:0,fron
 const units=[...cars.map((a,i)=>setup(a,false,i)),...bikes.map((a,i)=>setup(a,true,i))];
 const ease=(v,to,k,dt)=>v+(to-v)*(1-Math.exp(-k*dt));
 let last=0,alt=6.2,rate=24,az=0;
+const carCues=new Map(),brakes=new Map();let bikePick=null,approach=null;
+const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
+function driveOff(index,delay=.65){if(!valid(index,4)||!Number.isFinite(delay))return false;carCues.set(index,{at:performance.now()+Math.max(0,delay)*1000});return true;}
+function pickBike(index){if(index!==null&&!valid(index,2))return false;bikePick=index;return true;}
+function helicopterApproach(){approach={x:-14,z:-16};cue.flight=true;alt=8.7;return true;}
+function brakeCue(type,index,on){if((type!=='car'&&type!=='bike')||!valid(index,type==='car'?4:2)||(on!==null&&typeof on!=='boolean'))return false;const key=type+index;if(on===null)brakes.delete(key);else brakes.set(key,on);return true;}
 function update(ms){const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;
-for(const v of units){const on=v.bike?cue.ride:(cue.engine&&cue.drive),speed=on?(v.bike?2.1:3.2):0,brake=v.speed>speed+.15;
+for(const v of units){const scheduled=v.bike?null:carCues.get(v.i),carEngine=cue.engine||!!scheduled;
+ const on=v.bike?(cue.ride&&(bikePick===null||v.i===bikePick)):(scheduled?ms>=scheduled.at:(cue.engine&&cue.drive)),speed=on?(v.bike?2.1:3.2):0,brake=v.speed>speed+.15;
  v.speed=ease(v.speed,speed,brake?4:2,dt);v.radius=ease(v.radius,cue.tight&&!v.bike?.72:1,3,dt);v.slip=ease(v.slip,cue.drift&&!v.bike&&on?.38:0,3,dt);v.amount=on?ease(v.amount,1,1.25,dt):v.amount;
  const rx=(v.bike?4.7:7.5)*v.radius,rz=(v.bike?6.2:8.5)*v.radius;
  v.phase+=v.speed*dt/Math.hypot(rx*Math.cos(v.phase),rz*Math.sin(v.phase));
@@ -40,11 +47,12 @@ for(const v of units){const on=v.bike?cue.ride:(cue.engine&&cue.drive),speed=on?
  for(const w of v.wheelNodes){w.spin.rotation.x=v.roll;w.steer.rotation.y=w.front?steering:0}if(v.fork)v.fork.rotation.y=steering;
  if(v.kick){const down=cue.stand&&!on&&v.speed<.12;v.lean=ease(v.lean,down?1:0,5,dt);v.kick.rotation.z=-.28-1.17*(1-v.lean);v.p.rotation.z=.13*v.lean-steering*.5;}
  v.open=ease(v.open,cue.doors&&!on&&v.speed<.12?1:0,5,dt);for(const d of v.doors){d.g.rotation.y=-d.n*v.open*.97;d.panel.visible=v.open>.025;}
- v.front.forEach(l=>l.visible=cue.lights);v.rear.forEach(l=>l.visible=cue.lights||brake);v.ind.forEach((l,i)=>l.visible=(i?cue.right:cue.left)&&Math.floor(ms/360)%2===0);
- v.rpm=ease(v.rpm,(v.bike?cue.ride:cue.engine)?850+Math.min(1,v.speed/(v.bike?2.1:3.2))*2450:0,4,dt);
+ v.front.forEach(l=>l.visible=cue.lights);v.rear.forEach(l=>l.visible=brakes.get((v.bike?"bike":"car")+v.i)??(cue.lights||brake));v.ind.forEach((l,i)=>l.visible=(i?cue.right:cue.left)&&Math.floor(ms/360)%2===0);
+ v.rpm=ease(v.rpm,(v.bike?on:carEngine)?850+Math.min(1,v.speed/(v.bike?2.1:3.2))*2450:0,4,dt);
  v.dust.forEach((o,i)=>{const f=(ms*.0013+i/4)%1;o.visible=cue.dust&&v.speed>.6;const side=i%2?1:-1;o.position.set(side*((v.bike?.12:.72)+f*.23),.08+f*.16,-(v.bike?.68:1.18)-f*v.speed*.42);o.scale.setScalar(.04+f*.11)});
- v.fog.forEach((o,i)=>{const u=(ms*.0008+i/6)%1;o.visible=cue.exhaust&&cue.engine;o.position.set(Math.sin(u*4+i)*u*.22,.27+u*.46,-1.75-u*.8);o.scale.setScalar(.04+u*.14)});
+ v.fog.forEach((o,i)=>{const u=(ms*.0008+i/6)%1;o.visible=cue.exhaust&&carEngine;o.position.set(Math.sin(u*4+i)*u*.22,.27+u*.46,-1.75-u*.8);o.scale.setScalar(.04+u*.14)});
 }
+if(approach){approach.x=ease(approach.x,-6,.65,dt);approach.z=ease(approach.z,-9,.65,dt);h.position.x=approach.x;h.position.z=approach.z;if(Math.hypot(approach.x+6,approach.z+9)<.16){h.position.x=-6;h.position.z=-9;approach=null;cue.flight=false;}}
 if(cue.flight!==null){const pad=5.72, target=cue.flight?7.65+Math.sin(ms*.0018)*.12:pad;alt=ease(alt,target,1.3,dt);if(Math.abs(alt-target)<.01)alt=target;rate=ease(rate,cue.flight||alt>pad+.04?27:0,2,dt);az=(az+rate*dt)%(Math.PI*2);h.position.y=alt;rotor.rotation.y=az;}
 }
 const render=R.render;R.render=function(scene,camera){if(scene===S)update(performance.now());return render.call(this,scene,camera)};
@@ -56,5 +64,5 @@ function pose(type,index){const v=select(type,index);return v?{position:xyz(v.p.
 function camera(type,index){const v=select(type,index);if(!v)return null;const p=v.p.position,y=v.p.rotation.y;const local=(x,z,height)=>({x:p.x+Math.cos(y)*x+Math.sin(y)*z,y:p.y+height,z:p.z-Math.sin(y)*x+Math.cos(y)*z});return {chase:local(0,-4,1.75),threeQuarter:local(3,3,1.45),target:local(0,0,.6)};}
 function lampState(type,index){const v=select(type,index);return v?{headlights:v.front.some(o=>o.visible),rearLights:v.rear.some(o=>o.visible),leftOn:v.ind[0].visible,rightOn:v.ind[1].visible}:null;}
 function helicopter(){return {position:xyz(h.position),rotorAngle:rotor.rotation.y,mode:cue.flight===null?'ambient':cue.flight?'airborne-target':'landing-target',nearPad:Math.abs(h.position.y-5.72)<.04};}
-window.SheruVehicles={horn,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;return {...cue}},state(){return {...cue}}};
+window.SheruVehicles={horn,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
