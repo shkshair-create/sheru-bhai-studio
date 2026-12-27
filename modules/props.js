@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–09. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–10. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -249,6 +249,22 @@
     // 6. Brass rosette accents on the velvet back panel.
     for(const dx of [-.22,0,.22]) for(const dy of [1.06,1.32,1.58])
       piece('brass trim',box,0xb38a51,gx+dx,gy+dy,gz-.283,.042,.042,.019);
+    // Batch 10: six golden gaddi finishing details.
+    // 1. Carpet inset on the exposed front step.
+    piece('velvet',box,0x791f30,gx,gy+.152,gz+.56,.88,.012,.28);
+    // 2. Piping around the seat cushion.
+    for(const dx of [-.427,.427]) piece('linen',box,0xe4d5ac,gx+dx,gy+.787,gz+.023,.018,.018,.68);
+    piece('linen',box,0xe4d5ac,gx,gy+.787,gz+.368,.86,.018,.018);
+    // 3. Bronze pads beneath the gilded legs.
+    for(const dx of [-.43,.43]) for(const dz of [-.35,.35])
+      piece('bronze',box,0x3f332b,gx+dx,gy+.229,gz+dz,.14,.029,.14);
+    // 4. Brass medallions on the armrest fronts.
+    for(const dx of [-.48,.48]) piece('brass trim',box,0xb38a51,gx+dx,gy+1.012,gz+.366,.084,.058,.016);
+    // 5. Ivory highlight in the center crest.
+    piece('linen',box,0xe4d5ac,gx,gy+1.998,gz-.297,.041,.089,.014);
+    // 6. Brass corner shoes frame the base of the dais.
+    for(const dx of [-.87,.87]) for(const dz of [-.68,.68])
+      piece('brass trim',box,0xb38a51,gx+dx,gy+.061,gz+dz,.11,.076,.11);
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
