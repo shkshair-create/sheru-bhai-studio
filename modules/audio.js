@@ -48,7 +48,12 @@ export function createAudioLane() {
     const distance=Number.isFinite(position.distance)?Math.max(0,position.distance):0;
     spatial.gain.value=1/(1+distance/7);
     const pan=typeof ctx.createStereoPanner==='function' && Number.isFinite(position.pan)?ctx.createStereoPanner():null;
-    gain.connect(spatial);
+    let air;
+    if(distance>0) {
+      air=ctx.createBiquadFilter(); air.type='lowpass';
+      air.frequency.value=Math.max(650,12000/(1+distance*.21));
+      gain.connect(air).connect(spatial);
+    } else gain.connect(spatial);
     if(pan){pan.pan.value=clamp(position.pan,-1,1);spatial.connect(pan);}
     (pan||spatial).connect(ambient?ambientMix:cueMix);
     if(!ambient && !loop) (pan||spatial).connect(roomSend);
@@ -58,7 +63,7 @@ export function createAudioLane() {
       duck.gain.setTargetAtTime(.48,at,.025);
       duck.gain.setTargetAtTime(1,duckUntil,.18);
     }
-    voices.add(src); src.onended=()=>{voices.delete(src);src.disconnect();filter?.disconnect();gain.disconnect();spatial.disconnect();pan?.disconnect();};
+    voices.add(src); src.onended=()=>{voices.delete(src);src.disconnect();filter?.disconnect();gain.disconnect();spatial.disconnect();air?.disconnect();pan?.disconnect();};
     src.start(at); if(!loop) src.stop(end);
     return {src,gain,freq};
   }
@@ -136,6 +141,23 @@ export function createAudioLane() {
       voice('triangle',260,closing?145:460,.48,.08);
       voice('noise',820,400,.35,.095);
       if(closing) voice('sine',100,54,.12,.15,.43);
+    },
+    doorLatch(position={}) {
+      voice('noise',2400,920,.065,.16,0,false,{position});
+      voice('triangle',300,120,.1,.1,.03,false,{position});
+    },
+    gravelRoll(position={}) {
+      for(let i=0;i<4;i++) voice('noise',1250-i*155,480,.14,.081-i*.013,i*.085,false,{position});
+    },
+    brakeHiss(position={}) {
+      voice('noise',2100,680,.34,.17,0,false,{position,duck:true});
+    },
+    reveal(position={}) {
+      [220,330,440].forEach((f,i)=>voice('sine',f,f,.55,.079,i*.115,false,{position,duck:true}));
+    },
+    raindrop(position={}) {
+      voice('sine',920,530,.085,.085,0,false,{position});
+      voice('noise',3900,1400,.075,.049,0,false,{position});
     },
     uiClick() { voice('triangle',1100,620,.075,.08); },
     tireSkid() { voice('noise',1800,530,.52,.17); voice('triangle',490,300,.31,.045); },
