@@ -369,3 +369,19 @@ const sheruPhotoFace=(()=>{
  function mount(head,T,tex,{width=.21,height=.27,position=[0,0,.15]}={}){if(!head?.isObject3D)throw new Error('A head anchor is required');const mesh=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));mesh.position.fromArray(position);head.add(mesh);let disposed=false;return Object.freeze({mesh,align(p,rotation){if(disposed)return;if(p)mesh.position.fromArray(p);if(rotation)mesh.rotation.fromArray(rotation)},show(on){if(!disposed)mesh.visible=!!on},dispose(){if(disposed)return;disposed=true;mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();tex.dispose()}})}
  return Object.freeze({texture,mount});
 })();
+
+// Batch 25: local Story picker. Supply getHead for imported actors.
+function sheruConnectPhotoPicker({host,three,getHead,fit={}}){
+ const row=document.createElement('div'),pick=document.createElement('button'),clear=document.createElement('button'),input=document.createElement('input'),status=document.createElement('small');
+ pick.type=clear.type='button';pick.textContent='Choose face photo';clear.textContent='Remove face photo';input.type='file';input.accept='image/png,image/jpeg,image/webp';input.hidden=true;status.setAttribute('role','status');row.append(pick,clear,input,status);host.append(row);
+ let current=null,seq=0,disposed=false;pick.onclick=()=>input.click();clear.onclick=()=>{seq++;current?.dispose();current=null;status.textContent='Face photo removed'};
+ async function apply(file){const token=++seq,head=getHead();if(!head){status.textContent='Select a character with a head first';return false}let tex;try{tex=await sheruPhotoFace.texture(file,three);if(disposed||token!==seq){tex.dispose();return false}const overlay=sheruPhotoFace.mount(head,three,tex,fit);current?.dispose();current=overlay;status.textContent='Face photo applied locally';return true}catch(e){tex?.dispose();if(token===seq)status.textContent=e.message;return false}}
+ input.onchange=()=>{const file=input.files[0];input.value='';if(file)void apply(file)};
+ return {apply,dispose(){disposed=true;clear.onclick();row.remove()}};
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ const host=document.querySelector('footer aside');if(!host||typeof hero==='undefined'||typeof T==='undefined')return;
+ let head;hero.traverse(o=>{if(!head&&o.isGroup&&o.children.some(c=>c.isInstancedMesh))head=o});
+ if(!head)return;
+ sheruConnectPhotoPicker({host,three:T,getHead:()=>head,fit:{width:.46,height:.52,position:[0,.25,.375]}});
+},{once:true});
