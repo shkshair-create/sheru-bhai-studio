@@ -50,5 +50,11 @@ if(cue.flight!==null){const pad=5.72, target=cue.flight?7.65+Math.sin(ms*.0018)*
 const render=R.render;R.render=function(scene,camera){if(scene===S)update(performance.now());return render.call(this,scene,camera)};
 let audio=null;
 function horn(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;audio ||= new Audio();audio.resume().catch(()=>{});const t=audio.currentTime,g=audio.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.055,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.37);g.connect(audio.destination);for(const hz of [392,494]){const o=audio.createOscillator();o.frequency.value=hz;o.type='triangle';o.connect(g);o.start(t);o.stop(t+.39)}return true;}
-window.SheruVehicles={horn,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;return {...cue}},state(){return {...cue}}};
+const select=(type,index)=>units.find(v=>(v.bike?'bike':'car')===type&&v.i===index);
+const xyz=p=>({x:p.x,y:p.y,z:p.z});
+function pose(type,index){const v=select(type,index);return v?{position:xyz(v.p.position),yaw:v.p.rotation.y,lean:v.p.rotation.z||0}:null;}
+function camera(type,index){const v=select(type,index);if(!v)return null;const p=v.p.position,y=v.p.rotation.y;const local=(x,z,height)=>({x:p.x+Math.cos(y)*x+Math.sin(y)*z,y:p.y+height,z:p.z-Math.sin(y)*x+Math.cos(y)*z});return {chase:local(0,-4,1.75),threeQuarter:local(3,3,1.45),target:local(0,0,.6)};}
+function lampState(type,index){const v=select(type,index);return v?{headlights:v.front.some(o=>o.visible),rearLights:v.rear.some(o=>o.visible),leftOn:v.ind[0].visible,rightOn:v.ind[1].visible}:null;}
+function helicopter(){return {position:xyz(h.position),rotorAngle:rotor.rotation.y,mode:cue.flight===null?'ambient':cue.flight?'airborne-target':'landing-target',nearPad:Math.abs(h.position.y-5.72)<.04};}
+window.SheruVehicles={horn,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;return {...cue}},state(){return {...cue}}};
 })();
