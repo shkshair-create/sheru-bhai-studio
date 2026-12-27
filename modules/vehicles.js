@@ -66,7 +66,27 @@ const select=(type,index)=>units.find(v=>(v.bike?'bike':'car')===type&&v.i===ind
 const xyz=p=>({x:p.x,y:p.y,z:p.z});
 function pose(type,index){const v=select(type,index);return v?{position:xyz(v.p.position),yaw:v.p.rotation.y,lean:v.p.rotation.z||0}:null;}
 function camera(type,index){const v=select(type,index);if(!v)return null;const p=v.p.position,y=v.p.rotation.y;const local=(x,z,height)=>({x:p.x+Math.cos(y)*x+Math.sin(y)*z,y:p.y+height,z:p.z-Math.sin(y)*x+Math.cos(y)*z});return {chase:local(0,-4,1.75),threeQuarter:local(3,3,1.45),target:local(0,0,.6)};}
+// Batch 8: vehicle-relative camera presets. Outputs are world-space, not camera mutations.
+const takes=Object.freeze({
+  'wheel-close':[[1.18,.46,1.02],[.72,.30,1.05],39],
+  'driver-window':[[2.0,1.36,.32],[.64,.95,.28],36],
+  'side-tracking':[[4.8,1.22,-.12],[0,.55,0],49],
+  'rear-reveal':[[1.65,1.05,-4.7],[0,.53,-.78],44],
+  'helicopter-follow':[[4.2,2.1,-5.8],[0,.07,0],46],
+  'helipad-ground':[[6.5,-.2,5.2],[0,0,0],51]
+});
+function cameraPreset(name,type,index){
+ if(!Object.hasOwn(takes,name))return null;
+ const air=name==='helicopter-follow'||name==='helipad-ground';
+ if(air?type!=='helicopter':!select(type,index))return null;
+ if(name==='driver-window'&&type!=='car')return null;
+ const p=air?h:select(type,index).p;
+ const [offset,focus,fov]=takes[name], a=p.rotation.y||0, scale=type==='bike'?.72:1;
+ const origin=name==='helipad-ground'?{x:-6,y:5.72,z:-9}:p.position;
+ const point=([x,y,z],o)=>({x:o.x+scale*(Math.cos(a)*x+Math.sin(a)*z),y:o.y+y*scale,z:o.z+scale*(Math.cos(a)*z-Math.sin(a)*x)});
+ return {position:point(offset,origin),target:point(focus,p.position),fov};
+}
 function lampState(type,index){const v=select(type,index);return v?{headlights:v.front.some(o=>o.visible),rearLights:v.rear.some(o=>o.visible),leftOn:v.ind[0].visible,rightOn:v.ind[1].visible}:null;}
 function helicopter(){return {position:xyz(h.position),rotorAngle:rotor.rotation.y,mode:cue.flight===null?'ambient':cue.flight?'airborne-target':'landing-target',nearPad:Math.abs(h.position.y-5.72)<.04};}
-window.SheruVehicles={horn,speedLimit,hold,hazardLights,resetTake,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
+window.SheruVehicles={horn,speedLimit,hold,hazardLights,resetTake,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
