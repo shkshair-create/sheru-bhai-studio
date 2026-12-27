@@ -222,7 +222,7 @@ function attachGLB(root,options={}){
  }
  const original={p:root.position.clone(),q:root.quaternion.clone()};
  const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y,px:root.position.x,pz:root.position.z};
- let paused=false,heading=pose0.y,driftYaw=0,lateral=0,wheelie=0,beamLevel=0;
+ let paused=false,heading=pose0.y,driftYaw=0,lateral=0,wheelie=0,beamLevel=0,drifting=false;
  const rearWheel=kind==='bike'?landmark.find(n=>inherited(n,/\b(rear|back|rr|rl)\b/)):null;
  const rearZ=rearWheel?root.worldToLocal(rearWheel.getWorldPosition(new T.Vector3())).z*forward:(localBounds?.min.z||-.65)*forward;
  const rearLever=Math.max(.20,Math.abs(rearZ));
@@ -238,7 +238,7 @@ function attachGLB(root,options={}){
   }
  }
  function beamPower(level){for(const light of beams){light.intensity=level*7;light.visible=level>.01;}}let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,wheelPhase=0,steerState=0,disposed=false;
- const defaults={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0,drift:false,wheelie:false,night:false};const command={...defaults};
+ const defaults={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0,drift:false,driftStrength:1,wheelie:false,night:false};const command={...defaults};
  const max=Number.isFinite(options.maxSpeed)&&options.maxSpeed>0?options.maxSpeed:(kind==='heli'?4.5:kind==='bike'?3.4:4.1);
  const tuning=(key,otherwise,lo,hi)=>Number.isFinite(options[key])?Math.min(hi,Math.max(lo,options[key])):otherwise;
  const accelRate=tuning('acceleration',kind==='bike'?4.1:kind==='heli'?3.2:3.5,.35,12);
@@ -252,13 +252,14 @@ function attachGLB(root,options={}){
  if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push(report.rigStatus==='single-mesh-no-wheel-rig'?'This single-mesh model has no separately detected wheel nodes. Vehicle motion still works, but wheel spin needs a split or rigged asset.':'Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
  if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
  if((kind==='heli'?['head','tail','navPort','navStarboard']:['head','tail','left','right']).some(key=>!lamps[key]?.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
- const state=()=>({type:kind,paused,driftYaw,lateralSpeed:lateral,wheelieAngle:wheelie,beamIntensity:beamLevel,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
- const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right','drift','wheelie','night'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
+ const state=()=>({type:kind,paused,drifting,driftYaw,lateralSpeed:lateral,tireScrub:Math.min(1,Math.abs(lateral)/1.4),wheelieAngle:wheelie,beamIntensity:beamLevel,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max*.62+Math.abs(lateral)*.54),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
+ const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right','drift','wheelie','night'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));if(Number.isFinite(v.driftStrength))command.driftStrength=Math.max(0,Math.min(1,v.driftStrength));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
  function step(dt,ms){
   if(paused||disposed)return;
   const helicopter=kind==='heli',requested=command.engine&&!command.brake?command.throttle*max:0,before=speed;
   const changingDirection=!helicopter&&Math.abs(speed)>.06&&requested*speed<0;
-  const target=changingDirection?0:requested;
+  const tractionLoss=drifting?Math.min(.24,Math.abs(lateral)*.10):0;
+  const target=changingDirection?0:requested*(1-tractionLoss);
   const rate=command.brake||changingDirection?brakeRate:Math.abs(target)<.001?coastRate:accelRate;
   speed=moveToward(speed,target,rate*dt);
   const acceleration=dt>0?(Math.abs(speed)-Math.abs(before))/dt:0;
@@ -268,9 +269,10 @@ function attachGLB(root,options={}){
   const ratio=Math.min(1,Math.abs(speed)/max),steerLimit=helicopter?1:1-.58*ratio*ratio;
   steerState=ease(steerState,command.steer*steerLimit,8,dt);
   const turn=steerState*Math.min(1,Math.abs(speed)/1.6)*Math.sign(speed||1);
-  const drift=kind==='car'&&command.drift&&!command.brake&&speed>1.35&&Math.abs(turn)>.10;
-  driftYaw=ease(driftYaw,drift?Math.max(-.48,Math.min(.48,turn*.79)):0,drift?4.5:6.5,dt);
-  lateral=ease(lateral,drift?-Math.sin(driftYaw)*speed*.72:0,5.2,dt);
+  drifting=kind==='car'&&command.drift&&command.driftStrength>0&&!command.brake&&speed>(drifting?1.22:1.65)&&Math.abs(turn)>(drifting?.065:.13);
+  driftYaw=ease(driftYaw,drifting?Math.max(-.48,Math.min(.48,turn*.79))*command.driftStrength:0,drifting?4.5:6.5,dt);
+  const slide=-Math.sin(driftYaw)*speed*.72;
+  lateral=ease(lateral,drifting?Math.max(-1.18,Math.min(1.18,slide)):0,5.2,dt);
   if(moving){heading+=turn*dt*(helicopter?.68:kind==='bike'?1.15:.92);root.rotation.y=heading+driftYaw;
    root.position.x+=(Math.sin(heading)*speed+Math.cos(heading)*lateral)*dt*forward;
    root.position.z+=(Math.cos(heading)*speed-Math.sin(heading)*lateral)*dt*forward;
@@ -281,7 +283,7 @@ function attachGLB(root,options={}){
   pitch=ease(pitch,helicopter?-Math.max(-.12,Math.min(.12,speed*.027)):Math.max(-.065,Math.min(.09,-acceleration*.014)),8,dt);
   roll=ease(roll,-turn*(helicopter?.15:kind==='bike'?.31:.06),6,dt);
   root.rotation.x=pose0.x+pitch-wheelie*forward;root.rotation.z=pose0.z+roll;root.position.y=pose0.height+lift+Math.sin(wheelie)*rearLever;
-  for(const n of landmark){const angle=((wheelAngles.get(n)||0)+speed*dt/(wheelRadii[n.uuid||n.name]||radius)*forward)%(2*Math.PI);wheelAngles.set(n,angle);n.quaternion.copy(tracked.get(n).q);if(frontWheel.has(n))n.rotateOnAxis(steerAxis,steerState*.45*forward);n.rotateOnAxis(rollAxis,angle);}
+  for(const n of landmark){const angle=((wheelAngles.get(n)||0)+speed*dt/(wheelRadii[n.uuid||n.name]||radius)*forward)%(2*Math.PI);wheelAngles.set(n,angle);n.quaternion.copy(tracked.get(n).q);if(frontWheel.has(n))n.rotateOnAxis(steerAxis,(steerState*.45-driftYaw*.72)*forward);n.rotateOnAxis(rollAxis,angle);}
   spin=ease(spin,helicopter&&(command.engine||lift>.1)?28:0,2.4,dt);
   const drivenByClip=embeddedFlight(helicopter&&(command.engine||lift>.1),dt);
   for(const n of bars){n.quaternion.copy(tracked.get(n).q);n.rotateOnAxis(steerAxis,steerState*.45*forward);}
@@ -291,7 +293,7 @@ function attachGLB(root,options={}){
   setLamps(lamps.head,command.lights,1,0xffe6b2);setLamps(lamps.tail,command.lights||brake>.08,brake>.08?2:1,0xff3623);setLamps(lamps.left,command.left&&blink,1,0xffa423);setLamps(lamps.right,command.right&&blink,1,0xffa423);setLamps(lamps.navPort||[],command.lights,1,0xff2626);setLamps(lamps.navStarboard||[],command.lights,1,0x37ff79);
  }
  function reset(){if(disposed)return false;
-  Object.assign(command,defaults);speed=rpm=brake=pitch=roll=lift=spin=steerState=wheelPhase=0;paused=false;heading=pose0.y;driftYaw=lateral=wheelie=beamLevel=0;beamPower(0);
+  Object.assign(command,defaults);speed=rpm=brake=pitch=roll=lift=spin=steerState=wheelPhase=0;paused=false;heading=pose0.y;driftYaw=lateral=wheelie=beamLevel=0;drifting=false;beamPower(0);
   if(player){player.stopAllAction();activeTake=null;}wheelAngles.clear();
   for(const [n,o] of tracked){n.quaternion.copy(o.q);n.visible=o.visible;}
   root.position.set(pose0.px,pose0.height,pose0.pz);root.rotation.set(pose0.x,pose0.y,pose0.z,root.rotation.order);
