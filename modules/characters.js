@@ -338,3 +338,24 @@ const sheruAutoPoseFix=(()=>{
  }
  return Object.freeze({repair,bind});
 })();
+
+// Batch 23: import preflight for named and ambiguous humanoid rigs.
+const sheruPosePreflight=(()=>{
+ const sides=['l','r'], legs=sides.flatMap(s=>['thigh'+s,'shin'+s]);
+ function inspect(gltf,overrides={}){
+  const d=sheruImportedCharacter.detect(gltf),names=new Map();
+  for(const skin of d.skins)for(const bone of skin.skeleton.bones){const key=bone.name.toLowerCase();if(!names.has(key))names.set(key,new Set());names.get(key).add(bone)}
+  const accepted=Object.create(null),rejected=[];
+  for(const [role,name] of Object.entries(overrides)){const n=typeof name==='string'?names.get(name.toLowerCase()):null;if(n?.size===1)accepted[role]=name;else rejected.push(role)}
+  const fixed=sheruAutoPoseFix.repair(gltf,accepted),duplicates=[...names].filter(([,bones])=>bones.size>1).map(([name])=>name);
+  const missingLegs=legs.filter(k=>!fixed.mapping[k]);
+  const clipNames=(gltf.animations||[]).map(c=>c.name);
+  return {accepted,rejected,duplicates,missingLegs,clipNames,repairs:fixed.changes,warnings:fixed.warnings};
+ }
+ function bind(gltf,T,options={}){
+  const diagnostics=inspect(gltf,options.map),actor=sheruAutoPoseFix.bind(gltf,T,{...options,map:diagnostics.accepted});
+  const modes=Object.freeze({idle:true,walk:actor.report.walkReady||actor.report.clips.includes('walk'),run:actor.report.walkReady||actor.report.clips.includes('run'),sit:actor.report.sitReady,dance:actor.report.danceReady});
+  return Object.freeze({diagnostics,report:actor.report,modes,reset:actor.reset,update(t,mode='idle',params){return Object.hasOwn(modes,mode)&&modes[mode]?actor.update(t,mode,params):false}});
+ }
+ return Object.freeze({inspect,bind});
+})();
