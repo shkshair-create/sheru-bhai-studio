@@ -260,3 +260,14 @@ const sheruMusicGetup=(()=>{
  function sunglasses(T,{width=.18}={}){const group=new T.Group(),frame=new T.MeshStandardMaterial({color:0x18151b,roughness:.3}),lens=new T.MeshStandardMaterial({color:0x353247,metalness:.28,roughness:.20});function box(w,h,d,x,y,z,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);group.add(o);return o}for(const side of [-1,1]){const x=side*width*.275,w=width*.42,h=width*.19;box(w,h,width*.05,x,0,0,lens);for(const y of [-1,1])box(w,width*.036,width*.06,x,y*h/2,0,frame);for(const edge of [-1,1])box(width*.035,h,width*.058,x+edge*w/2,0,0,frame);box(width*.035,width*.04,width*.37,side*width*.48,0,-width*.18,frame)}box(width*.12,width*.035,width*.045,0,0,0,frame);return group}
  return Object.freeze({music,suit,sunglasses});
 })();
+
+// Batch 18: native animal clips, including morph-only rigs, sampled from shot time.
+const sheruAnimalMotion=(()=>{
+ const rules={idle:/idle|survey|stand|rest/i,walk:/walk|trot/i,run:/run|gallop|canter|sprint/i,fly:/fly|flight|flap/i};
+ function inspect(gltf,{singleRole,clipNames={}}={}){const clips=(gltf.animations||[]).filter(c=>c.duration>0&&c.tracks.length),roles={};for(const [role,re] of Object.entries(rules)){const c=clips.find(c=>clipNames[role]?c.name===clipNames[role]:re.test(c.name));if(c)roles[role]=c}if(clips.length===1&&Object.hasOwn(rules,singleRole)&&!roles[singleRole])roles[singleRole]=clips[0];return roles}
+ function bind(gltf,T,options={}){const root=gltf.scene??gltf,roles=inspect(gltf,options),mixer=new T.AnimationMixer(root),actions=new Map();for(const clip of new Set(Object.values(roles)))actions.set(clip,mixer.clipAction(clip));const available=Object.freeze(Object.keys(roles));let disposed=false;
+  function sample(seconds,{mode='idle',from,blend=1,rate=1,phase=0}={}){if(disposed||!Number.isFinite(seconds)||!available.length)return false;const target=roles[mode];if(!target){mixer.stopAllAction();return false}const old=roles[from],w=Number.isFinite(blend)?Math.max(0,Math.min(1,blend)):1,r=Number.isFinite(rate)?Math.max(0,Math.min(4,rate)):1,t=seconds*r+(Number.isFinite(phase)?phase:0);for(const [clip,a] of actions){const weight=old&&old!==target?(clip===target?w:clip===old?1-w:0):clip===target?1:0;if(!weight){a.stop();continue}a.play();a.paused=true;a.time=((t%clip.duration)+clip.duration)%clip.duration;a.setEffectiveWeight(weight)}mixer.update(0);return true}
+  return Object.freeze({available,sample,reset(){mixer.stopAllAction()},dispose(){if(disposed)return;mixer.stopAllAction();mixer.uncacheRoot(root);disposed=true}});
+ }
+ return Object.freeze({inspect,bind});
+})();
