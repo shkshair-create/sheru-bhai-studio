@@ -39,3 +39,18 @@ const seams=[];for(const side of [-1,1])for(let i=0;i<28;i++){const z=-4.7+i*.61
 // Fountain inner tile band: dark wet grout and alternating ceramic glints.
 const tiles=[];for(let i=0;i<48;i++){const a=i*Math.PI/24;tiles.push([10+1.91*Math.cos(a),.217,9+1.91*Math.sin(a),.064,.036,.064,[0x305d61,0x75978e,0x577d79,0x385b61][i%4]])}instances(box,M(0xffffff,.32,.16),tiles);
 })();
+// Environment batch 8: stone socle, gate finials, balcony boxes, terrace urns, fountain service path, distant hills.
+(()=>{const g=new T.Group();S.add(g);const ash=M(0xa59884,.94),sand=M(0xc2b19a,.86),dark=M(0x4b4539,.91),gold8=M(0xb19050,.44,.53);const box8=(x,y,z,w,h,d,m)=>B(x,y,z,w,h,d,m,g);function inst(geo,mat,rows){const a=new T.InstancedMesh(geo,mat,rows.length),o=new T.Object3D;for(let i=0;i<rows.length;i++){const [x,y,z,w,h,d,c]=rows[i];o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();a.setMatrixAt(i,o.matrix);if(c!==undefined)a.setColorAt(i,new T.Color(c))}g.add(a);return a}
+// Rusticated foundation courses across both mansion wings.
+const courses=[];for(const n of [-1,1]){box8(n*8.3,.59,-8.46,7.3,.09,.24,sand);for(let row=0;row<3;row++)for(let i=0;i<10;i++)courses.push([n*(5.04+i*.68+(row%2)*.16),.10+row*.156,-8.471,.63,.135,.18,[0xc9b8a0,0xb2a08b,0xaf9e87][(i+row)%3]])}inst(box,M(0xffffff,.90),courses);
+// Decorative ball finials on the open gate piers.
+for(const n of [-1,1]){const x=n*2.86;box8(x,1.91,14,.31,.17,.31,ash);mesh(tire,x,2.04,14,.139,.11,.139,gold8,g);E(x,2.205,14,.16,.17,.16,gold8,g)}
+// Paired balcony window boxes, inset soil, and draping foliage.
+const vines=[];for(const x of [-2.03,2.03]){box8(x,2.95,-5.09,1.17,.24,.33,dark);box8(x,3.075,-5.09,1.24,.055,.37,sand);box8(x,3.109,-5.083,1.08,.026,.26,dark);for(let i=0;i<14;i++){let a=x-.51+i*.078;vines.push([a,3.12+.037*Math.sin(i*2.1),-5.04,.092,.081,.104,[0x486344,0x58794a,0x638153][i%3]]);if(i%3===0)vines.push([a,2.98,-4.89,.064,.135,.066,0x426140])}}inst(new T.IcosahedronGeometry(1,1),M(0xffffff,.94),vines);
+// Two ceramic urns frame the covered entry without narrowing the walk.
+const profile=[[0,0],[.23,0],[.26,.074],[.17,.19],[.25,.33],[.28,.47],[.245,.59],[.16,.69],[.19,.72],[.19,.755],[.13,.755],[0,.63]].map(([x,y])=>new T.Vector2(x,y));const urn=new T.LatheGeometry(profile,20);const ceramic=M(0x89674f,.30,.08);for(const x of [-3.28,3.28]){mesh(urn,x,.035,-6.45,1,1,1,ceramic,g);box8(x,.038,-6.45,.60,.07,.60,sand)}
+// Small stepping slabs link the fountain walk to its seating area.
+const slabs=[];for(let i=0;i<9;i++){const z=10.19-i*.46;slabs.push([7.55+.23*Math.sin(i*.45),.023,z,.56,.036,.335,[0xc4b69f,0xa89e8c,0xbbaf9b][i%3]])}inst(box,M(0xffffff,.96),slabs);
+// Low silhouetted terrain behind the skyline, with deterministic rolling forms.
+const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3*2,13+i%3*3,5+(i*7%5)*.67,4.8,[0x87948f,0x87978e,0x91a09a][i%3]])}inst(new T.SphereGeometry(1,10,6),M(0xffffff,1),hills);
+})();
