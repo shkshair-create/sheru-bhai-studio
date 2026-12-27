@@ -65,7 +65,7 @@ const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
 function speedLimit(type,index,value){if(!select(type,index)||(value!==null&&(!Number.isFinite(value)||value<0)))return false;const k=type+index;if(value===null)limits.delete(k);else limits.set(k,value);return true;}
 function hold(type,index,on=true){if(!select(type,index)||typeof on!=='boolean')return false;const k=type+index;if(on)holds.add(k);else holds.delete(k);return true;}
 function hazardLights(on){if(typeof on!=='boolean')return false;hazards=on;return true;}
-function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;airBank=airPitch=tailAngle=0;last=0;h.rotation.set(0,0,0);rotorBlur.visible=false;navPort.visible=false;navStarboard.visible=false;wash.forEach(o=>o.visible=false);h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0,deceleration:0,acceleration:0,steering:0,rollBody:0,pitch:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);v.pitchVel=v.rollVel=0;for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0;w.steer.position.y=w.r}if(v.fork){v.fork.rotation.y=0;v.fork.position.y=.84;}for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.scrub,...v.fog])o.visible=false;}return true;}
+function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;airBank=airPitch=tailAngle=0;last=0;h.rotation.set(0,0,0);rotorBlur.visible=false;navPort.visible=false;navStarboard.visible=false;wash.forEach(o=>o.visible=false);for(const imported of imports)imported.reset();h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0,deceleration:0,acceleration:0,steering:0,rollBody:0,pitch:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);v.pitchVel=v.rollVel=0;for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0;w.steer.position.y=w.r}if(v.fork){v.fork.rotation.y=0;v.fork.position.y=.84;}for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.scrub,...v.fog])o.visible=false;}return true;}
 function driveOff(index,delay=.65){if(!valid(index,4)||!Number.isFinite(delay))return false;carCues.set(index,{at:performance.now()+Math.max(0,delay)*1000});return true;}
 function pickBike(index){if(index!==null&&!valid(index,2))return false;bikePick=index;return true;}
 function helicopterApproach(){approach={x:-14,z:-16};cue.flight=true;alt=8.7;return true;}
@@ -220,8 +220,10 @@ function attachGLB(root,options={}){
    n.position.set(center.x+(nav?sign*offset:offset),H,z+(nav?0:(key==='head'?forward:-forward)*Math.max(.008,span.z*.006)));n.scale.set(Math.max(.02,span.x*.075),Math.max(.02,span.y*.05),Math.max(.01,span.z*.008));n.visible=false;root.add(n);lamps[key].push(n);proxies.push(n);
   }
  }
- const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y};let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,wheelPhase=0,steerState=0,disposed=false;
- const command={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0};
+ const original={p:root.position.clone(),q:root.quaternion.clone()};
+ const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y,px:root.position.x,pz:root.position.z};
+ let paused=false;let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,wheelPhase=0,steerState=0,disposed=false;
+ const defaults={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0};const command={...defaults};
  const max=Number.isFinite(options.maxSpeed)&&options.maxSpeed>0?options.maxSpeed:(kind==='heli'?4.5:kind==='bike'?3.4:4.1);
  const tuning=(key,otherwise,lo,hi)=>Number.isFinite(options[key])?Math.min(hi,Math.max(lo,options[key])):otherwise;
  const accelRate=tuning('acceleration',kind==='bike'?4.1:kind==='heli'?3.2:3.5,.35,12);
@@ -235,9 +237,10 @@ function attachGLB(root,options={}){
  if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push(report.rigStatus==='single-mesh-no-wheel-rig'?'This single-mesh model has no separately detected wheel nodes. Vehicle motion still works, but wheel spin needs a split or rigged asset.':'Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
  if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
  if((kind==='heli'?['head','tail','navPort','navStarboard']:['head','tail','left','right']).some(key=>!lamps[key]?.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
- const state=()=>({type:kind,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
+ const state=()=>({type:kind,paused,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
  const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
  function step(dt,ms){
+  if(paused||disposed)return;
   const helicopter=kind==='heli',requested=command.engine&&!command.brake?command.throttle*max:0,before=speed;
   const changingDirection=!helicopter&&Math.abs(speed)>.06&&requested*speed<0;
   const target=changingDirection?0:requested;
@@ -263,9 +266,25 @@ function attachGLB(root,options={}){
   const blink=Math.floor(ms/340)%2===0;
   setLamps(lamps.head,command.lights,1,0xffe6b2);setLamps(lamps.tail,command.lights||brake>.08,brake>.08?2:1,0xff3623);setLamps(lamps.left,command.left&&blink,1,0xffa423);setLamps(lamps.right,command.right&&blink,1,0xffa423);setLamps(lamps.navPort||[],command.lights,1,0xff2626);setLamps(lamps.navStarboard||[],command.lights,1,0x37ff79);
  }
- const record={root,step};imports.add(record);
- function detach(){if(disposed)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}return true;}
- return {set,state,detach,report};
+ function reset(){if(disposed)return false;
+  Object.assign(command,defaults);speed=rpm=brake=pitch=roll=lift=spin=steerState=wheelPhase=0;paused=false;
+  if(player){player.stopAllAction();activeTake=null;}wheelAngles.clear();
+  for(const [n,o] of tracked){n.quaternion.copy(o.q);n.visible=o.visible;}
+  root.position.set(pose0.px,pose0.height,pose0.pz);root.rotation.set(pose0.x,pose0.y,pose0.z,root.rotation.order);
+  for(const group of Object.values(lamps))setLamps(group,false,0,0);
+  return true;
+ }
+ function place(value){if(disposed||!value||typeof value!=='object')return false;
+  const keys=['x','y','z','heading'];if(!keys.some(k=>Object.hasOwn(value,k))||keys.some(k=>Object.hasOwn(value,k)&&!Number.isFinite(value[k])))return false;
+  if(Object.hasOwn(value,'x'))pose0.px=value.x;if(Object.hasOwn(value,'y'))pose0.height=value.y;
+  if(Object.hasOwn(value,'z'))pose0.pz=value.z;if(Object.hasOwn(value,'heading'))pose0.y=value.heading;
+  return reset();
+ }
+ function pause(on=true){if(disposed||typeof on!=='boolean')return false;paused=on;return true;}
+ const controls=()=>({...command});
+ const record={root,step,reset};imports.add(record);
+ function detach(options={}){if(disposed)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}if(options?.restorePose){root.position.copy(original.p);root.quaternion.copy(original.q);}return true;}
+ return {set,state,reset,place,pause,controls,detach,report};
 }
 window.SheruVehicles={attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
