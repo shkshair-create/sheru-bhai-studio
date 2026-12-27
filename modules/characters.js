@@ -400,3 +400,16 @@ function sheruFitScannedActor(gltf,T,{height=1.78,skin=[],hair=[]}={}){
  const head=sheruImportedCharacter.detect(gltf).mapping.head;
  return {stage,head,actor,authoredWalk,mountPicker(host,fit){return sheruConnectPhotoPicker({host,three:T,getHead:()=>head,fit})},disposeMaterials(){for(const [o,m,next] of edits){o.material=m;next.dispose()}edits.length=0}};
 }
+
+// Batch 27: an optional, pre-compressed Rocketbox human for mobile rehearsals.
+const sheruMobileHuman=Object.freeze({
+ source:'https://ch-bas.github.io/rocketbox-threejs/Business_Male_01.low.glb',
+ credit:'Microsoft Rocketbox, Copyright (c) 2020 Microsoft, MIT; optimized GLB by ch-bas.',
+ async load(T,loader){
+  const gltf=await loader.loadAsync(this.source),rig=sheruImportedCharacter.detect(gltf,{jaw:'Bip01 MJaw'});
+  if(!rig.mapping.head||!rig.mapping.thighl||!rig.mapping.thighr)throw Error('Mobile human rig is incomplete');
+  const actor=sheruFitScannedActor(gltf,T,{skin:['m005_head'],hair:['m005_opacity']});
+  const motion=sheruImportedCharacter.bind(gltf,T,{map:{jaw:'Bip01 MJaw'}});
+  return {...actor,actor:motion,credit:this.credit};
+ }
+});
