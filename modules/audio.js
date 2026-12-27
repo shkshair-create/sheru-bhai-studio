@@ -12,7 +12,10 @@ export function createAudioLane() {
     if (!Audio) return false;
     if (!ctx) {
       ctx = new Audio(); bus = ctx.createGain(); bus.gain.value = mix.master;
-      bus.connect(ctx.destination);
+      const peak=ctx.createDynamicsCompressor();
+      peak.threshold.value=-9; peak.knee.value=8; peak.ratio.value=6;
+      peak.attack.value=.004; peak.release.value=.16;
+      bus.connect(peak).connect(ctx.destination);
       ambientMix=ctx.createGain(); cueMix=ctx.createGain(); duck=ctx.createGain();
       ambientMix.gain.value=mix.ambience; cueMix.gain.value=mix.cues;
       ambientMix.connect(duck).connect(bus); cueMix.connect(bus);
@@ -158,6 +161,25 @@ export function createAudioLane() {
     raindrop(position={}) {
       voice('sine',920,530,.085,.085,0,false,{position});
       voice('noise',3900,1400,.075,.049,0,false,{position});
+    },
+    cameraShutter(position={}) {
+      voice('noise',3000,900,.065,.135,0,false,{position});
+      voice('noise',1900,620,.055,.08,.087,false,{position});
+    },
+    fabricRustle(position={}) {
+      voice('noise',740,520,.21,.085,0,false,{position});
+      voice('noise',1150,420,.15,.07,.095,false,{position});
+    },
+    puddleStep(position={}) {
+      voice('noise',1360,530,.21,.16,0,false,{position});
+      voice('sine',440,215,.095,.067,.07,false,{position});
+      voice('sine',625,335,.09,.048,.13,false,{position});
+    },
+    keyJingle(position={}) {
+      [1770,2320,2820].forEach((f,i)=>voice('sine',f,f*.985,.14,.062,i*.047,false,{position}));
+    },
+    sceneResolve(position={}) {
+      [196,246.94,293.66].forEach((f,i)=>voice('triangle',f,f,.76,.054,i*.08,false,{position,duck:i===2}));
     },
     uiClick() { voice('triangle',1100,620,.075,.08); },
     tireSkid() { voice('noise',1800,530,.52,.17); voice('triangle',490,300,.31,.045); },
