@@ -116,3 +116,44 @@ const sheruCloseup=(()=>{
  function attentiveLean(t){const w=pulse(t,.38,.42,.63);return {chestForward:.032*w,headBack:.011*w,shoulderLift:.006*w}}
  return Object.freeze({skepticalBeat,swallowBeat,explanatoryPalm,abortGesture,roleIdle,attentiveLean});
 })();
+
+
+// Batch 12: loaded GLTF/GLB adapter. Story owns loading, placement and clock.
+// const actor = sheruImportedCharacter.bind(gltf, THREE, { map: { jaw: 'CustomJaw' } });
+// actor.update(seconds, {walk:1, talk:.4, wave:0, reaction:1, reactionTime:.35});
+const sheruImportedCharacter=(()=>{
+ const unit=x=>Number.isFinite(x)?Math.min(1,Math.max(0,x)):0;
+ const norm=s=>String(s||'').split(/[|:]/).pop().toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^(mixamorig[0-9]*|bip0*1|ccbase|rigify)/,'');
+ const core={hips:['hips','pelvis'],spine:['chest','upperchest','spine2','spine1','spine'],head:['head'],jaw:['jaw','jawbone','mandible']};
+ const limb={thigh:['upleg','upperleg','thigh'],shin:['leg','lowerleg','calf','shin'],arm:['arm','upperarm'],elbow:['forearm','lowerarm']};
+ const aliases={...core};for(const [slot,names] of Object.entries(limb))for(const [n,short] of [['left','l'],['right','r']])aliases[slot+short]=names.flatMap(x=>[n+x,x+n,short+x,x+short]);
+ function detect(input,override={}){
+  const root=input?.scene??input;if(!root?.traverse)throw new TypeError('Pass a loaded glTF scene or Object3D');
+  const skins=[],bones=new Set();root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton?.bones){skins.push(o);for(const b of o.skeleton.bones)if(b?.isBone)bones.add(b)}});
+  const by=new Map();for(const b of bones){const n=norm(b.name);if(!by.has(n))by.set(n,b);else by.set(n,null)}
+  const mapping={},used=new Set();for(const slot of Object.keys(aliases)){if(override[slot]==null)continue;const b=by.get(norm(override[slot]));if(b&&!used.has(b)){mapping[slot]=b;used.add(b)}}for(const [slot,names] of Object.entries(aliases)){if(override[slot]!=null)continue;const b=names.map(n=>by.get(n)).find(x=>x&&!used.has(x));if(b){mapping[slot]=b;used.add(b)}}
+  return {root,skins,mapping,boneCount:bones.size};
+ }
+ function bind(input,three,options={}){
+  const {root,skins,mapping,boneCount}=detect(input,options.map),entries={},targets=[];
+  root.updateWorldMatrix(true,true);const basis=root.getWorldQuaternion(new three.Quaternion());
+  const x=new three.Vector3(1,0,0),y=new three.Vector3(0,1,0),z=new three.Vector3(0,0,1),delta=new three.Quaternion();
+  for(const [role,bone] of Object.entries(mapping)){const q=bone.getWorldQuaternion(new three.Quaternion()).invert().multiply(basis);entries[role]={bone,rest:bone.quaternion.clone(),x:x.clone().applyQuaternion(q),y:y.clone().applyQuaternion(q),z:z.clone().applyQuaternion(q)}}
+  root.traverse(mesh=>{const d=mesh.morphTargetDictionary,v=mesh.morphTargetInfluences;if(!d||!v)return;for(const [name,i] of Object.entries(d)){const n=norm(name);if(['jawopen','mouthopen','visemeaa'].includes(n)){targets.push({v,i,rest:v[i]});break}}});
+  const activeEntries=Object.values(entries),rootY=root.position.y, scale=Number.isFinite(options.bobScale)?options.bobScale:1, id=Number.isFinite(options.id)?options.id:0;
+  const missing=Object.keys(aliases).filter(k=>!entries[k]),walkReady=['thighl','thighr','shinl','shinr'].every(k=>entries[k]);
+  const report=Object.freeze({boneCount,skinnedMeshes:skins.length,missing:Object.freeze(missing),walkReady,canTalk:!!(entries.jaw||targets.length),mouthMeshes:targets.length});
+  function tilt(k,axis,angle){const e=entries[k];if(e&&angle)e.bone.quaternion.multiply(delta.setFromAxisAngle(e[axis],angle))}
+  function reset(){for(const e of activeEntries)e.bone.quaternion.copy(e.rest);for(const m of targets)m.v[m.i]=m.rest;if(options.rootBob)root.position.y=rootY}
+  function update(t,state={}){
+   if(!Number.isFinite(t))return;reset();const walk=unit(state.walk),talk=unit(state.talk),wave=unit(state.wave),p=sheruCharacterPoses.castPose(t,id,[1-walk,walk,0,wave,talk]);
+   const reacting=Number.isInteger(state.reaction)&&state.reaction>=0&&state.reaction<=2&&Number.isFinite(state.reactionTime),a=reacting?sheruCharacterPoses.actingPose(state.reaction,state.reactionTime,id):null;
+   for(const [i,side] of [[0,'l'],[1,'r']]){tilt('thigh'+side,'x',p.legs[i]);tilt('shin'+side,'x',p.knees[i]);tilt('arm'+side,'x',p.arms[i]);if(i)tilt('elbowr','x',p.elbow)}
+   tilt('spine','x',.028*Math.sin(t*1.8+id));if(a){tilt('head','x',Math.max(-.14,Math.min(.14,a.y*.04+a.arm*.003)));tilt('head','z',(a.eye-1)*.05)}
+   const jaw=unit(p.jaw+(a?Math.max(0,a.jaw-2)*.055:0));if(targets.length){for(const m of targets)m.v[m.i]=m.rest+(1-m.rest)*jaw}else tilt('jaw','x',.28*jaw);
+   if(options.rootBob)root.position.y=rootY+p.bob*scale;
+  }
+  return Object.freeze({report,update,reset});
+ }
+ return Object.freeze({detect,bind});
+})();
