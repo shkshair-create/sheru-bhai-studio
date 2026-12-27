@@ -184,6 +184,12 @@ export function createAudioLane() {
         voice('triangle',925,480,.58,.105,i*.98+.41,false,{position,duck:true});
       }
     },
+    stairRail(position={}) { voice('triangle',410,130,0.18,0.12,0,false,{position}); },
+    bagSetdown(position={}) { voice('sine',97,44,0.23,0.17,0,false,{position}); },
+    paperTurn(position={}) { voice('noise',1900,810,0.24,0.105,0,false,{position}); },
+    curtainDraw(position={}) { voice('noise',860,350,0.46,0.1,0,false,{position}); },
+    glassTap(position={}) { voice('sine',1350,1260,0.21,0.09,0,false,{position}); },
+    gateSlide(position={}) { voice('noise',570,910,0.59,0.13,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
