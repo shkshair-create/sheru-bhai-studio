@@ -385,3 +385,18 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(!head)return;
  sheruConnectPhotoPicker({host,three:T,getHead:()=>head,fit:{width:.46,height:.52,position:[0,.25,.375]}});
 },{once:true});
+
+// Batch 26: preserve scan proportions and authored skin/hair; never recolor arbitrary meshes.
+function sheruFitScannedActor(gltf,T,{height=1.78,skin=[],hair=[]}={}){
+ const model=gltf.scene,stage=new T.Group();stage.add(model);stage.updateMatrixWorld(true);
+ const box=new T.Box3().setFromObject(model,true),h=box.max.y-box.min.y;
+ if(!Number.isFinite(h)||h<=.001||!Number.isFinite(height)||height<=0)throw new Error('Invalid actor height');
+ stage.scale.setScalar(height/h);stage.position.y=-box.min.y*height/h;
+ const edits=[];model.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.material?.isMeshStandardMaterial)return;const m=o.material;
+ const isSkin=skin.includes(m.name),isHair=hair.includes(m.name);if(!isSkin&&!isHair)return;
+ const next=m.clone();next.roughness=isSkin?.53:.72;next.metalness=0;if(isHair&&next.alphaMap){next.alphaTest=.28;next.transparent=false}o.material=next;edits.push([o,m,next]);});
+ const authoredWalk=(gltf.animations||[]).some(c=>/^walk(?:$|[ ._-])/i.test(c.name));
+ const actor=sheruImportedCharacter.bind(gltf,T,{preferClips:authoredWalk});
+ const head=sheruImportedCharacter.detect(gltf).mapping.head;
+ return {stage,head,actor,authoredWalk,mountPicker(host,fit){return sheruConnectPhotoPicker({host,three:T,getHead:()=>head,fit})},disposeMaterials(){for(const [o,m,next] of edits){o.material=m;next.dispose()}edits.length=0}};
+}
