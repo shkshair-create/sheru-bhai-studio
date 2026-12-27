@@ -212,3 +212,30 @@ const sheruRecordedDialogue=(()=>{
  }
  return Object.freeze({record,envelope,decode,conversation});
 })();
+
+// Batch 16. Dance uses the music player's clock; wardrobe items are supplied by Story.
+const sheruDanceWardrobe=(()=>{
+ const tau=Math.PI*2,unit=x=>Number.isFinite(x)?Math.max(0,Math.min(1,x)):0;
+ function beat(time,bpm=104,offset=0){const rate=Number.isFinite(bpm)?Math.min(240,Math.max(35,bpm)):104,b=(Number.isFinite(time)?time:0)-(Number.isFinite(offset)?offset:0),count=b*rate/60;return {count,phase:count-Math.floor(count),bar:Math.floor(count/4)}}
+ function pose(time,{bpm=104,offset=0,style='sheru',weight=1}={}){
+  const {count}=beat(time,bpm,offset),u=tau*count,k=unit(weight),s=Math.sin(u/2),f=Math.sin(u),b=Math.sin(u+Math.PI/3);
+  if(style==='side-step')return {spine:[0,0,.13*s*k],thighl:[0,0,-.22*s*k],thighr:[0,0,-.22*s*k],shinl:[.20*Math.max(0,s)*k,0,0],shinr:[.20*Math.max(0,-s)*k,0,0],arml:[.16*f*k,0,0],armr:[-.16*f*k,0,0]};
+  if(style==='bounce')return {spine:[.12*f*k,0,0],head:[-.08*b*k,0,0],thighl:[.14*b*k,0,0],thighr:[.14*b*k,0,0],shinl:[.26*(1+f)*k,0,0],shinr:[.26*(1+f)*k,0,0],arml:[.48*s*k,0,0],armr:[-.48*s*k,0,0]};
+  return {spine:[.06*f*k,.19*s*k,.10*b*k],head:[-.07*f*k,-.10*s*k,0],arml:[.28*s*k,0,-.23*(1+b)*k],armr:[-.28*s*k,0,.23*(1-b)*k],elbowl:[.42*(1+f)*k,0,0],elbowr:[.42*(1-f)*k,0,0],thighl:[.19*s*k,0,0],thighr:[-.19*s*k,0,0]};
+ }
+ function bindDance(root,three,mapping){
+  root.updateWorldMatrix(true,true);const world=root.getWorldQuaternion(new three.Quaternion()),entries={};
+  for(const [slot,bone] of Object.entries(mapping)){const q=bone.getWorldQuaternion(new three.Quaternion()).invert().multiply(world);entries[slot]={bone,rest:bone.quaternion.clone(),axes:[[1,0,0],[0,1,0],[0,0,1]].map(v=>new three.Vector3(...v).applyQuaternion(q))}}
+  const tmp=new three.Quaternion();function reset(){for(const {bone,rest} of Object.values(entries))bone.quaternion.copy(rest)}
+  return Object.freeze({update(time,opts){reset();for(const [slot,angles] of Object.entries(pose(time,opts))){const e=entries[slot];if(e)angles.forEach((a,i)=>{if(a)e.bone.quaternion.multiply(tmp.setFromAxisAngle(e.axes[i],a))})}},reset});
+ }
+ function wardrobe(groups){const items=Object.entries(groups).map(([name,nodes])=>[name,Array.from(new Set(nodes))]),original=new Map();for(const [,nodes] of items)for(const n of nodes)original.set(n,n.visible);
+  return Object.freeze({select(name){if(!items.some(([key])=>key===name))return false;for(const n of original.keys())n.visible=false;for(const [k,nodes] of items)if(k===name)for(const n of nodes)n.visible=true;return true},reset(){for(const [n,v] of original)n.visible=v}});
+ }
+ function accessory(bone,node,transform={}){if(!bone?.isBone||!node?.isObject3D)return null;for(let p=bone;p;p=p.parent)if(p===node)return null;
+  const original={parent:node.parent,p:node.position.clone(),q:node.quaternion.clone(),s:node.scale.clone(),visible:node.visible};
+  bone.add(node);if(transform.position)node.position.fromArray(transform.position);if(transform.rotation)node.rotation.set(...transform.rotation);if(transform.scale)node.scale.fromArray(transform.scale);
+  return Object.freeze({show(value){node.visible=!!value},reset(){if(original.parent)original.parent.add(node);else node.removeFromParent();node.position.copy(original.p);node.quaternion.copy(original.q);node.scale.copy(original.s);node.visible=original.visible}});
+ }
+ return Object.freeze({beat,pose,bindDance,wardrobe,accessory});
+})();
