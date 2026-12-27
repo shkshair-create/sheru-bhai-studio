@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–12. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–13. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -294,6 +294,20 @@
     piece('cedar',box,0x855d3d,sx,sy+.603,sz+.174,.48,.07,.043);
     // 6. Brass inlay across the exposed limestone footing.
     piece('brass trim',box,0xb38a51,sx,sy+.045,sz+.195,.44,.003,.012);
+    // Batch 13: six courtyard welcome station details.
+    const [wx,wy,wz] = layout.welcome || [-3.65,0,7.25];
+    // 1. Limestone base.
+    piece('limestone',box,0xc6b697,wx,wy+.045,wz,.49,.09,.36);
+    // 2. Cedar signpost.
+    piece('cedar',box,0x855d3d,wx,wy+.52,wz,.082,.88,.082);
+    // 3. Dark sign panel.
+    piece('threshold',box,0x5b544d,wx,wy+1,wz,.65,.27,.055);
+    // 4. Brass border rails.
+    for (const dy of [-.116,.116]) piece('brass trim',box,0xb38a51,wx,wy+1+dy,wz+.03,.62,.016,.013);
+    // 5. Ivory crest inset.
+    piece('linen',box,0xe4d5ac,wx,wy+1.023,wz+.044,.115,.084,.014);
+    // 6. Decorative bronze post collar.
+    piece('bronze',box,0x3f332b,wx,wy+.16,wz,.13,.13,.13);
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
