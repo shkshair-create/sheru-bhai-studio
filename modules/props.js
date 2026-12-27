@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–08. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–09. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -222,6 +222,33 @@
         piece('limestone',box,0xc6b697,x+.13*Math.cos(angle),y+.449,z+.13*Math.sin(angle),.046,.017,.035);
       }
     }
+    // Batch 09: Sheru Bhai's golden gaddi, six coordinated improvements.
+    // Place in the visible mansion forecourt, clear of the arrival runner.
+    const [gx,gy,gz] = layout.gaddi || [5.55,0,-5.35];
+    // 1. Two-level limestone dais with a gold reveal.
+    piece('limestone',box,0xc6b697,gx,gy+.074,gz,1.84,.148,1.47);
+    piece('limestone',box,0xc6b697,gx,gy+.185,gz-.13,1.45,.078,1.19);
+    piece('brass trim',box,0xb38a51,gx,gy+.166,gz+.467,1.43,.024,.018);
+    // 2. Gold throne frame and four squared legs.
+    for(const dx of [-.43,.43]) for(const dz of [-.35,.35])
+      piece('brass trim',box,0xb38a51,gx+dx,gy+.43,gz+dz,.10,.43,.10);
+    piece('brass trim',box,0xb38a51,gx,gy+.66,gz,1.03,.13,.87);
+    // 3. Burgundy seat and tall padded backrest.
+    piece('velvet',box,0x791f30,gx,gy+.755,gz+.023,.87,.105,.69);
+    piece('velvet',box,0x791f30,gx,gy+1.28,gz-.365,.82,1.04,.15);
+    // 4. Gilded backrest pilasters and raised crest.
+    for(const dx of [-.46,.46]) piece('brass trim',box,0xb38a51,gx+dx,gy+1.27,gz-.36,.09,1.19,.13);
+    piece('brass trim',box,0xb38a51,gx,gy+1.84,gz-.36,.98,.12,.15);
+    for(const dx of [-.218,0,.218]) piece('brass trim',box,0xb38a51,gx+dx,gy+(dx===0?1.98:1.94),gz-.36,.106,dx===0?.21:.13,.115);
+    // 5. Matching armrests with layered caps.
+    for(const dx of [-.48,.48]) {
+      piece('brass trim',box,0xb38a51,gx+dx,gy+.855,gz+.29,.083,.28,.083);
+      piece('brass trim',box,0xb38a51,gx+dx,gy+1.014,gz+.01,.14,.08,.70);
+      piece('velvet',box,0x791f30,gx+dx,gy+1.069,gz+.04,.107,.039,.58);
+    }
+    // 6. Brass rosette accents on the velvet back panel.
+    for(const dx of [-.22,0,.22]) for(const dy of [1.06,1.32,1.58])
+      piece('brass trim',box,0xb38a51,gx+dx,gy+dy,gz-.283,.042,.042,.019);
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
