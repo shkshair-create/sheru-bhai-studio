@@ -150,6 +150,16 @@ function attachGLB(root,options={}){
  if(!root?.isObject3D||!root.rotation||!root.position||typeof root.traverse!=='function')throw new TypeError('Pass the loaded GLB scene or vehicle Object3D.');
  if([...imports].some(x=>x.root===root))throw new Error('Vehicle is already registered.');
  const nodes=[];root.traverse(n=>{if(n!==root)nodes.push(n)});
+ const appearance=options.appearance||{}, appearanceOriginal=[];
+ function applyAppearance(){for(const n of nodes){if(!n.isMesh)continue;const original=n.material,cs=n.castShadow,rs=n.receiveShadow;
+ if(typeof appearance.castShadow==='boolean')n.castShadow=appearance.castShadow;
+ if(typeof appearance.receiveShadow==='boolean')n.receiveShadow=appearance.receiveShadow;
+ const edit=m=>{if(!m?.isMeshStandardMaterial)return m;const c=m.clone();if(appearance.environment?.isTexture)c.envMap=appearance.environment;
+ if(Number.isFinite(appearance.reflectionStrength))c.envMapIntensity=Math.max(0,Math.min(3,appearance.reflectionStrength));
+ if(Number.isFinite(appearance.minimumRoughness))c.roughness=Math.max(c.roughness,Math.min(1,Math.max(0,appearance.minimumRoughness)));
+ if(Number.isFinite(appearance.normalStrength)&&c.normalMap)c.normalScale.multiplyScalar(Math.max(0,Math.min(2,appearance.normalStrength)));return c};
+ const next=Array.isArray(original)?original.map(edit):edit(original);n.material=next;appearanceOriginal.push([n,original,next,cs,rs]);}}
+ if(options.appearance)applyAppearance();
  const norm=n=>String(n.name||'').replace(/([A-Z]+)([A-Z][a-z])/g,'$1 $2').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([a-z])([0-9])/gi,'$1 $2').replace(/[^a-z0-9]+/gi,' ').trim().toLowerCase();
  const all=re=>nodes.filter(n=>re.test(norm(n)));
  const inherited=(n,re)=>{for(let p=n;p&&p!==root;p=p.parent)if(re.test(norm(p)))return true;return false};
@@ -311,7 +321,7 @@ function attachGLB(root,options={}){
  const controls=()=>({...command});
  function shot(){const yaw=root.rotation.y,x=root.position.x,y=root.position.y,z=root.position.z;const point=(side,up,along)=>({x:x+Math.cos(yaw)*side+Math.sin(yaw)*along*forward,y:y+up,z:z-Math.sin(yaw)*side+Math.cos(yaw)*along*forward});const span=Math.max(1,size.z),height=Math.max(.4,size.y);return {position:{x,y,z},heading:yaw,overhead:point(0,span*1.6,0),low:point(span*.62,height*.12,span*.75),rearQuarter:point(span*.76,height*.65,-span),frontQuarter:point(-span*.76,height*.65,span),orbit:(angle=0)=>point(Math.sin(angle)*span,height*.7,-Math.cos(angle)*span),dimensions:{width:size.x,height:size.y,length:size.z},chase:point(0,height*.85,-span*1.25),side:point(span*.85,height*.55,0),front:point(0,height*.55,span*1.25),target:point(0,height*.33,0)};}
  const record={root,step,reset};imports.add(record);
- function detach(options={}){if(disposed)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}for(const light of beams){root.remove(light,light.target);light.dispose?.();}if(options?.restorePose){root.position.copy(original.p);root.quaternion.copy(original.q);}return true;}
+ function detach(options={}){if(disposed)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}for(const light of beams){root.remove(light,light.target);light.dispose?.();}for(const [n,old,next,cs,rs] of appearanceOriginal){n.material=old;n.castShadow=cs;n.receiveShadow=rs;for(const m of [].concat(next))if(m&&!([].concat(old)).includes(m))m.dispose();}if(options?.restorePose){root.position.copy(original.p);root.quaternion.copy(original.q);}return true;}
  return {set,state,reset,place,pause,controls,shot,detach,report};
 }
 window.SheruVehicles={attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
