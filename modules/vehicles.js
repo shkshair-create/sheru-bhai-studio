@@ -1,1 +1,47 @@
 function wheel(x,z,r,p){let w=mesh(tire,x,r,z,r,.18,r,black,p);w.rotation.z=Math.PI/2;for(let n of [-1,1])E(x+n*.091,r,z,.018,r*.66,r*.66,chrome,p)}function car(x,z,c,suv){let p=G(x,0,z),paint=M(c,.22,.47);p.rotation.y=-.32;B(0,.36,0,1.76,.25,3.37,black,p);E(0,.55,.01,.94,.32,1.91,paint,p);E(0,.84,-.25,.72,suv?.49:.30,suv?1.21:.82,glass,p);E(0,suv?1.22:1.07,-.29,.62,.092,.61,paint,p);for(let n of [-1,1]){for(let z of [-1.12,1.12])wheel(n*.84,z,.33,p);E(n*.58,.57,1.43,.29,.065,.19,white,p);E(n*.72,.72,.15,.15,.064,.11,paint,p);B(n*.81,.71,-.27,.085,.03,.18,chrome,p)}B(0,.38,1.68,.93,.10,.07,black,p)}car(-6,2,0xf3efe7);car(-9,-1,0x263039,true);car(-10.7,4,0xc98718);car(7,-2,0xac1725);function bike(x,z,m){let p=G(x,0,z);p.rotation.y=.35;for(let z of [-.68,.66])wheel(0,z,.29,p);B(0,.39,0,.24,.21,1,chrome,p);E(0,.67,.08,.24,.18,.39,m,p);B(0,.6,-.38,.25,.09,.44,black,p);for(let n of [-1,1])B(n*.1,.51,.57,.047,.54,.055,chrome,p).rotation.x=-.29;B(0,.84,.48,.55,.045,.06,chrome,p);E(0,.73,.57,.13,.13,.13,white,p)}bike(3.1,1.8,gold);bike(8.4,4,black);let h=G(-6,6.2,-9);E(0,0,0,1.38,.52,.55,gold,h);E(.65,.11,.03,.64,.34,.53,glass,h);B(-1.63,.09,0,2.28,.14,.18,gold,h);B(-2.62,.32,0,.22,.65,.15,gold,h).rotation.z=.33;for(let n of [-1,1])B(0,-.59,n*.4,1.65,.07,.08,chrome,h);B(0,.54,0,.09,.4,.09,chrome,h);let rotor=B(0,.76,0,4,.04,.13,black,h);let cross=B(0,0,0,.032,1,30,black,rotor);rotor.castShadow=cross.castShadow=false;
+// Sheru vehicle cues — batches 1–3. All cues are opt-in.
+(()=>{
+const cars=[[-6,2],[-9,-1],[-10.7,4],[7,-2]], bikes=[[3.1,1.8],[8.4,4]];
+const find=([x,z])=>S.children.find(o=>o.isGroup&&o.position.x===x&&o.position.z===z);
+const cue={engine:false,drive:false,ride:false,tight:false,drift:false,stand:true,flight:null,lights:false,doors:false,exhaust:false,left:false,right:false};
+const lit=(color)=>new T.MeshBasicMaterial({color});
+const head=lit(0xffedb5),tail=lit(0xff2720),amber=lit(0xffaa20);
+const smoke=new T.MeshBasicMaterial({color:0xc4b9a3,transparent:true,opacity:.24,depthWrite:false});
+const group=(p,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
+const visible=o=>{o.castShadow=o.receiveShadow=false;o.visible=false;return o};
+function setup(home,bike,i){const p=find(home), yaw=p.rotation.y, wheelNodes=[];
+for(const x of bike?[0]:[-.84,.84])for(const z of bike?[-.68,.66]:[-1.12,1.12]){
+ const r=bike?.29:.33,steer=group(p,x,r,z),spin=group(steer,0,0,0);
+ for(const o of [...p.children])if(o.isMesh&&Math.abs(o.position.y-r)<.001&&Math.abs(o.position.x-x)<.13&&Math.abs(o.position.z-z)<.001)spin.attach(o);
+ const mark=B(0,r*.78,0,.20,.025,.04,black,spin);mark.castShadow=false;wheelNodes.push({steer,spin,r,front:z>0});
+}
+const fork=bike?group(p,0,.84,.48):null;
+if(fork)for(const o of [...p.children])if(o.isMesh&&o.position.y===.84&&o.position.z===.48)fork.attach(o);
+const kick=bike?group(p,-.12,.34,-.2):null;if(kick)B(0,-.15,0,.035,.32,.04,chrome,kick);
+const doors=bike?[]:[-1,1].map(n=>{const g=group(p,n*.87,.56,.48);const panel=visible(B(0,0,-.37,.038,.22,.75,chrome,g));return {g,panel,n}});
+const lights=(m,y,z,w)=>[-1,1].map(n=>visible(B(n*w,y,z,.13,.07,.032,m,p)));
+const fog=bike?[]:Array.from({length:6},()=>visible(E(0,.3,-1.75,.09,.09,.09,smoke,p)));
+return {p,home,yaw,bike,i,wheelNodes,fork,kick,doors,fog,front:lights(head,.60,bike?.70:1.74,bike?.09:.56),rear:lights(tail,.48,bike?-.70:-1.69,bike?.08:.57),ind:lights(amber,.55,bike?-.71:-1.71,bike?.14:.76),speed:0,amount:0,phase:i*(bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0};}
+const units=[...cars.map((a,i)=>setup(a,false,i)),...bikes.map((a,i)=>setup(a,true,i))];
+const ease=(v,to,k,dt)=>v+(to-v)*(1-Math.exp(-k*dt));
+let last=0,alt=6.2,rate=24,az=0;
+function update(ms){const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;
+for(const v of units){const on=v.bike?cue.ride:(cue.engine&&cue.drive),speed=on?(v.bike?2.1:3.2):0,brake=v.speed>speed+.15;
+ v.speed=ease(v.speed,speed,brake?4:2,dt);v.radius=ease(v.radius,cue.tight&&!v.bike?.72:1,3,dt);v.slip=ease(v.slip,cue.drift&&!v.bike&&on?.38:0,3,dt);v.amount=on?ease(v.amount,1,1.25,dt):v.amount;
+ const rx=(v.bike?4.7:7.5)*v.radius,rz=(v.bike?6.2:8.5)*v.radius;
+ v.phase+=v.speed*dt/Math.hypot(rx*Math.cos(v.phase),rz*Math.sin(v.phase));
+ const a=v.phase,turn=Math.atan2(rx*Math.cos(a),-rz*Math.sin(a)),delta=Math.atan2(Math.sin(turn-v.yaw),Math.cos(turn-v.yaw));
+ v.p.position.x=v.home[0]+(rx*Math.sin(a)-v.home[0])*v.amount;v.p.position.z=v.home[1]+(5+rz*Math.cos(a)-v.home[1])*v.amount;v.p.rotation.y=v.yaw+delta*v.amount+v.slip;
+ const steering=Math.min(.46,Math.atan((v.bike?1.34:2.24)*rx*rz/Math.pow(Math.hypot(rx*Math.cos(a),rz*Math.sin(a)),3)))*Math.min(1,v.speed);
+ v.roll=(v.roll+v.speed*dt/(v.bike?.29:.33))%(Math.PI*2);
+ for(const w of v.wheelNodes){w.spin.rotation.x=v.roll;w.steer.rotation.y=w.front?steering:0}if(v.fork)v.fork.rotation.y=steering;
+ if(v.kick){const down=cue.stand&&!on&&v.speed<.12;v.lean=ease(v.lean,down?1:0,5,dt);v.kick.rotation.z=-.28-1.17*(1-v.lean);v.p.rotation.z=.13*v.lean-steering*.5;}
+ v.open=ease(v.open,cue.doors&&!on&&v.speed<.12?1:0,5,dt);for(const d of v.doors){d.g.rotation.y=-d.n*v.open*.97;d.panel.visible=v.open>.025;}
+ v.front.forEach(l=>l.visible=cue.lights);v.rear.forEach(l=>l.visible=cue.lights||brake);v.ind.forEach((l,i)=>l.visible=(i?cue.right:cue.left)&&Math.floor(ms/360)%2===0);
+ v.fog.forEach((o,i)=>{const u=(ms*.0008+i/6)%1;o.visible=cue.exhaust&&cue.engine;o.position.set(Math.sin(u*4+i)*u*.22,.27+u*.46,-1.75-u*.8);o.scale.setScalar(.04+u*.14)});
+}
+if(cue.flight!==null){const pad=5.72, target=cue.flight?7.65+Math.sin(ms*.0018)*.12:pad;alt=ease(alt,target,1.3,dt);if(Math.abs(alt-target)<.01)alt=target;rate=ease(rate,cue.flight||alt>pad+.04?27:0,2,dt);az=(az+rate*dt)%(Math.PI*2);h.position.y=alt;rotor.rotation.y=az;}
+}
+const render=R.render;R.render=function(scene,camera){if(scene===S)update(performance.now());return render.call(this,scene,camera)};
+window.SheruVehicles={set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;return {...cue}},state(){return {...cue}}};
+})();
