@@ -48,3 +48,16 @@ const sheruCastDialogue=(()=>{
  function eyeline(actor,target,limit=.65){const dx=target.x-actor.x,dz=target.z-actor.z;if(Math.hypot(dx,dz)<1e-6)return 0;const yaw=Math.atan2(dx,dz)-actor.yaw,short=Math.atan2(Math.sin(yaw),Math.cos(yaw));return Math.max(-limit,Math.min(limit,short))}
  return Object.freeze({handoff,nod,gesture,eyeline});
 })();
+
+
+// Batch 7: continuity controls for editorially timed shots.
+const sheruContinuity=(()=>{
+ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},span=d=>Math.max(.001,d);
+ function cueWeight(t,start,end,fade=.2){const f=span(Math.min(fade,Math.max(0,(end-start)/2)));return ease((t-start)/f)*ease((end-t)/f)}
+ function blink(t,schedule,duration=.16){let weight=0;for(const at of schedule){const u=clamp((t-at)/span(duration));weight=Math.max(weight,Math.sin(Math.PI*u)**2)}return weight}
+ function breath(t,phase=0,strength=1){const w=Math.sin(t*2*Math.PI*.28+phase)*clamp(strength);return {chestScale:1+.019*w,shoulderLift:.006*w}}
+ function turnBody(from,to,t,duration){const d=Math.atan2(Math.sin(to-from),Math.cos(to-from));return from+d*ease(t/span(duration))}
+ function settle(t,frequency=2,decay=5){if(t<=0)return 0;return Math.sin(t*2*Math.PI*frequency)*Math.exp(-Math.max(.001,decay)*t)}
+ function plantedFoot(anchor,desired,contact){const w=ease(contact);return {x:desired.x+(anchor.x-desired.x)*w,y:desired.y+(anchor.y-desired.y)*w,z:desired.z+(anchor.z-desired.z)*w}}
+ return Object.freeze({cueWeight,blink,breath,turnBody,settle,plantedFoot});
+})();
