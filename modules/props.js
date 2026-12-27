@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–03. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–04. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -91,8 +91,40 @@
       piece('bronze',box,0x3f332b,x+.48,y+.22,z-.39,.075,.44,.075);
       piece('cedar',box,0x855d3d,x+.48,y+.035,z-.39,.24,.055,.24);
     }
+    // Batch 04: six premium set-dressing details.
+    // 1. Burgundy arrival runner with narrow gold binding.
+    piece('velvet',box,0x791f30,0,.046,-5.18,1.50,.012,3.95);
+    for (const x of [-.72,.72]) piece('brass trim',box,0xb38a51,x,.054,-5.18,.028,.004,3.90);
+    // 2. Brushed brass wall sconces with frosted amber shades.
+    for (const x of [-1.75,1.75]) {
+      piece('brass trim',box,0xb38a51,x,1.93,-7.955,.14,.42,.08);
+      piece('amber',box,0xffcb84,x,2.00,-7.865,.16,.26,.13,0,0xef8b30);
+      piece('brass trim',box,0xb38a51,x,2.15,-7.865,.20,.04,.17);
+    }
+    // 3. Low limestone edging frames both courtyard beds.
+    for (const x of [-2.61,2.61]) {
+      for (let i=0;i<8;i++) piece('limestone',box,0xc6b697,x,.052,-2.80+i*.48,.16,.104,.46);
+    }
+    // 4. Polished stone threshold with a thin inset brass seam.
+    piece('threshold',box,0x5b544d,0,.057,-7.78,1.88,.027,.21);
+    piece('brass trim',box,0xb38a51,0,.072,-7.73,1.78,.004,.012);
+    // 5. Bronze bench end caps and brass fastener accents.
+    for (const [x,y,z] of layout.benches || [[-3.3,0,5.7],[3.3,0,5.7]]) {
+      for (const dx of [-.60,.60]) {
+        piece('bronze',box,0x3f332b,x+dx,y+.46,z,.034,.094,.385);
+        for (const dz of [-.11,.11]) piece('brass trim',box,0xb38a51,x+dx,y+.508,z+dz,.017,.004,.017);
+      }
+    }
+    // 6. Ceramic valet tray and ivory carafe on the first terrace table.
+    const trayAnchor = (layout.chairs || [[10.4,0,-5.3],[11.65,0,-5.3]])[0];
+    if (trayAnchor) {
+      const [x,y,z] = trayAnchor;
+      piece('threshold',box,0x5b544d,x+.48,y+.48,z-.39,.20,.016,.22);
+      piece('ceramic',pot,0xe4d5ac,x+.49,y+.54,z-.42,.088,.106,.088);
+      piece('brass cap',pot,0xb38a51,x+.49,y+.603,z-.42,.046,.021,.046);
+    }
     for (const [key,b] of batches) {
-      const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:.88, emissive:b.glow, emissiveIntensity:.48});
+      const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
       mesh.name=key;
       b.matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
