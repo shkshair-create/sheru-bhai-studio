@@ -280,3 +280,20 @@ const sheruAnimalStaging=(()=>{
  }
  return Object.freeze({profiles,attach});
 })();
+
+// Batch 20: exaggerated, non-contact screen stunts. No target or hit logic.
+const sheruScreenStunts=(()=>{
+ const unit=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=unit(x);return x*x*(3-2*x)},arc=x=>Math.sin(Math.PI*unit(x))**2;
+ const moves=Object.freeze(['jump','landing','spin','recoil','cartoon-punch','cartoon-kick']);
+ function sample(name,t,duration=1){const u=unit((Number.isFinite(t)?t:0)/Math.max(.01,Number.isFinite(duration)?duration:1)),w=arc(u),pose={};let lift=0,yaw=0;
+  switch(name){case 'jump':lift=.48*4*u*(1-u);pose.shinl=pose.shinr=[.5*w,0,0];pose.spine=[-.13*w,0,0];break;
+  case 'landing':lift=-.12*w;pose.thighl=pose.thighr=[-.32*w,0,0];pose.shinl=pose.shinr=[.56*w,0,0];pose.spine=[.22*w,0,0];break;
+  case 'spin':yaw=2*Math.PI*ease(u);lift=.17*w;pose.arml=[0,0,-.40*w];pose.armr=[0,0,.40*w];break;
+  case 'recoil':pose.spine=[-.22*w,0,.16*w];pose.head=[.22*w,0,-.18*w];pose.arml=[-.26*w,0,-.39*w];pose.armr=[-.26*w,0,.39*w];break;
+  case 'cartoon-punch':pose.armr=[-1.3*w,0,.62*w];pose.elbowr=[.68*w,0,0];pose.spine=[0,.18*w,.13*w];break;
+  case 'cartoon-kick':pose.thighl=[-.72*w,0,-.31*w];pose.shinl=[.45*w,0,0];pose.arml=[0,0,-.55*w];pose.armr=[0,0,.55*w];break;}
+  return {pose,lift,yaw};
+ }
+ function bind(root,T,mapping){const driver=sheruPerformanceTransitions.bind(root,T,mapping),baseY=root.position.y,baseYaw=root.rotation.y;return Object.freeze({update(name,t,duration){const a=sample(name,t,duration);driver.apply(a.pose);root.position.y=baseY+a.lift;root.rotation.y=baseYaw+a.yaw},reset(){driver.apply({});root.position.y=baseY;root.rotation.y=baseYaw}})}
+ return Object.freeze({moves,sample,bind});
+})();
