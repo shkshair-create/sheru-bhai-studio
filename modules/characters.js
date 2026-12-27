@@ -61,3 +61,16 @@ const sheruContinuity=(()=>{
  function plantedFoot(anchor,desired,contact){const w=ease(contact);return {x:desired.x+(anchor.x-desired.x)*w,y:desired.y+(anchor.y-desired.y)*w,z:desired.z+(anchor.z-desired.z)*w}}
  return Object.freeze({cueWeight,blink,breath,turnBody,settle,plantedFoot});
 })();
+
+
+// Batch 8: actor marks and two-person blocking in world units.
+const sheruBlockingMarks=(()=>{
+ const unit=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=unit(x);return x*x*(3-2*x)};
+ function arrive(from,to,t,d){const u=ease(t/Math.max(.001,d));return {x:from.x+(to.x-from.x)*u,z:from.z+(to.z-from.z)*u}}
+ function facePartner(actor,partner){const x=partner.x-actor.x,z=partner.z-actor.z;return Math.hypot(x,z)<1e-6?actor.yaw:Math.atan2(x,z)}
+ function stageOffset(mark,lateral,forward){const s=Math.sin(mark.yaw),c=Math.cos(mark.yaw);return {x:mark.x+lateral*c+forward*s,z:mark.z-lateral*s+forward*c}}
+ function personalSpace(subject,other,min=.9){const x=subject.x-other.x,z=subject.z-other.z,d=Math.hypot(x,z);if(d>=min)return {x:0,z:0};return d>1e-6?{x:x/d*(min-d),z:z/d*(min-d)}:{x:Math.cos(subject.yaw)*min,z:-Math.sin(subject.yaw)*min}}
+ function reachMark(shoulder,prop,max=.55){const x=prop.x-shoulder.x,y=prop.y-shoulder.y,z=prop.z-shoulder.z,d=Math.hypot(x,y,z),s=d>0?Math.min(1,max/d):1;return {x:shoulder.x+x*s,y:shoulder.y+y*s,z:shoulder.z+z*s}}
+ function glance(t,at,hold=.35,fade=.18){const f=Math.max(.001,fade);return ease((t-at)/f)*ease((at+2*f+Math.max(0,hold)-t)/f)}
+ return Object.freeze({arrive,facePartner,stageOffset,personalSpace,reachMark,glance});
+})();
