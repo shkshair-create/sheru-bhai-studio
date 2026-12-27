@@ -18,4 +18,29 @@ const curb=M(0x9c8f7b,.92),ledge=M(0x9b8c73,.88),trimDark=M(0x52463a,.68),rubber
 for(const o of S.children.slice()){if(o.material===glass)o.material=windowCoat;if(o.material===rail&&o.scale.y>.4)B(o.position.x,3.376,-5.22,.116,.034,.107,trimDark);if(o.material===bark&&o.position.y===1){const root=E(o.position.x,.08,o.position.z,.41,.08,.30,wood);root.rotation.y=o.position.x*.6}}
 const lionHead=hero.children.find(o=>o.isGroup&&o.children.some(q=>q.isInstancedMesh));if(lionHead){for(const o of lionHead.children)if(o.material===glass)o.material=lensCoat;for(const n of [-1,1]){const glint=B(n*.13,.371,.307,.084,.008,.008,chrome,lionHead);glint.rotation.z=n*.15;for(let j=0;j<3;j++)E(n*(.075+j*.028),.205-j*.01,.342-j*.008,.007,.006,.005,wood,lionHead)}const coat=hero.children.find(o=>o.isGroup&&o.children.some(q=>q.material===heroCloth));if(coat)E(.006,1.222,.221,.007,.007,.006,lightCloth,coat)}
 S.traverse(o=>{if(o.material===glass)o.material=windowCoat});for(const p of S.children.slice().filter(o=>o.isGroup&&!([hero,ally,g1,g2,h].includes(o)))){const bikeModel=p.position.z===1.8||p.position.x===8.4;for(const o of p.children){if(o.material===black&&o.geometry===tire)o.material=rubberGrip;if(o.material?.metalness===.47){o.material.roughness=.26;o.material.envMapIntensity=.95}}if(bikeModel){for(const n of [-1,1])E(n*.29,.84,.48,.07,.039,.046,rubberGrip,p);B(0,.489,-.671,.16,.024,.018,amber,p)}else{B(0,.416,1.725,.4,.12,.019,trimDark,p);B(0,.418,1.737,.31,.058,.009,chrome,p)}}B(.0,.612,0,.155,.112,.155,chrome,h);for(const n of [-1,1]){B(-.60,-.58,n*.41,.35,.079,.085,rubberGrip,h);B(.56,-.58,n*.41,.35,.079,.085,rubberGrip,h)}
-patches.position.y=.002;onresize=resize;resize();R.shadowMap.needsUpdate=true;R.setAnimationLoop(ms=>{if(ms-last<30)return;const dt=Math.min(.05,(ms-last)/1000);last=ms;if(j!==null&&(x||z)){const a=aim.setFromQuaternion(C.quaternion).y;C.position.x=T.MathUtils.clamp(C.position.x+(Math.cos(a)*x+Math.sin(a)*z)*dt*3,-23,23);C.position.z=T.MathUtils.clamp(C.position.z+(-Math.sin(a)*x+Math.cos(a)*z)*dt*3,-24,24)}if(go&&ms>next)el('v').click();h.position.y=6.2+Math.sin(ms*.002)*.09;hero.rotation.y=.05*Math.sin(ms*.001);rotor.rotation.y=ms*.024;R.render(S,C)});</script><script src="modules/story.js"></script>
+patches.position.y=.002;onresize=resize;resize();R.shadowMap.needsUpdate=true;const motionActors=[hero,ally,g1,g2], motionPrevious=motionActors.map(actor=>actor.position.clone());
+let motionAudio, motionReady=false, motionUnlocking=false;
+const motionGestures=['click','keydown'];
+function unlockMotionAudio(){
+  if(!motionAudio||motionUnlocking||motionReady)return;
+  motionUnlocking=true;
+  motionAudio.unlock().then(ok=>{motionReady=ok;if(ok)for(const event of motionGestures)window.removeEventListener(event,unlockMotionAudio,true);}).catch(()=>{}).finally(()=>{motionUnlocking=false});
+}
+for(const event of motionGestures)window.addEventListener(event,unlockMotionAudio,true);
+import('./modules/audio.js').then(({createStudioMotionAudio})=>{motionAudio=createStudioMotionAudio()}).catch(error=>console.warn('Studio motion audio unavailable',error));
+function updateMotionAudio(dt){
+  if(!(dt>0))return;
+  const rightX=1-2*(C.quaternion.y**2+C.quaternion.z**2),rightZ=2*(C.quaternion.x*C.quaternion.z-C.quaternion.w*C.quaternion.y);
+  function locate(p){const x=p.x-C.position.x,z=p.z-C.position.z,distance=Math.hypot(x,p.y-C.position.y,z);return {distance,pan:distance?(x*rightX+z*rightZ)/distance:0};}
+  const characters=motionActors.map((actor,index)=>{const p=actor.position,prior=motionPrevious[index],delta=Math.hypot(p.x-prior.x,p.z-prior.z);prior.copy(p);return {index,speed:delta<=8*dt?delta/dt:0,surface:Math.abs(p.x)>2.6?'grass':'stone',position:locate(p)};});
+  if(!motionReady)return;
+  const api=window.SheruVehicles;
+  const vehicles=(api?.telemetry?.()||[]).map(({type,index,speed})=>{
+    const pose=api.pose(type,index), lamp=api.lampState(type,index), mix=api.audioMix(type,index,C.position);
+    const rolling=Math.min(1,Math.max(0,speed)/3.2);
+    const tireScrub=speed>1.65&&mix?Math.max(0,(mix.tireGain/rolling-.25)/.75):0;
+    return {id:type+':'+index,tireScrub,headlights:!!lamp?.headlights,position:pose?locate(pose.position):undefined};
+  });
+  motionAudio.update({characters,vehicles,night:typeof estateBlue!=='undefined'&&estateBlue},dt);
+}
+R.setAnimationLoop(ms=>{if(ms-last<30)return;const dt=Math.min(.05,(ms-last)/1000);last=ms;if(j!==null&&(x||z)){const a=aim.setFromQuaternion(C.quaternion).y;C.position.x=T.MathUtils.clamp(C.position.x+(Math.cos(a)*x+Math.sin(a)*z)*dt*3,-23,23);C.position.z=T.MathUtils.clamp(C.position.z+(-Math.sin(a)*x+Math.cos(a)*z)*dt*3,-24,24)}if(go&&ms>next)el('v').click();h.position.y=6.2+Math.sin(ms*.002)*.09;hero.rotation.y=.05*Math.sin(ms*.001);rotor.rotation.y=ms*.024;updateMotionAudio(dt);R.render(S,C)});</script><script src="modules/story.js"></script>
