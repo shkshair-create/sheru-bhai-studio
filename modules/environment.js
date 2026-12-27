@@ -276,3 +276,40 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
   const i=estateBlue?1:0;if(canShow()){prepare(i);if(maps[i]){S.background=maps[i];S.environment=maps[i]}}
  };
 })();
+
+// Environment batch 20: architectural massing, garden detail and HDR balance.
+(()=>{
+ const root=new T.Group();root.name='Batch 20 realism';S.add(root);
+ const limestone=M(0xb6aa93,.93), dark=M(0x75695b,.9), soil=M(0x463a2c,.98), bark=M(0x675841,.98);
+ const b=(n,x,y,z,w,h,d,m)=>{const o=B(x,y,z,w,h,d,m,root);o.name=n;return o};
+ // Corner piers wrap around the wing ends rather than reading as painted stripes.
+ for(const s of [-1,1]){
+  b('Masonry corner pier',s*11.83,2.4,-8.41,.43,4.8,.28,limestone);
+  for(const y of [.18,2.55,4.78])b('Pier stone block',s*11.83,y,-8.37,.64,.19,.39,dark);
+ }
+ // Stepped roof volumes break the straight silhouette without obscuring the sign.
+ for(const s of [-1,1]){
+  b('Setback wing roof',s*8,5.18,-11.07,7.47,.32,4.5,dark);
+  b('Raised roof lantern plinth',s*8.8,5.45,-11.9,2.1,.24,1.56,limestone);
+ }
+ // Uneven stone path with narrow joints on either side of the main approach.
+ for(const s of [-1,1])for(let j=0;j<9;j++){
+  const x=s*(4.45+.24*Math.sin(j*.6)),z=1.2+j*.56;
+  const p=b('Garden stepping stone',x,.008,z,.65+(j%3)*.06,.06,.43,j%3?limestone:dark);p.rotation.y=Math.sin(j*2)*.11;
+ }
+ // A neem-inspired branching trunk and airy, broken crown near the garden walk.
+ const stem=new T.CylinderGeometry(.72,1,1,7),leafGeo=new T.IcosahedronGeometry(1,1),greens=[M(0x52643e,.98),M(0x657950,.96),M(0x435436,.98)];
+ const branch=(a,b,r)=>{const A=new T.Vector3(...a),D=new T.Vector3(...b).sub(A),o=new T.Mesh(stem,bark);o.position.copy(A).addScaledVector(D,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),D.clone().normalize());o.scale.set(r,D.length(),r);root.add(o);o.name='Neem branch'};
+ for(const s of [-1,1]){
+  const x=s*7.2,z=2.5;branch([x,0,z],[x+s*.12,2.25,z+.08],.16);
+  for(let j=0;j<5;j++){const a=j*2.4,dx=Math.cos(a),dz=Math.sin(a),y=2.58+(j%3)*.25;branch([x,1.22+j*.15,z],[x+dx*.86,y,z+dz*.78],.066);
+   for(let k=0;k<3;k++){const f=mesh(leafGeo,x+dx*(.54+k*.37),y+k*.12,z+dz*(.54+k*.35),.63,.42,.54,greens[(j+k)%3],root);f.name='Neem foliage';f.castShadow=false;}}
+ }
+ // Layered planting beds: darker soil, low foliage, then taller offset clumps.
+ for(const s of [-1,1]){
+  b('Garden bed soil',s*5.85,.035,4.35,1.25,.07,2.5,soil);
+  for(let j=0;j<8;j++){const o=mesh(leafGeo,s*(5.59+(j%2)*.47),.19+(j%3)*.09,3.35+j*.28,.28,.29+(j%3)*.07,.27,greens[j%3],root);o.name='Understory planting';o.castShadow=false;}
+ }
+ // Balance the photographic plate separately from fill and reflections.
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';const photoHDR=S.background?.name?.startsWith('qwantani_');S.backgroundIntensity=photoHDR?(estateBlue?.82:.94):1;if(photoHDR)R.toneMappingExposure=estateBlue?1.02:.94};
+})();
