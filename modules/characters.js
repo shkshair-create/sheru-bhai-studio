@@ -297,3 +297,22 @@ const sheruScreenStunts=(()=>{
  function bind(root,T,mapping){const driver=sheruPerformanceTransitions.bind(root,T,mapping),baseY=root.position.y,baseYaw=root.rotation.y;return Object.freeze({update(name,t,duration){const a=sample(name,t,duration);driver.apply(a.pose);root.position.y=baseY+a.lift;root.rotation.y=baseYaw+a.yaw},reset(){driver.apply({});root.position.y=baseY;root.rotation.y=baseYaw}})}
  return Object.freeze({moves,sample,bind});
 })();
+
+// Batch 21: rigid segmented full suit fitted from rest-pose joint distances.
+// Call with a neutral pose, then bind animation; this does not reskin the GLB.
+const sheruFullSuit=(()=>{
+ const required=['hips','spine','thighl','thighr','shinl','shinr','arml','armr','elbowl','elbowr'];
+ function fit(root,T,map,{color=0xf2ede1,shoeColor=0x231c19,scale=1}={}){
+  const missing=required.filter(k=>!map[k]?.isBone);if(missing.length)return {ready:false,missing};
+  root.updateWorldMatrix(true,true);const cloth=new T.MeshStandardMaterial({color,roughness:.85}),shoe=new T.MeshStandardMaterial({color:shoeColor,roughness:.58}),shirt=new T.MeshStandardMaterial({color:0xf5f2eb,roughness:.9}),parts=[],assets=new Set([cloth,shoe,shirt]);
+  const point=b=>b.getWorldPosition(new T.Vector3()),dist=(a,b)=>point(a).distanceTo(point(b)),height=Math.max(.05,dist(map.hips,map.spine)+dist(map.thighl,map.shinl)*2),w=height*.21*Math.max(.3,Math.min(3,Number.isFinite(scale)?scale:1));
+  const axes=root.getWorldQuaternion(new T.Quaternion()),front=new T.Vector3(0,0,1).applyQuaternion(axes),up=new T.Vector3(0,1,0).applyQuaternion(axes);
+  function add(parent,geo,mat,pos,q){const m=new T.Mesh(geo,mat);assets.add(geo);m.castShadow=true;parent.add(m);m.position.copy(parent.worldToLocal(pos.clone()));m.quaternion.copy(parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));const sc=parent.getWorldScale(new T.Vector3());m.scale.set(1/(Math.abs(sc.x)||1),1/(Math.abs(sc.y)||1),1/(Math.abs(sc.z)||1));parts.push(m);return m}
+  function sleeve(b,target,r1,r2){const a=point(b),v=target.clone().sub(a),len=v.length();if(len<.001)return;const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return add(b,new T.CylinderGeometry(r2,r1,len*.92,10),cloth,a.lerp(target,.5),q)}
+  const hp=point(map.hips),sp=point(map.spine),center=hp.clone().lerp(sp,.67);add(map.spine,new T.BoxGeometry(w*1.92,height*.41,w*.95),cloth,center,axes);add(map.spine,new T.BoxGeometry(w*.68,height*.27,w*.08),shirt,center.clone().addScaledVector(front,w*.49),axes);
+  add(map.hips,new T.BoxGeometry(w*1.58,height*.16,w*.90),cloth,hp,axes);
+  for(const side of ['l','r']){const a=map['arm'+side],e=map['elbow'+side],t=map['thigh'+side],k=map['shin'+side],arm=point(e).sub(point(a)),leg=point(k).sub(point(t));sleeve(a,point(e),w*.39,w*.31);sleeve(e,point(e).addScaledVector(arm,.87),w*.30,w*.22);sleeve(t,point(k),w*.48,w*.36);const ankle=point(k).addScaledVector(leg,.94);sleeve(k,ankle,w*.36,w*.24);add(k,new T.BoxGeometry(w*.55,w*.33,w*.87),shoe,ankle.clone().addScaledVector(front,w*.16).addScaledVector(up,-w*.12),axes)}
+  let disposed=false;return Object.freeze({ready:true,parts:Object.freeze(parts),show(on){if(!disposed)for(const p of parts)p.visible=!!on},dispose(){if(disposed)return;disposed=true;for(const p of parts)p.removeFromParent();for(const a of assets)a.dispose()}});
+ }
+ return Object.freeze({fit});
+})();
