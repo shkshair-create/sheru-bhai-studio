@@ -197,6 +197,7 @@ export function createAudioLane() {
 export function createDialogueLane() {
   const synth=globalThis.speechSynthesis, Utterance=globalThis.SpeechSynthesisUtterance;
   let active;
+  const romanHindi={namaste:"नमस्ते",aap:"आप",kaise:"कैसे",hain:"हैं",hai:"है",main:"मैं",mein:"में",hoon:"हूँ",chalo:"चलो",bhai:"भाई",sheru:"शेरू",theek:"ठीक",shukriya:"शुक्रिया"};
   const voices=()=>synth?.getVoices()?.slice()||[];
   const limit=(v,lo,hi,def)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def;
   const emit=(fn,...args)=>{try{fn?.(...args);}catch{ /* consumer callback */ }};
@@ -209,17 +210,24 @@ export function createDialogueLane() {
     if(!synth || !Utterance) return {started:false,reason:'unsupported'};
     if(typeof text!=='string' || !text.trim() || text.length>1000) return {started:false,reason:'invalid-text'};
     const {character=0,onJaw,onState,voiceURI,mode='hindi'}=options;
-    const lang=mode==='hinglish' && !/[\u0900-\u097f]/.test(text)?'en-IN':'hi-IN';
-    const list=voices(), same=list.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===lang.slice(0,2));
+    let spoken=text.trim();
+    if(mode==='hinglish' && options.normalizeHindi!==false) spoken=spoken.replace(/[A-Za-z]+/g,w=>Object.hasOwn(romanHindi,w.toLowerCase())?romanHindi[w.toLowerCase()]:w);
+    if(options.pronunciations && typeof options.pronunciations==='object') {
+      spoken=spoken.replace(/[A-Za-z]+/g,w=>{const key=w.toLowerCase(), map=options.pronunciations;return Object.hasOwn(map,key)&&typeof map[key]==='string'?map[key].slice(0,80):w;});
+    }
+    if(!spoken.trim()||spoken.length>2000)return {started:false,reason:'invalid-pronunciation'};
+    const lang=mode==='hinglish' && !/[\u0900-\u097f]/.test(spoken)?'en-IN':'hi-IN';
+    const list=voices().filter(v=>!options.localOnly||v.localService), same=list.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===lang.slice(0,2));
     const voice=list.find(v=>v.voiceURI===voiceURI)||same.find(v=>v.localService&&v.lang.toLowerCase()===lang.toLowerCase())||same.find(v=>v.localService)||same.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||same[0];
+    if(options.localOnly && !voice) return {started:false,reason:'local-voice-unavailable'};
     stop();
-    const u=new Utterance(text.trim()); u.lang=voice?.lang||lang;
+    const u=new Utterance(spoken); u.lang=voice?.lang||lang;
     if(voice) u.voice=voice;
     const presets=[1,.91,1.12,1.04];
     u.pitch=limit(options.pitch,.5,1.7,presets[character]||1);
     u.rate=limit(options.rate,.65,1.45,.96);
     u.volume=limit(options.volume,0,1,1);
-    let timer, watchdog, start=0, boundary=-1, expiry=0, baseline=0;
+    let timer, watchdog, start=0, boundary=-1, expiry=0, baseline=0, wordEnd=0, jaw=0;
     const line={finish(state,detail) {
       if(active!==line) return;
       active=null;clearInterval(timer);clearTimeout(watchdog);
@@ -229,20 +237,29 @@ export function createDialogueLane() {
     function tick() {
       if(active!==line) return;
       const t=performance.now(), seconds=(t-start)/1000;
-      const index=boundary<0?Math.floor(seconds*10*u.rate):baseline+Math.floor((t-boundary)*.011*u.rate);
+      const index=boundary<0?Math.floor(seconds*10*u.rate):Math.min(wordEnd-1,baseline+Math.floor((t-boundary)*.011*u.rate));
       const ch=u.text[index]||'';
-      const gate=/[\s.,!?।]/.test(ch)||!ch;
+      const gate=/[\s.,!?।]/.test(ch)||!ch||(boundary>=0&&t>expiry);
       const pulse=Math.max(0,Math.sin(seconds*34*u.rate));
       const amp=gate?0:(.12+.66*pulse)*(t<expiry?1:.65)*u.volume;
-      emit(onJaw,amp,character);
+      jaw+=(amp-jaw)*(amp>jaw?.74:.47);
+      emit(onJaw,jaw<.008?0:jaw,character);
     }
-    u.onstart=()=>{if(active!==line)return;clearTimeout(watchdog);watchdog=setTimeout(()=>{if(active===line){line.finish('error','timeout');synth.cancel();}},Math.max(15000,u.text.length*450));start=performance.now();timer=setInterval(tick,40);emit(onState,'speaking',{character,lang:u.lang,voice:voice?.name||null});};
-    u.onboundary=e=>{if(active!==line)return;boundary=performance.now();baseline=e.charIndex;expiry=boundary+200;};
+    u.onstart=()=>{if(active!==line)return;clearTimeout(watchdog);watchdog=setTimeout(()=>{if(active===line){line.finish('error','timeout');synth.cancel();}},Math.max(15000,u.text.length*450));start=performance.now();timer=setInterval(tick,40);emit(onState,'speaking',{character,lang:u.lang,voice:voice?.name||null});tick();};
+    u.onboundary=e=>{if(active!==line)return;boundary=performance.now();baseline=e.charIndex;
+      const len=e.charLength>0?e.charLength:(u.text.slice(baseline).match(/^\S+/)?.[0].length||1);
+      wordEnd=Math.min(u.text.length,baseline+len);
+      expiry=boundary+Math.min(850,Math.max(160,len*72/u.rate));};
     u.onend=()=>line.finish('ended');
     u.onerror=e=>line.finish('error',e.error);
     watchdog=setTimeout(()=>{if(active===line){line.finish('error','start-timeout');synth.cancel();}},8000);
     try{synth.speak(u);}catch{line.finish('error','speech-failed');return {started:false,reason:'speech-failed'};}
     return {started:true,lang:u.lang,voice:voice?.name||null};
   }
-  return {supported:!!(synth&&Utterance),voices,speak,stop};
+  return {supported:!!(synth&&Utterance),voices,onVoicesChanged(callback){
+    if(!synth || typeof callback!=='function')return ()=>{};
+    const listener=()=>emit(callback,voices());
+    synth.addEventListener('voiceschanged',listener);listener();
+    return ()=>synth.removeEventListener('voiceschanged',listener);
+  },speak,stop};
 }
