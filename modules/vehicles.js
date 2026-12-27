@@ -58,6 +58,7 @@ const navPort=visible(E(0,-.04,-.56,.053,.042,.048,lit(0xff2d28),h));
 const navStarboard=visible(E(0,-.04,.56,.053,.042,.048,lit(0x4bff75),h));
 const washMat=new T.MeshBasicMaterial({color:0xd2c3aa,transparent:true,opacity:.13,depthWrite:false});
 const wash=Array.from({length:8},()=>visible(E(0,5.095,0,.055,.017,.055,washMat,S)));
+const imports=new Set();
 let last=0,alt=6.2,rate=24,az=0,airBank=0,airPitch=0,tailAngle=0;
 const carCues=new Map(),brakes=new Map(),limits=new Map(),holds=new Set();let hazards=false;const defaults={...cue};let bikePick=null,approach=null;
 const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
@@ -92,6 +93,7 @@ for(const v of units){const scheduled=v.bike?null:carCues.get(v.i),carEngine=cue
  v.fog.forEach((o,i)=>{const u=(ms*.0008+i/6)%1;o.visible=cue.exhaust&&carEngine;o.position.set(Math.sin(u*4+i)*u*.22,.27+u*.46,-1.75-u*.8);o.scale.setScalar(.04+u*.14)});
 }
 if(approach){approach.x=ease(approach.x,-6,.65,dt);approach.z=ease(approach.z,-9,.65,dt);h.position.x=approach.x;h.position.z=approach.z;if(Math.hypot(approach.x+6,approach.z+9)<.16){h.position.x=-6;h.position.z=-9;approach=null;cue.flight=false;}}
+for(const item of imports)item.step(dt,ms);
 if(cue.flight!==null){const pad=5.72, target=cue.flight?7.65+Math.sin(ms*.0018)*.12:pad;alt=ease(alt,target,1.3,dt);if(Math.abs(alt-target)<.01)alt=target;rate=ease(rate,cue.flight||alt>pad+.04?27:0,2,dt);az=(az+rate*dt)%(Math.PI*2);h.position.y=alt;rotor.rotation.y=az;}
 const spin=cue.flight===null?24:rate;
  rotorBlur.visible=spin>18;blurMat.opacity=.07+Math.min(1,spin/27)*.10;
@@ -143,5 +145,74 @@ function audioMix(type,index,listener){
  return {engineGain,enginePitch,tireGain,brakeGain,rotorGain,distanceGain};
 }
 function helicopter(){return {position:xyz(h.position),rotorAngle:rotor.rotation.y,mode:cue.flight===null?'ambient':cue.flight?'airborne-target':'landing-target',nearPad:Math.abs(h.position.y-5.72)<.04};}
-window.SheruVehicles={horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
+// Batch 15. Call after GLTFLoader resolves; this API does not fetch an asset.
+function attachGLB(root,options={}){
+ if(!root?.isObject3D||!root.rotation||!root.position||typeof root.traverse!=='function')throw new TypeError('Pass the loaded GLB scene or vehicle Object3D.');
+ if([...imports].some(x=>x.root===root))throw new Error('Vehicle is already registered.');
+ const nodes=[];root.traverse(n=>{if(n!==root)nodes.push(n)});
+ const norm=n=>String(n.name||'').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[^a-z0-9]+/gi,' ').toLowerCase();
+ const all=re=>nodes.filter(n=>re.test(norm(n)));
+ const inherited=(n,re)=>{for(let p=n;p&&p!==root;p=p.parent)if(re.test(norm(p)))return true;return false};
+ const match=(key,re)=>{const candidates=Array.isArray(options.nodes?.[key])?options.nodes[key].map(n=>typeof n==='string'?nodes.find(x=>x.name===n):n).filter(n=>nodes.includes(n)):all(re);const set=new Set(candidates);return [...set].filter(n=>{for(let p=n.parent;p&&p!==root;p=p.parent)if(set.has(p))return false;return true})};
+ const wheelRe=/\b(wheels?|t[iy]res?|rims?)\b|^(?:whl|wh)[ _]/, rotorRe=/\b(rotors?|propellers?|prop)\b/;
+ const wheels=match('wheels',wheelRe).flatMap(n=>{if(options.nodes?.wheels||!/^wheels$/.test(norm(n)))return [n];const parts=[];n.traverse(o=>{if(o!==n&&wheelRe.test(norm(o)))parts.push(o)});return parts.length?parts.filter(o=>!parts.some(p=>{for(let q=o.parent;q&&q!==n;q=q.parent)if(q===p)return true;return false})):[]}).filter(n=>options.nodes?.wheels||!inherited(n,/\b(spare|steering|steer)\b/));
+ const rotors=match('rotors',rotorRe);
+ const inferred=rotors.length?'heli':/\b(bike|motorcycle|scooter)\b/i.test(norm(root))||wheels.length===2?'bike':'car';
+ const kind=options.type||inferred;if(!['car','bike','heli'].includes(kind))throw new TypeError('Vehicle type must be car, bike, or heli.');
+ const validAxis=(v,d)=>{const a=Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.hypot(...v)>.0001?v:d;return new T.Vector3(...a).normalize()};
+ const rollAxis=validAxis(options.wheelAxis,[1,0,0]),mainAxis=validAxis(options.rotorAxis,[0,1,0]),tailAxis=validAxis(options.tailRotorAxis,[0,0,1]);
+ const landmark=kind==='heli'?[]:wheels;
+ const bounds=new T.Box3().setFromObject(root);const boundsUsable=!bounds.isEmpty();const size=boundsUsable?bounds.getSize(new T.Vector3()):new T.Vector3(1,.8,2);
+ const radius=Number.isFinite(options.wheelRadius)&&options.wheelRadius>0?options.wheelRadius:Math.max(.07,Math.min(.55,size.y*(kind==='bike'?.28:.2)));
+ const forward=options.forward==='-Z'?-1:1, tracked=new Map(), proxies=[], materialRestore=[];
+ const remember=n=>{if(!tracked.has(n))tracked.set(n,{q:n.quaternion.clone(),visible:n.visible,intensity:n.isLight?n.intensity:null});};
+ for(const n of [...landmark,...rotors])remember(n);
+ const lamps={};const lampPatterns={head:/\b(headlights?|headlamps?|head lights?|head lamps?|front lights?|front lamps?)\b/,tail:/\b(tail lights?|taillights?|rear lights?|rear lamps?|brake lights?|brakelights?|stop lamps?)\b/,left:/\b(left indicator|indicator left|left turn|turn left|blinker left|left blinker)\b/,right:/\b(right indicator|indicator right|right turn|turn right|blinker right|right blinker)\b/};
+ for(const key of Object.keys(lampPatterns)){
+  lamps[key]=match(key,lampPatterns[key]).flatMap(n=>{const out=[];n.traverse(x=>{if(x.isLight||x.isMesh)out.push(x)});return out});
+  for(const n of lamps[key]){remember(n);if(n.isMesh&&n.material){const orig=n.material, clone=m=>m?.clone?.()||m;const local=Array.isArray(orig)?orig.map(clone):clone(orig);if(local!==orig){n.material=local;materialRestore.push([n,orig,local])}}}
+ }
+ if(kind!=='heli'&&options.proxyLights!==false&&boundsUsable){
+  root.updateWorldMatrix(true,false);const local=new T.Box3();
+  for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])local.expandByPoint(root.worldToLocal(new T.Vector3(x,y,z)));
+  const span=local.getSize(new T.Vector3()), center=local.getCenter(new T.Vector3()), width=kind==='bike'?.19:.33;
+  const front=forward>0?local.max.z:local.min.z, rear=forward>0?local.min.z:local.max.z, H=local.min.y+span.y*.45;
+  for(const [key,sign,z,color] of [['head',-1,front,0xffe6b2],['head',1,front,0xffe6b2],['tail',-1,rear,0xff3623],['tail',1,rear,0xff3623],['left',1,rear,0xffa423],['right',-1,rear,0xffa423]]){
+   if(lamps[key].some(n=>!proxies.includes(n)))continue;
+   const n=new T.Mesh(box,new T.MeshBasicMaterial({color}));n.position.set(center.x+sign*span.x*width,H,z+(key==='head'?forward:-forward)*Math.max(.008,span.z*.006));n.scale.set(Math.max(.02,span.x*.075),Math.max(.02,span.y*.05),Math.max(.01,span.z*.008));n.visible=false;root.add(n);lamps[key].push(n);proxies.push(n);
+  }
+ }
+ const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y};let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,disposed=false;
+ const command={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0};
+ const max=Number.isFinite(options.maxSpeed)&&options.maxSpeed>0?options.maxSpeed:(kind==='heli'?4.5:kind==='bike'?3.4:4.1);
+ function setLamps(list,on,brightness,color){for(const n of list){if(n.isLight){const initial=tracked.get(n)?.intensity||1;n.intensity=on?initial*brightness:0;continue}if(proxies.includes(n)){n.visible=on;continue}for(const m of Array.isArray(n.material)?n.material:[n.material])if(m?.emissive?.setHex){m.emissive.setHex(on?color:0);m.emissiveIntensity=on?brightness:0;}}}
+ const report={type:kind,wheels:landmark.length,rotors:rotors.length,lights:Object.fromEntries(Object.entries(lamps).map(([k,n])=>[k,n.length])),proxyLights:proxies.length,wheelRadius:radius,warnings:[]};
+ if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push('Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
+ if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
+ if(Object.values(lamps).some(list=>!list.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
+ const state=()=>({type:kind,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
+ const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
+ function step(dt,ms){
+  const helicopter=kind==='heli',target=command.engine&&!command.brake?command.throttle*max:0,before=speed; speed=ease(speed,target,command.brake?7:2.7,dt);
+  const acceleration=dt>0?(Math.abs(speed)-Math.abs(before))/dt:0;
+  brake=ease(brake,command.brake?1:Math.max(0,Math.min(1,-acceleration/5)),8,dt);
+  const desiredLift=helicopter&&command.engine?command.altitude:0;lift=ease(lift,desiredLift,1.5,dt);
+  const moving=!helicopter||lift>.08;
+  const turn=command.steer*Math.min(1,Math.abs(speed)/1.6)*Math.sign(speed||1);
+  if(moving){root.rotation.y+=turn*dt*(helicopter?.68:kind==='bike'?1.15:.92);root.position.x+=Math.sin(root.rotation.y)*speed*dt*forward;root.position.z+=Math.cos(root.rotation.y)*speed*dt*forward;}
+  pitch=ease(pitch,helicopter?-Math.max(-.12,Math.min(.12,speed*.027)):Math.max(-.065,Math.min(.09,-acceleration*.014)),8,dt);
+  roll=ease(roll,-turn*(helicopter?.15:kind==='bike'?.31:.06),6,dt);
+  root.rotation.x=pose0.x+pitch;root.rotation.z=pose0.z+roll;root.position.y=pose0.height+lift;
+  for(const n of landmark)n.rotateOnAxis(rollAxis,speed*dt/radius*forward);
+  spin=ease(spin,helicopter&&(command.engine||lift>.1)?28:0,2.4,dt);
+  for(const n of rotors){const tail=inherited(n,/\btail\b/);n.rotateOnAxis(tail?tailAxis:mainAxis,spin*dt*(tail?3.1:1));}
+  rpm=ease(rpm,command.engine?850+2450*Math.min(1,Math.abs(speed)/max):0,5,dt);
+  const blink=Math.floor(ms/340)%2===0;
+  setLamps(lamps.head,command.lights,1,0xffe6b2);setLamps(lamps.tail,command.lights||brake>.08,brake>.08?2:1,0xff3623);setLamps(lamps.left,command.left&&blink,1,0xffa423);setLamps(lamps.right,command.right&&blink,1,0xffa423);
+ }
+ const record={root,step};imports.add(record);
+ function detach(){if(disposed)return false;disposed=true;imports.delete(record);for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}return true;}
+ return {set,state,detach,report};
+}
+window.SheruVehicles={attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
