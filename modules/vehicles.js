@@ -309,9 +309,10 @@ function attachGLB(root,options={}){
  }
  function pause(on=true){if(disposed||typeof on!=='boolean')return false;paused=on;return true;}
  const controls=()=>({...command});
+ function shot(){const yaw=root.rotation.y,x=root.position.x,y=root.position.y,z=root.position.z;const point=(side,up,along)=>({x:x+Math.cos(yaw)*side+Math.sin(yaw)*along*forward,y:y+up,z:z-Math.sin(yaw)*side+Math.cos(yaw)*along*forward});const span=Math.max(1,size.z),height=Math.max(.4,size.y);return {position:{x,y,z},heading:yaw,chase:point(0,height*.85,-span*1.25),side:point(span*.85,height*.55,0),front:point(0,height*.55,span*1.25),target:point(0,height*.33,0)};}
  const record={root,step,reset};imports.add(record);
  function detach(options={}){if(disposed)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}for(const light of beams){root.remove(light,light.target);light.dispose?.();}if(options?.restorePose){root.position.copy(original.p);root.quaternion.copy(original.q);}return true;}
- return {set,state,reset,place,pause,controls,detach,report};
+ return {set,state,reset,place,pause,controls,shot,detach,report};
 }
 window.SheruVehicles={attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
