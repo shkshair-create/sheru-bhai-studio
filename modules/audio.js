@@ -192,3 +192,57 @@ export function createAudioLane() {
     stop(){stopEngine();stopAmbience();rotor?.forEach(fade);rotor=null;fade(fountain);fountain=null;}
   };
 }
+
+// Browser speech does not expose PCM. onJaw receives an estimated 0–1 envelope.
+export function createDialogueLane() {
+  const synth=globalThis.speechSynthesis, Utterance=globalThis.SpeechSynthesisUtterance;
+  let active;
+  const voices=()=>synth?.getVoices()?.slice()||[];
+  const limit=(v,lo,hi,def)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def;
+  const emit=(fn,...args)=>{try{fn?.(...args);}catch{ /* consumer callback */ }};
+  function stop() {
+    if(!active) return;
+    const line=active; line.finish('cancelled'); synth.cancel();
+  }
+  // Invoke from a user gesture. Hindi pronunciation of Roman text is device dependent.
+  function speak(text, options={}) {
+    if(!synth || !Utterance) return {started:false,reason:'unsupported'};
+    if(typeof text!=='string' || !text.trim() || text.length>1000) return {started:false,reason:'invalid-text'};
+    const {character=0,onJaw,onState,voiceURI,mode='hindi'}=options;
+    const lang=mode==='hinglish' && !/[\u0900-\u097f]/.test(text)?'en-IN':'hi-IN';
+    const list=voices(), same=list.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===lang.slice(0,2));
+    const voice=list.find(v=>v.voiceURI===voiceURI)||same.find(v=>v.localService&&v.lang.toLowerCase()===lang.toLowerCase())||same.find(v=>v.localService)||same.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||same[0];
+    stop();
+    const u=new Utterance(text.trim()); u.lang=voice?.lang||lang;
+    if(voice) u.voice=voice;
+    const presets=[1,.91,1.12,1.04];
+    u.pitch=limit(options.pitch,.5,1.7,presets[character]||1);
+    u.rate=limit(options.rate,.65,1.45,.96);
+    u.volume=limit(options.volume,0,1,1);
+    let timer, watchdog, start=0, boundary=-1, expiry=0, baseline=0;
+    const line={finish(state,detail) {
+      if(active!==line) return;
+      active=null;clearInterval(timer);clearTimeout(watchdog);
+      emit(onJaw,0,character);emit(onState,state,{character,detail});
+    }};
+    active=line;
+    function tick() {
+      if(active!==line) return;
+      const t=performance.now(), seconds=(t-start)/1000;
+      const index=boundary<0?Math.floor(seconds*10*u.rate):baseline+Math.floor((t-boundary)*.011*u.rate);
+      const ch=u.text[index]||'';
+      const gate=/[\s.,!?।]/.test(ch)||!ch;
+      const pulse=Math.max(0,Math.sin(seconds*34*u.rate));
+      const amp=gate?0:(.12+.66*pulse)*(t<expiry?1:.65)*u.volume;
+      emit(onJaw,amp,character);
+    }
+    u.onstart=()=>{if(active!==line)return;clearTimeout(watchdog);watchdog=setTimeout(()=>{if(active===line){line.finish('error','timeout');synth.cancel();}},Math.max(15000,u.text.length*450));start=performance.now();timer=setInterval(tick,40);emit(onState,'speaking',{character,lang:u.lang,voice:voice?.name||null});};
+    u.onboundary=e=>{if(active!==line)return;boundary=performance.now();baseline=e.charIndex;expiry=boundary+200;};
+    u.onend=()=>line.finish('ended');
+    u.onerror=e=>line.finish('error',e.error);
+    watchdog=setTimeout(()=>{if(active===line){line.finish('error','start-timeout');synth.cancel();}},8000);
+    try{synth.speak(u);}catch{line.finish('error','speech-failed');return {started:false,reason:'speech-failed'};}
+    return {started:true,lang:u.lang,voice:voice?.name||null};
+  }
+  return {supported:!!(synth&&Utterance),voices,speak,stop};
+}
