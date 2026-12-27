@@ -6,14 +6,16 @@ const find=([x,z])=>S.children.find(o=>o.isGroup&&o.position.x===x&&o.position.z
 const cue={engine:false,drive:false,ride:false,tight:false,drift:false,stand:true,flight:null,lights:false,doors:false,exhaust:false,left:false,right:false,dust:false};
 const lit=(color)=>new T.MeshBasicMaterial({color});
 const head=lit(0xffedb5),tail=lit(0xff2720),amber=lit(0xffaa20);
+const driftSmoke=new T.MeshBasicMaterial({color:0xd4d1ca,transparent:true,opacity:.21,depthWrite:false});
 const smoke=new T.MeshBasicMaterial({color:0xc4b9a3,transparent:true,opacity:.24,depthWrite:false});
 const group=(p,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 const visible=o=>{o.castShadow=o.receiveShadow=false;o.visible=false;return o};
 function setup(home,bike,i){const p=find(home), yaw=p.rotation.y, wheelNodes=[];
+ if(!bike){const coats=new Map();for(const o of p.children){const m=o.material;if(!m||m.metalness!==.47)continue;if(!coats.has(m))coats.set(m,new T.MeshPhysicalMaterial({color:m.color,roughness:.24,metalness:.41,clearcoat:.66,clearcoatRoughness:.21,envMapIntensity:.85}));o.material=coats.get(m);}}
 for(const x of bike?[0]:[-.84,.84])for(const z of bike?[-.68,.66]:[-1.12,1.12]){
  const r=bike?.29:.33,steer=group(p,x,r,z),spin=group(steer,0,0,0);
  for(const o of [...p.children])if(o.isMesh&&Math.abs(o.position.y-r)<.001&&Math.abs(o.position.x-x)<.13&&Math.abs(o.position.z-z)<.001)spin.attach(o);
- const mark=B(0,r*.78,0,.20,.025,.04,black,spin);mark.castShadow=false;wheelNodes.push({steer,spin,r,front:z>0});
+ const mark=B(0,r*.78,0,.20,.025,.04,black,spin);mark.castShadow=false;wheelNodes.push({steer,spin,r,side:Math.sign(x),front:z>0});
 }
 const fork=bike?group(p,0,.84,.48):null;
 if(fork)for(const o of [...p.children])if(o.isMesh&&o.position.y===.84&&o.position.z===.48)fork.attach(o);
@@ -23,8 +25,9 @@ const lights=(m,y,z,w)=>[-1,1].map(n=>visible(B(n*w,y,z,.13,.07,.032,m,p)));
 const mirrors=[-1,1].map(n=>{const x=n*(bike?.30:.88),z=bike?.53:.23,y=bike?.86:.77;B(x,y,z,bike?.09:.15,.038,.052,black,p);return B(x,y,z-.03,bike?.072:.12,.029,.014,chrome,p)});
 const dustMat=new T.MeshBasicMaterial({color:0xb6a380,transparent:true,opacity:.18,depthWrite:false});
 const dust=Array.from({length:4},()=>visible(E(0,.08,-1,.01,.01,.01,dustMat,p)));
+const scrub=bike?[]:Array.from({length:8},()=>visible(E(0,.1,-1,.04,.04,.04,driftSmoke,p)));
 const fog=bike?[]:Array.from({length:6},()=>visible(E(0,.3,-1.75,.09,.09,.09,smoke,p)));
-return {p,home,yaw,bike,i,wheelNodes,fork,kick,doors,fog,dust,mirrors,rpm:0,deceleration:0,front:lights(head,.60,bike?.70:1.74,bike?.09:.56),rear:lights(tail,.48,bike?-.70:-1.69,bike?.08:.57),ind:lights(amber,.55,bike?-.71:-1.71,bike?.14:.76),speed:0,amount:0,phase:i*(bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0};}
+return {p,home,yaw,bike,i,wheelNodes,fork,kick,doors,fog,dust,scrub,mirrors,rpm:0,deceleration:0,acceleration:0,steering:0,rollBody:0,pitch:0,front:lights(head,.60,bike?.70:1.74,bike?.09:.56),rear:lights(tail,.48,bike?-.70:-1.69,bike?.08:.57),ind:lights(amber,.55,bike?-.71:-1.71,bike?.14:.76),speed:0,amount:0,phase:i*(bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0};}
 const units=[...cars.map((a,i)=>setup(a,false,i)),...bikes.map((a,i)=>setup(a,true,i))];
 const ease=(v,to,k,dt)=>v+(to-v)*(1-Math.exp(-k*dt));
 let last=0,alt=6.2,rate=24,az=0;
@@ -33,7 +36,7 @@ const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
 function speedLimit(type,index,value){if(!select(type,index)||(value!==null&&(!Number.isFinite(value)||value<0)))return false;const k=type+index;if(value===null)limits.delete(k);else limits.set(k,value);return true;}
 function hold(type,index,on=true){if(!select(type,index)||typeof on!=='boolean')return false;const k=type+index;if(on)holds.add(k);else holds.delete(k);return true;}
 function hazardLights(on){if(typeof on!=='boolean')return false;hazards=on;return true;}
-function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;last=0;h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0,deceleration:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0}if(v.fork)v.fork.rotation.y=0;for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.fog])o.visible=false;}return true;}
+function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;last=0;h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0,deceleration:0,acceleration:0,steering:0,rollBody:0,pitch:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0}if(v.fork)v.fork.rotation.y=0;for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.scrub,...v.fog])o.visible=false;}return true;}
 function driveOff(index,delay=.65){if(!valid(index,4)||!Number.isFinite(delay))return false;carCues.set(index,{at:performance.now()+Math.max(0,delay)*1000});return true;}
 function pickBike(index){if(index!==null&&!valid(index,2))return false;bikePick=index;return true;}
 function helicopterApproach(){approach={x:-14,z:-16};cue.flight=true;alt=8.7;return true;}
@@ -41,14 +44,17 @@ function brakeCue(type,index,on){if((type!=='car'&&type!=='bike')||!valid(index,
 function update(ms){const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;
 for(const v of units){const scheduled=v.bike?null:carCues.get(v.i),carEngine=cue.engine||!!scheduled;
  const key=(v.bike?'bike':'car')+v.i,requested=v.bike?(cue.ride&&(bikePick===null||v.i===bikePick)):(scheduled?ms>=scheduled.at:(cue.engine&&cue.drive)),on=requested&&!holds.has(key),speed=on?Math.min(v.bike?2.1:3.2,limits.get(key)??Infinity):0,brake=v.speed>speed+.15;
- const previousSpeed=v.speed;v.speed=ease(v.speed,speed,brake?4:2,dt);v.deceleration=ease(v.deceleration,dt>0?Math.max(0,(previousSpeed-v.speed)/dt):0,10,dt);v.radius=ease(v.radius,cue.tight&&!v.bike?.72:1,3,dt);v.slip=ease(v.slip,cue.drift&&!v.bike&&on?.38:0,3,dt);v.amount=on?ease(v.amount,1,1.25,dt):v.amount;
+ const previousSpeed=v.speed;v.speed=ease(v.speed,speed,brake?4:2,dt);v.deceleration=ease(v.deceleration,dt>0?Math.max(0,(previousSpeed-v.speed)/dt):0,10,dt);v.acceleration=ease(v.acceleration,dt>0?Math.max(0,(v.speed-previousSpeed)/dt):0,8,dt);v.radius=ease(v.radius,cue.tight&&!v.bike?.72:1,3,dt);v.slip=ease(v.slip,cue.drift&&!v.bike&&on?.38:0,3,dt);v.amount=on?ease(v.amount,1,1.25,dt):v.amount;
  const rx=(v.bike?4.7:7.5)*v.radius,rz=(v.bike?6.2:8.5)*v.radius;
  v.phase+=v.speed*dt/Math.hypot(rx*Math.cos(v.phase),rz*Math.sin(v.phase));
  const a=v.phase,turn=Math.atan2(rx*Math.cos(a),-rz*Math.sin(a)),delta=Math.atan2(Math.sin(turn-v.yaw),Math.cos(turn-v.yaw));
  v.p.position.x=v.home[0]+(rx*Math.sin(a)-v.home[0])*v.amount;v.p.position.z=v.home[1]+(5+rz*Math.cos(a)-v.home[1])*v.amount;v.p.rotation.y=v.yaw+delta*v.amount+v.slip;
  const steering=Math.min(.46,Math.atan((v.bike?1.34:2.24)*rx*rz/Math.pow(Math.hypot(rx*Math.cos(a),rz*Math.sin(a)),3)))*Math.min(1,v.speed);
  v.roll=(v.roll+v.speed*dt/(v.bike?.29:.33))%(Math.PI*2);
- for(const w of v.wheelNodes){w.spin.rotation.x=v.roll;w.steer.rotation.y=w.front?steering:0}if(v.fork)v.fork.rotation.y=steering;
+ v.steering=ease(v.steering,steering,8,dt);
+ for(const w of v.wheelNodes){w.spin.rotation.x=v.roll;let yaw=v.steering;if(!v.bike&&yaw>.0001)yaw=Math.atan(2.24/Math.max(1,2.24/Math.tan(yaw)-w.side*.84));w.steer.rotation.y=w.front?yaw:0}if(v.fork)v.fork.rotation.y=v.steering;
+ if(!v.bike){const down=Math.min(.09,v.deceleration*.018),up=Math.min(.052,v.acceleration*.013);v.pitch=ease(v.pitch,down-up,8,dt);v.rollBody=ease(v.rollBody,-Math.min(.065,v.steering*v.speed*v.speed*.015),6,dt);v.p.rotation.x=v.pitch;v.p.rotation.z=v.rollBody;
+ v.scrub.forEach((o,i)=>{const f=(ms*.0007+i/8)%1,side=i%2?1:-1;o.visible=Math.abs(v.slip)>.16&&v.speed>1.65;o.position.set(side*(.72+f*.37)+f*v.slip,.09+f*.54,-1.1-f*v.speed*.47);o.scale.setScalar(.05+f*.19)});}
  if(v.kick){const down=cue.stand&&!on&&v.speed<.12;v.lean=ease(v.lean,down?1:0,5,dt);v.kick.rotation.z=-.28-1.17*(1-v.lean);v.p.rotation.z=.13*v.lean-steering*.5;}
  v.open=ease(v.open,cue.doors&&!on&&v.speed<.12?1:0,5,dt);for(const d of v.doors){d.g.rotation.y=-d.n*v.open*.97;d.panel.visible=v.open>.025;}
  v.front.forEach(l=>l.visible=cue.lights);v.rear.forEach(l=>l.visible=brakes.get((v.bike?"bike":"car")+v.i)??(cue.lights||brake));v.ind.forEach((l,i)=>l.visible=(hazards||(i?cue.right:cue.left))&&Math.floor(ms/360)%2===0);
