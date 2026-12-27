@@ -271,3 +271,12 @@ const sheruAnimalMotion=(()=>{
  }
  return Object.freeze({inspect,bind});
 })();
+
+// Batch 19: multi-gait animal staging, separate from the animated body.
+const sheruAnimalStaging=(()=>{
+ const profiles=Object.freeze({lion:Object.freeze({downloadUrl:'https://models.vinish.dev/wildlife/lion.glb',credit:'Lion by vinish.dev, CC BY 4.0'}),horse:Object.freeze({downloadUrl:'https://models.vinish.dev/animals/horse.glb',credit:'Horse by vinish.dev, CC BY 4.0'})});
+ function attach(gltf,T,profile){const root=gltf.scene,stage=new T.Group();stage.add(root);const anim=sheruAnimalMotion.bind(gltf,T),gaits=new Set(anim.available);let current=gaits.has('idle')?'idle':anim.available[0],from=current,at=0,span=0;
+  return Object.freeze({stage,available:anim.available,credit:profiles[profile]?.credit||null,setGait(next,t,duration=.35){if(!gaits.has(next)||!Number.isFinite(t))return false;if(next!==current){from=current;current=next;at=t;span=Math.max(.001,Number.isFinite(duration)?duration:.35)}return true},update(t,mark){if(!Number.isFinite(t))return false;if(mark){if(Number.isFinite(mark.x))stage.position.x=mark.x;if(Number.isFinite(mark.z))stage.position.z=mark.z;if(Number.isFinite(mark.yaw))stage.rotation.y=mark.yaw}const w=span?Math.max(0,Math.min(1,(t-at)/span)):1;return anim.sample(t,{mode:current,from,blend:w*w*(3-2*w)})},dispose(){anim.dispose();stage.remove(root)}})
+ }
+ return Object.freeze({profiles,attach});
+})();
