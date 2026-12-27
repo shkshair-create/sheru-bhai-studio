@@ -6,6 +6,7 @@ export function createAudioLane() {
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   let engineKind = 'car';
   const voices = new Set();
+  const strides=new Map();
   const feet = [[92,520],[115,650],[75,360],[132,780]];
   async function unlock() {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -77,6 +78,13 @@ export function createAudioLane() {
   }
   function stopEngine(){fade(motor);motor=null;}
   function stopAmbience(){fade(wind);fade(windDetail);wind=windDetail=null;}
+  function footstep(character=0,surface='stone',position={},strength=1) {
+    const [pitch,texture]=feet[character]||feet[0];
+    const grass=surface==='grass', scale=grass?.63:surface==='wood'?1.32:1;
+    const level=Number.isFinite(strength)?clamp(strength,.3,1):1;
+    voice('sine',pitch,pitch*.62,.105,.19*level,0,false,{position});
+    voice('noise',texture*scale*(.91+Math.random()*.18),texture*scale*.57,.146,(grass?.16:.25)*level,0,false,{position});
+  }
   return {unlock,
     setMix(levels={}) {
       for(const name of Object.keys(mix)) {
@@ -120,17 +128,37 @@ export function createAudioLane() {
     startFountain() { if (!fountain) fountain=voice('noise',1250,1480,.7,.09,0,true,{ambient:true}); },
     stopFountain() { fade(fountain); fountain=null; },
     horn(kind='car', position={}) {
-      const root = kind === 'bike' ? 490 : 370;
-      voice('triangle',root,root*.99,.32,.15,0,false,{position,duck:true});
-      voice('triangle',root*1.25,root*1.24,.32,.09,0,false,{position});
+      if(kind==='bike') {
+        voice('square',525,515,.105,.071,0,false,{position,duck:true});
+        voice('square',550,525,.12,.064,.14,false,{position,duck:true});
+      } else {
+        voice('triangle',347,340,.33,.16,0,false,{position,duck:true});
+        voice('triangle',429,422,.33,.12,0,false,{position});
+      }
     },
-    footstep(character=0, surface='stone'){
-      const [pitch,texture]=feet[character]||feet[0];
-      voice('sine',pitch,pitch*.62,.105,.19);
-      const scale = surface === 'grass' ? .63 : surface === 'wood' ? 1.32 : 1;
-      const variation = .91 + Math.random()*.18;
-      voice('noise',texture*scale*variation,texture*scale*.57,.146,surface === 'grass' ? .16 : .25);
+    updateFootsteps(character, speed, dt, surface='stone', position={}) {
+      if(!Number.isInteger(character)||character<0||character>=feet.length)return false;
+      if(ctx?.state!=='running'||!Number.isFinite(speed)||speed<.12){strides.delete(character);return false;}
+      if(!Number.isFinite(dt)||dt<=0)return false;
+      const run=clamp((speed-1.5)/3,0,1), rate=clamp(1.05+speed*.63,1.05,4.4);
+      const phase=(strides.get(character)??.75)+Math.min(dt,.25)*rate;
+      strides.set(character,phase%1);
+      if(phase<1)return false;
+      footstep(character,surface,position,.65+.35*run);return true;
     },
+    applause(position={}) {
+      for(let i=0;i<9;i++)voice('noise',1800+i*90,700,.085,.093,i*.086+Math.random()*.022,false,{position});
+    },
+    crowdWhistle(position={}) {
+      voice('sine',1020,2180,.26,.09,0,false,{position});
+      voice('sine',2190,1500,.28,.073,.2,false,{position});
+    },
+    crowdCheer(position={}) {
+      voice('noise',490,910,.85,.13,0,false,{position});
+      voice('noise',940,670,.68,.094,.31,false,{position});
+      voice('triangle',155,232,.41,.045,.17,false,{position});
+    },
+    footstep,
     startAmbience(){
       if(!wind) wind=voice('noise',280,420,1,.13,0,true,{ambient:true});
       if(!windDetail) windDetail=voice('noise',1050,780,1.5,.045,0,true,{ambient:true});
@@ -217,7 +245,7 @@ export function createAudioLane() {
       voice('noise',510,125,.21,.2*w);
     },
     whoosh(position={}){voice('noise',380,2400,.19,.35,0,false,{position,duck:true});voice('noise',2200,270,.29,.29,.12,false,{position,duck:true});},
-    stop(){stopEngine();stopAmbience();rotor?.forEach(fade);rotor=null;fade(fountain);fountain=null;}
+    stop(){strides.clear();stopEngine();stopAmbience();rotor?.forEach(fade);rotor=null;fade(fountain);fountain=null;}
   };
 }
 
