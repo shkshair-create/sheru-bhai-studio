@@ -209,3 +209,18 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  const sunDisk=layer(day,'Golden sun',-17,13,-67.8,4,4,[[0,'#fff8d3'],[.75,'#ffe9af'],[.81,'#ffe9af'],[.85,'#ffe9af00'],[1,'#ffe9af00']]);sunDisk.renderOrder=1;
  const prior=S.onBeforeRender,after=S.onAfterRender;let shown=false;S.onBeforeRender=function(...args){prior?.apply(this,args);const look=document.querySelector('#studio-render-preset')?.value,weather=document.querySelector('#studio-weather-mode')?.value;const custom=document.querySelector('#studio-photo-background button');shown=look!=='green'&&(!custom||custom.disabled)&&(!weather||weather==='clear');sky15.visible=shown;night.visible=estateBlue;day.visible=!estateBlue};S.onAfterRender=function(...args){sky15.visible=false;after?.apply(this,args)};sky15.visible=false;
 })();
+// Environment batch 16: cirrus, contrails, cloud rim, moonlit haze, entry lanterns, lantern ground glow.
+(()=>{
+ const sky=new T.Group(),entry=new T.Group();sky.name='Batch 16 sky';entry.name='Batch 16 entrance';S.add(sky,entry);
+ function glow(name,x,y,z,w,h,color,opacity,parent){const map=tex(128,128,g=>{const d=g.createRadialGradient(64,64,0,64,64,64);d.addColorStop(0,'#ffffffbb');d.addColorStop(.45,'#ffffff55');d.addColorStop(1,'#ffffff00');g.fillStyle=d;g.fillRect(0,0,128,128)});const a=new T.Sprite(new T.SpriteMaterial({map,color,opacity,transparent:true,depthWrite:false,fog:false,toneMapped:false}));a.name=name;a.position.set(x,y,z);a.scale.set(w,h,1);parent.add(a);return a}
+ const cirrus=glow('High cirrus',-14,24,-62,53,2.9,0xffe5cf,.46,sky);cirrus.material.rotation=.13;
+ const trail=glow('Distant contrail',16,31,-68,35,.61,0xe6eafa,.43,sky);trail.material.rotation=.28;
+ const rim=glow('Cloud edge light',-22,15,-61,39,2.6,0xffb86e,.50,sky);
+ const haze=glow('Moonlit haze',17,13,-62,39,4.8,0x93b1df,.47,sky);
+ const metal=M(0x454036,.58,.27),lamp=new T.MeshStandardMaterial({color:0xffdbab,emissive:0xffb36a,emissiveIntensity:.30});
+ const floorMap=tex(64,64,g=>{const d=g.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,'#ffc27f9a');d.addColorStop(1,'#ffc27f00');g.fillStyle=d;g.fillRect(0,0,64,64)});const poolMat=new T.MeshBasicMaterial({map:floorMap,transparent:true,depthWrite:false,opacity:.17,blending:T.AdditiveBlending});
+ const plane=new T.PlaneGeometry(1.25,1.25).rotateX(-Math.PI/2);const a=()=>document.querySelector('#studio-render-preset')?.value;
+ for(const x of [-2.86,2.86]){const lantern=B(x,1.23,14.36,.13,.29,.14,lamp,entry);lantern.name='Gate lantern';B(x,1.40,14.36,.19,.06,.18,metal,entry);B(x,1.065,14.36,.19,.055,.19,metal,entry);const pool=mesh(plane,x,.043,14.03,1,1,1,poolMat,entry);pool.name='Gate light pool'}
+ const sync=()=>{lamp.emissiveIntensity=estateBlue?1.5:.30;poolMat.opacity=estateBlue?.61:.17};estateMood.addEventListener('click',sync);sync();
+ const start=performance.now(),pre=S.onBeforeRender,post=S.onAfterRender;S.onBeforeRender=function(...args){pre?.apply(this,args);const weather=document.querySelector('#studio-weather-mode')?.value,photo=document.querySelector('#studio-photo-background button'),green=a()==='green',t=(performance.now()-start)*.001;entry.visible=!green;sky.visible=!green&&(!photo||photo.disabled)&&(!weather||weather==='clear');rim.visible=!estateBlue;trail.visible=!estateBlue;haze.visible=estateBlue;cirrus.material.color.setHex(estateBlue?0x7689a6:0xffe5cf);cirrus.position.x=-14+Math.sin(t*.045)*4;trail.position.x=16+Math.sin(t*.025)*3};S.onAfterRender=function(...args){sky.visible=false;post?.apply(this,args)};sky.visible=false;
+})();
