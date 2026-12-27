@@ -169,6 +169,8 @@ function attachGLB(root,options={}){
  const kind=options.type||inferred;if(!['car','bike','heli'].includes(kind))throw new TypeError('Vehicle type must be car, bike, or heli.');
  const validAxis=(v,d)=>{const a=Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.hypot(...v)>.0001?v:d;return new T.Vector3(...a).normalize()};
  const rollAxis=validAxis(options.wheelAxis,[1,0,0]),mainAxis=validAxis(options.rotorAxis,[0,1,0]),tailAxis=validAxis(options.tailRotorAxis,[0,0,1]);
+ function bladeAxis(node){const bounds=new T.Box3();node.updateWorldMatrix(true,true);const inv=node.matrixWorld.clone().invert();let count=0;node.traverse(m=>{if(!m.isMesh||!m.geometry||(!/blade/.test(norm(m))&&m!==node))return;m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;if(!b||b.isEmpty())return;const rel=inv.clone().multiply(m.matrixWorld);for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])bounds.expandByPoint(new T.Vector3(x,y,z).applyMatrix4(rel));count++});if(!count||bounds.isEmpty())return null;const v=bounds.getSize(new T.Vector3()).toArray(),a=v.map((n,i)=>[n,i]).sort((x,y)=>x[0]-y[0]);return a[1][0]>.001&&a[0][0]/a[1][0]<.40?['X','Y','Z'][a[0][1]]:null;}
+ const axisPlans=new Map(rotors.map(n=>{const tail=inherited(n,/\btail\b/),explicit=tail?options.tailRotorAxis:options.rotorAxis, axis=explicit?null:bladeAxis(n);return [n,{tail,axis,vector:axis?new T.Vector3(axis==='X'?1:0,axis==='Y'?1:0,axis==='Z'?1:0):tail?tailAxis:mainAxis,source:explicit?'override':axis?'blade-geometry':'default'}]}));
  const bounds=new T.Box3().setFromObject(root);const boundsUsable=!bounds.isEmpty();
  function localBox(box){if(box.isEmpty())return null;const out=new T.Box3();for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])out.expandByPoint(root.worldToLocal(new T.Vector3(x,y,z)));return out;}
  root.updateWorldMatrix(true,false);const localBounds=localBox(bounds);const size=localBounds?.getSize(new T.Vector3())||new T.Vector3(1,.8,2);
@@ -192,7 +194,8 @@ function attachGLB(root,options={}){
  const wheelAngles=new Map();
  const forward=options.forward==='-Z'?-1:1, tracked=new Map(), proxies=[], materialRestore=[];
  const remember=n=>{if(!tracked.has(n))tracked.set(n,{q:n.quaternion.clone(),visible:n.visible,intensity:n.isLight?n.intensity:null});};
- for(const n of [...landmark,...rotors])remember(n);
+ const bars=kind==='bike'?match('handlebars',/\b(handlebars?|handle bars?|steering stem|steering yoke)\b/).filter(n=>!landmark.includes(n)):[];
+ for(const n of [...landmark,...rotors,...bars])remember(n);
  const recognizedClips=kind==='heli'&&options.embeddedAnimation!==false?{idle:clipPool.find(c=>/idle|park|stand/i.test(c.name)),flight:clipPool.find(c=>/fly|flight|hover/i.test(c.name))}:{};
  const player=(recognizedClips.idle||recognizedClips.flight)?new T.AnimationMixer(root):null;
  const take=Object.fromEntries(Object.entries(recognizedClips).filter(([,c])=>c).map(([key,c])=>[key,{clip:c,action:player.clipAction(c),nodes:trackNodes(c)}]));
@@ -201,17 +204,20 @@ function attachGLB(root,options={}){
   if(activeTake!==next){const prev=activeTake;next.action.reset().setEffectiveWeight(1).play();if(prev){prev.action.crossFadeTo(next.action,.20,false);}activeTake=next;}player.update(dt);return next.nodes;}
  const lamps={};const lampPatterns={head:/\b(headlights?|headlamps?|head lights?|head lamps?|front lights?|front lamps?)\b/,tail:/\b(tail lights?|taillights?|rear lights?|rear lamps?|brake lights?|brakelights?|stop lamps?)\b/,left:/\b(left indicator|indicator left|left turn|turn left|blinker left|left blinker)\b/,right:/\b(right indicator|indicator right|right turn|turn right|blinker right|right blinker)\b/};
  for(const key of Object.keys(lampPatterns)){
-  lamps[key]=match(key,lampPatterns[key]).flatMap(n=>{const out=[];n.traverse(x=>{if(x.isLight||x.isMesh)out.push(x)});return out});
+  lamps[key]=match(key,lampPatterns[key]).flatMap(n=>{const out=[];n.traverse(x=>{if(x.isLight||(x.isMesh&&!/metal|housing|bracket|trim|bumper|bezel|cover/.test(norm(x))))out.push(x)});return out});
   for(const n of lamps[key]){remember(n);if(n.isMesh&&n.material){const orig=n.material, clone=m=>m?.clone?.()||m;const local=Array.isArray(orig)?orig.map(clone):clone(orig);if(local!==orig){n.material=local;materialRestore.push([n,orig,local])}}}
  }
- if(kind!=='heli'&&options.proxyLights!==false&&boundsUsable){
-  root.updateWorldMatrix(true,false);const local=new T.Box3();
-  for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])local.expandByPoint(root.worldToLocal(new T.Vector3(x,y,z)));
+ if(options.proxyLights!==false&&boundsUsable){
+  root.updateWorldMatrix(true,false);const shell=kind==='heli'?nodes.find(n=>/\b(fuselage|airframe|body)\b/.test(norm(n))&&n.isMesh):null;
+  const local=(shell?localBox(new T.Box3().setFromObject(shell)):null)||localBounds;
   const span=local.getSize(new T.Vector3()), center=local.getCenter(new T.Vector3()), width=kind==='bike'?.19:.33;
   const front=forward>0?local.max.z:local.min.z, rear=forward>0?local.min.z:local.max.z, H=local.min.y+span.y*.45;
-  for(const [key,sign,z,color] of [['head',-1,front,0xffe6b2],['head',1,front,0xffe6b2],['tail',-1,rear,0xff3623],['tail',1,rear,0xff3623],['left',1,rear,0xffa423],['right',-1,rear,0xffa423]]){
+  const layout=kind==='bike'?[['head',0,front,0xffe6b2],['tail',0,rear,0xff3623],['left',1,rear,0xffa423],['right',-1,rear,0xffa423]]:kind==='heli'?[['head',0,front,0xe8f2ff],['tail',0,rear,0xe8f2ff],['navPort',1,center.z,0xff2626],['navStarboard',-1,center.z,0x37ff79]]:[['head',-1,front,0xffe6b2],['head',1,front,0xffe6b2],['tail',-1,rear,0xff3623],['tail',1,rear,0xff3623],['left',1,rear,0xffa423],['right',-1,rear,0xffa423]];
+  for(const [key,sign,z,color] of layout){
+   lamps[key]??=[];
    if(lamps[key].some(n=>!proxies.includes(n)))continue;
-   const n=new T.Mesh(box,new T.MeshBasicMaterial({color}));n.position.set(center.x+sign*span.x*width,H,z+(key==='head'?forward:-forward)*Math.max(.008,span.z*.006));n.scale.set(Math.max(.02,span.x*.075),Math.max(.02,span.y*.05),Math.max(.01,span.z*.008));n.visible=false;root.add(n);lamps[key].push(n);proxies.push(n);
+   const n=new T.Mesh(box,new T.MeshBasicMaterial({color}));const nav=key.startsWith('nav');const offset=nav?span.x*.52:sign*span.x*width;
+   n.position.set(center.x+(nav?sign*offset:offset),H,z+(nav?0:(key==='head'?forward:-forward)*Math.max(.008,span.z*.006)));n.scale.set(Math.max(.02,span.x*.075),Math.max(.02,span.y*.05),Math.max(.01,span.z*.008));n.visible=false;root.add(n);lamps[key].push(n);proxies.push(n);
   }
  }
  const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y};let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,wheelPhase=0,steerState=0,disposed=false;
@@ -225,10 +231,10 @@ function attachGLB(root,options={}){
  const frontWheel=new Set(Array.isArray(options.nodes?.frontWheels)?options.nodes.frontWheels.map(n=>typeof n==='string'?landmark.find(x=>x.name===n):n).filter(n=>landmark.includes(n)):landmark.filter(n=>inherited(n,/\b(front|fr|fl|lf|rf)\b/)));
  const moveToward=(from,to,step)=>from+Math.max(-step,Math.min(step,to-from));
  function setLamps(list,on,brightness,color){for(const n of list){if(n.isLight){const initial=tracked.get(n)?.intensity||1;n.intensity=on?initial*brightness:0;continue}if(proxies.includes(n)){n.visible=on;continue}for(const m of Array.isArray(n.material)?n.material:[n.material])if(m?.emissive?.setHex){m.emissive.setHex(on?color:0);m.emissiveIntensity=on?brightness:0;}}}
- const report={type:kind,wheels:landmark.length,rotors:rotors.length,detection:{wheelSource:options.nodes?.wheels?'manual':spatialWheelCount?'spatial':namedWheelCount?'name':'none',rotorSource:options.nodes?.rotors?'manual':rotors.length?'name':'none',wheelNodes:landmark.map(n=>n.name||n.uuid||'(unnamed)'),rotorNodes:rotors.map(n=>n.name||n.uuid||'(unnamed)')},lights:Object.fromEntries(Object.entries(lamps).map(([k,n])=>[k,n.length])),proxyLights:proxies.length,wheelRadius:radius,measuredWheelRadii:{...wheelRadii},steerableWheels:frontWheel.size,embeddedClips:Object.fromEntries(Object.entries(take).map(([k,t])=>[k,t.clip.name])),rigStatus:kind!=='heli'&&landmark.length===0&&nodes.filter(n=>n.isMesh).length===1?'single-mesh-no-wheel-rig':'part-based',warnings:[]};
+ const report={type:kind,wheels:landmark.length,rotors:rotors.length,detection:{wheelSource:options.nodes?.wheels?'manual':spatialWheelCount?'spatial':namedWheelCount?'name':'none',rotorSource:options.nodes?.rotors?'manual':rotors.length?'name':'none',wheelNodes:landmark.map(n=>n.name||n.uuid||'(unnamed)'),rotorNodes:rotors.map(n=>n.name||n.uuid||'(unnamed)')},lights:Object.fromEntries(Object.entries(lamps).map(([k,n])=>[k,n.length])),proxyLights:proxies.length,wheelRadius:radius,measuredWheelRadii:{...wheelRadii},steerableWheels:frontWheel.size,handlebarNodes:bars.map(n=>n.name),rotorAxes:[...axisPlans].map(([n,p])=>({node:n.name,axis:p.vector.toArray(),source:p.source})),embeddedClips:Object.fromEntries(Object.entries(take).map(([k,t])=>[k,t.clip.name])),rigStatus:kind!=='heli'&&landmark.length===0&&nodes.filter(n=>n.isMesh).length===1?'single-mesh-no-wheel-rig':'part-based',warnings:[]};
  if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push(report.rigStatus==='single-mesh-no-wheel-rig'?'This single-mesh model has no separately detected wheel nodes. Vehicle motion still works, but wheel spin needs a split or rigged asset.':'Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
  if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
- if(Object.values(lamps).some(list=>!list.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
+ if((kind==='heli'?['head','tail','navPort','navStarboard']:['head','tail','left','right']).some(key=>!lamps[key]?.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
  const state=()=>({type:kind,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
  const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
  function step(dt,ms){
@@ -251,10 +257,11 @@ function attachGLB(root,options={}){
   for(const n of landmark){const angle=((wheelAngles.get(n)||0)+speed*dt/(wheelRadii[n.uuid||n.name]||radius)*forward)%(2*Math.PI);wheelAngles.set(n,angle);n.quaternion.copy(tracked.get(n).q);if(frontWheel.has(n))n.rotateOnAxis(steerAxis,steerState*.45*forward);n.rotateOnAxis(rollAxis,angle);}
   spin=ease(spin,helicopter&&(command.engine||lift>.1)?28:0,2.4,dt);
   const drivenByClip=embeddedFlight(helicopter&&(command.engine||lift>.1),dt);
-  for(const n of rotors){if(drivenByClip?.has(n.name))continue;const tail=inherited(n,/\btail\b/);n.rotateOnAxis(tail?tailAxis:mainAxis,spin*dt*(tail?3.1:1));}
+  for(const n of bars){n.quaternion.copy(tracked.get(n).q);n.rotateOnAxis(steerAxis,steerState*.45*forward);}
+  for(const n of rotors){if(drivenByClip?.has(n.name))continue;const plan=axisPlans.get(n);n.rotateOnAxis(plan.vector,spin*dt*(plan.tail?3.1:1));}
   rpm=ease(rpm,command.engine?850+2450*Math.min(1,Math.abs(speed)/max):0,5,dt);
   const blink=Math.floor(ms/340)%2===0;
-  setLamps(lamps.head,command.lights,1,0xffe6b2);setLamps(lamps.tail,command.lights||brake>.08,brake>.08?2:1,0xff3623);setLamps(lamps.left,command.left&&blink,1,0xffa423);setLamps(lamps.right,command.right&&blink,1,0xffa423);
+  setLamps(lamps.head,command.lights,1,0xffe6b2);setLamps(lamps.tail,command.lights||brake>.08,brake>.08?2:1,0xff3623);setLamps(lamps.left,command.left&&blink,1,0xffa423);setLamps(lamps.right,command.right&&blink,1,0xffa423);setLamps(lamps.navPort||[],command.lights,1,0xff2626);setLamps(lamps.navStarboard||[],command.lights,1,0x37ff79);
  }
  const record={root,step};imports.add(record);
  function detach(){if(disposed)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}return true;}
