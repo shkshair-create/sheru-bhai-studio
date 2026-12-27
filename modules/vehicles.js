@@ -24,7 +24,7 @@ const mirrors=[-1,1].map(n=>{const x=n*(bike?.30:.88),z=bike?.53:.23,y=bike?.86:
 const dustMat=new T.MeshBasicMaterial({color:0xb6a380,transparent:true,opacity:.18,depthWrite:false});
 const dust=Array.from({length:4},()=>visible(E(0,.08,-1,.01,.01,.01,dustMat,p)));
 const fog=bike?[]:Array.from({length:6},()=>visible(E(0,.3,-1.75,.09,.09,.09,smoke,p)));
-return {p,home,yaw,bike,i,wheelNodes,fork,kick,doors,fog,dust,mirrors,rpm:0,front:lights(head,.60,bike?.70:1.74,bike?.09:.56),rear:lights(tail,.48,bike?-.70:-1.69,bike?.08:.57),ind:lights(amber,.55,bike?-.71:-1.71,bike?.14:.76),speed:0,amount:0,phase:i*(bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0};}
+return {p,home,yaw,bike,i,wheelNodes,fork,kick,doors,fog,dust,mirrors,rpm:0,deceleration:0,front:lights(head,.60,bike?.70:1.74,bike?.09:.56),rear:lights(tail,.48,bike?-.70:-1.69,bike?.08:.57),ind:lights(amber,.55,bike?-.71:-1.71,bike?.14:.76),speed:0,amount:0,phase:i*(bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0};}
 const units=[...cars.map((a,i)=>setup(a,false,i)),...bikes.map((a,i)=>setup(a,true,i))];
 const ease=(v,to,k,dt)=>v+(to-v)*(1-Math.exp(-k*dt));
 let last=0,alt=6.2,rate=24,az=0;
@@ -33,7 +33,7 @@ const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
 function speedLimit(type,index,value){if(!select(type,index)||(value!==null&&(!Number.isFinite(value)||value<0)))return false;const k=type+index;if(value===null)limits.delete(k);else limits.set(k,value);return true;}
 function hold(type,index,on=true){if(!select(type,index)||typeof on!=='boolean')return false;const k=type+index;if(on)holds.add(k);else holds.delete(k);return true;}
 function hazardLights(on){if(typeof on!=='boolean')return false;hazards=on;return true;}
-function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;last=0;h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0}if(v.fork)v.fork.rotation.y=0;for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.fog])o.visible=false;}return true;}
+function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;last=0;h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0,deceleration:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0}if(v.fork)v.fork.rotation.y=0;for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.fog])o.visible=false;}return true;}
 function driveOff(index,delay=.65){if(!valid(index,4)||!Number.isFinite(delay))return false;carCues.set(index,{at:performance.now()+Math.max(0,delay)*1000});return true;}
 function pickBike(index){if(index!==null&&!valid(index,2))return false;bikePick=index;return true;}
 function helicopterApproach(){approach={x:-14,z:-16};cue.flight=true;alt=8.7;return true;}
@@ -41,7 +41,7 @@ function brakeCue(type,index,on){if((type!=='car'&&type!=='bike')||!valid(index,
 function update(ms){const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;
 for(const v of units){const scheduled=v.bike?null:carCues.get(v.i),carEngine=cue.engine||!!scheduled;
  const key=(v.bike?'bike':'car')+v.i,requested=v.bike?(cue.ride&&(bikePick===null||v.i===bikePick)):(scheduled?ms>=scheduled.at:(cue.engine&&cue.drive)),on=requested&&!holds.has(key),speed=on?Math.min(v.bike?2.1:3.2,limits.get(key)??Infinity):0,brake=v.speed>speed+.15;
- v.speed=ease(v.speed,speed,brake?4:2,dt);v.radius=ease(v.radius,cue.tight&&!v.bike?.72:1,3,dt);v.slip=ease(v.slip,cue.drift&&!v.bike&&on?.38:0,3,dt);v.amount=on?ease(v.amount,1,1.25,dt):v.amount;
+ const previousSpeed=v.speed;v.speed=ease(v.speed,speed,brake?4:2,dt);v.deceleration=ease(v.deceleration,dt>0?Math.max(0,(previousSpeed-v.speed)/dt):0,10,dt);v.radius=ease(v.radius,cue.tight&&!v.bike?.72:1,3,dt);v.slip=ease(v.slip,cue.drift&&!v.bike&&on?.38:0,3,dt);v.amount=on?ease(v.amount,1,1.25,dt):v.amount;
  const rx=(v.bike?4.7:7.5)*v.radius,rz=(v.bike?6.2:8.5)*v.radius;
  v.phase+=v.speed*dt/Math.hypot(rx*Math.cos(v.phase),rz*Math.sin(v.phase));
  const a=v.phase,turn=Math.atan2(rx*Math.cos(a),-rz*Math.sin(a)),delta=Math.atan2(Math.sin(turn-v.yaw),Math.cos(turn-v.yaw));
@@ -87,6 +87,19 @@ function cameraPreset(name,type,index){
  return {position:point(offset,origin),target:point(focus,p.position),fov};
 }
 function lampState(type,index){const v=select(type,index);return v?{headlights:v.front.some(o=>o.visible),rearLights:v.rear.some(o=>o.visible),leftOn:v.ind[0].visible,rightOn:v.ind[1].visible}:null;}
+// Batch 9: read-only mix inputs; the story lane owns playback and audio assets.
+const clampMix=v=>Math.max(0,Math.min(1,v));
+function audioMix(type,index,listener){
+ if(!listener||![listener.x,listener.y,listener.z].every(Number.isFinite))return null;
+ const air=type==='helicopter',v=air?null:select(type,index);if(!air&&!v)return null;
+ const p=air?h.position:v.p.position,d=Math.hypot(p.x-listener.x,p.y-listener.y,p.z-listener.z);
+ const distanceGain=1/(1+(d/7)**2),rpm=v?.rpm||0,speed=v?.speed||0;
+ const engineGain=air?0:clampMix(rpm/3300),enginePitch=air||rpm<10?0:.72+.64*clampMix(rpm/3300);
+ const tireGain=air?0:clampMix(speed/3.2)*(.25+.75*clampMix(Math.abs(v.slip)/.38));
+ const brakeGain=air?0:clampMix(v.deceleration/4)*clampMix(speed/.8);
+ const rotorGain=air?clampMix((cue.flight===null?24:rate)/27):0;
+ return {engineGain,enginePitch,tireGain,brakeGain,rotorGain,distanceGain};
+}
 function helicopter(){return {position:xyz(h.position),rotorAngle:rotor.rotation.y,mode:cue.flight===null?'ambient':cue.flight?'airborne-target':'landing-target',nearPad:Math.abs(h.position.y-5.72)<.04};}
-window.SheruVehicles={horn,speedLimit,hold,hazardLights,resetTake,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
+window.SheruVehicles={horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
