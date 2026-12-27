@@ -22,3 +22,18 @@ const sheruStoryMotion=(()=>{
  function swagger(t,id,strength){const s=unit(strength),p=sheruCharacterPoses.castPose(t,id,[0,1,0,0,0]),cycle=t*2*Math.PI*1.45+.41*id;return {...p,hipSway:.035*s*Math.sin(cycle),shoulderRoll:-.085*s*Math.sin(cycle),headYaw:.045*s*Math.sin(cycle*.5)}}
  return Object.freeze({mouth,walkTalk,path,swagger});
 })();
+
+
+// Batch 5: continuous shot-level motion samplers. Angles are radians.
+const sheruShotMotion=(()=>{
+ const unit=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=unit(x);return x*x*(3-2*x)},mix=(a,b,w)=>a+(b-a)*w;
+ // phase is accumulated cycles (not clock time multiplied by the current speed).
+ function run(phase,intensity=1){const s=unit(intensity),p=phase*Math.PI*2,w=Math.sin(p),lift=q=>smooth(Math.max(0,Math.cos(q)));return {hip:[.94*w*s,-.94*w*s],knee:[1.22*lift(p)*s,1.22*lift(p+Math.PI)*s],elbow:[.95-.22*w*s,.95+.22*w*s],arm:[-.65*w*s,.65*w*s],pelvisLift:(.025+.045*Math.sin(p)**2)*s,lean:.18*s}}
+ // Seat-relative pose; reverse the same curve for a stand without a boundary snap.
+ function seat(t,duration,rising=false){const r=smooth(t/Math.max(duration,.001)),w=rising?1-r:r,b=4*w*(1-w);return {weight:w,pelvisDown:.42*w,pelvisBack:.18*w,torsoForward:.10*w+.27*b,hipFlex:1.32*w,kneeFlex:1.48*w,reach:.28*b}}
+ // Blend explicit reaction channels independently of locomotion.
+ function reaction(a,b,t,duration){const w=smooth(t/Math.max(duration,.001)),out={};for(const k of ['brow','eyes','smile','jaw','headPitch','headRoll'])out[k]=mix(a[k]??0,b[k]??0,w);return out}
+ // Eased shortest-arc head cue, bounded relative to body direction.
+ function look(from,to,t,duration,limit=.75){const arc=Math.atan2(Math.sin(to-from),Math.cos(to-from)),bound=x=>Math.max(-limit,Math.min(limit,x));return mix(bound(from),bound(from+arc),smooth(t/Math.max(duration,.001)))}
+ return Object.freeze({run,seat,reaction,look});
+})();
