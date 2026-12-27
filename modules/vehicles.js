@@ -34,13 +34,20 @@ const shadow=E(0,.008,0,bike?.29:1.02,.004,bike?.94:1.78,shadowMat,p);shadow.cas
 return {p,shadow,pitchVel:0,rollVel:0,home,yaw,bike,i,wheelNodes,fork,kick,doors,fog,dust,scrub,mirrors,rpm:0,deceleration:0,acceleration:0,steering:0,rollBody:0,pitch:0,front:lights(head,.60,bike?.70:1.74,bike?.09:.56),rear:lights(tail,.48,bike?-.70:-1.69,bike?.08:.57),ind:lights(amber,.55,bike?-.71:-1.71,bike?.14:.76),speed:0,amount:0,phase:i*(bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0};}
 const units=[...cars.map((a,i)=>setup(a,false,i)),...bikes.map((a,i)=>setup(a,true,i))];
 const ease=(v,to,k,dt)=>v+(to-v)*(1-Math.exp(-k*dt));
-let last=0,alt=6.2,rate=24,az=0;
+const blurMat=new T.MeshBasicMaterial({color:0x50504a,transparent:true,opacity:.16,depthWrite:false});
+const rotorBlur=visible(E(0,.759,0,1.99,.012,1.99,blurMat,h));
+const tailHub=group(h,-2.59,.29,.13),tailBlade=B(0,0,0,.65,.048,.035,black,tailHub);tailBlade.castShadow=false;
+const navPort=visible(E(0,-.04,-.56,.053,.042,.048,lit(0xff2d28),h));
+const navStarboard=visible(E(0,-.04,.56,.053,.042,.048,lit(0x4bff75),h));
+const washMat=new T.MeshBasicMaterial({color:0xd2c3aa,transparent:true,opacity:.13,depthWrite:false});
+const wash=Array.from({length:8},()=>visible(E(0,5.095,0,.055,.017,.055,washMat,S)));
+let last=0,alt=6.2,rate=24,az=0,airBank=0,airPitch=0,tailAngle=0;
 const carCues=new Map(),brakes=new Map(),limits=new Map(),holds=new Set();let hazards=false;const defaults={...cue};let bikePick=null,approach=null;
 const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
 function speedLimit(type,index,value){if(!select(type,index)||(value!==null&&(!Number.isFinite(value)||value<0)))return false;const k=type+index;if(value===null)limits.delete(k);else limits.set(k,value);return true;}
 function hold(type,index,on=true){if(!select(type,index)||typeof on!=='boolean')return false;const k=type+index;if(on)holds.add(k);else holds.delete(k);return true;}
 function hazardLights(on){if(typeof on!=='boolean')return false;hazards=on;return true;}
-function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;last=0;h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0,deceleration:0,acceleration:0,steering:0,rollBody:0,pitch:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);v.pitchVel=v.rollVel=0;for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0}if(v.fork)v.fork.rotation.y=0;for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.scrub,...v.fog])o.visible=false;}return true;}
+function resetTake(){Object.assign(cue,defaults);carCues.clear();brakes.clear();limits.clear();holds.clear();bikePick=null;approach=null;hazards=false;alt=6.2;rate=24;az=0;airBank=airPitch=tailAngle=0;last=0;h.rotation.set(0,0,0);rotorBlur.visible=false;navPort.visible=false;navStarboard.visible=false;wash.forEach(o=>o.visible=false);h.position.set(-6,6.2,-9);rotor.rotation.y=0;for(const v of units){Object.assign(v,{speed:0,amount:0,phase:v.i*(v.bike?Math.PI:Math.PI/2),radius:1,slip:0,roll:0,lean:0,open:0,rpm:0,deceleration:0,acceleration:0,steering:0,rollBody:0,pitch:0});v.p.position.set(v.home[0],0,v.home[1]);v.p.rotation.set(0,v.yaw,0);v.pitchVel=v.rollVel=0;for(const w of v.wheelNodes){w.spin.rotation.x=0;w.steer.rotation.y=0}if(v.fork)v.fork.rotation.y=0;for(const d of v.doors){d.g.rotation.y=0;d.panel.visible=false}for(const o of [...v.front,...v.rear,...v.ind,...v.dust,...v.scrub,...v.fog])o.visible=false;}return true;}
 function driveOff(index,delay=.65){if(!valid(index,4)||!Number.isFinite(delay))return false;carCues.set(index,{at:performance.now()+Math.max(0,delay)*1000});return true;}
 function pickBike(index){if(index!==null&&!valid(index,2))return false;bikePick=index;return true;}
 function helicopterApproach(){approach={x:-14,z:-16};cue.flight=true;alt=8.7;return true;}
@@ -69,6 +76,13 @@ for(const v of units){const scheduled=v.bike?null:carCues.get(v.i),carEngine=cue
 }
 if(approach){approach.x=ease(approach.x,-6,.65,dt);approach.z=ease(approach.z,-9,.65,dt);h.position.x=approach.x;h.position.z=approach.z;if(Math.hypot(approach.x+6,approach.z+9)<.16){h.position.x=-6;h.position.z=-9;approach=null;cue.flight=false;}}
 if(cue.flight!==null){const pad=5.72, target=cue.flight?7.65+Math.sin(ms*.0018)*.12:pad;alt=ease(alt,target,1.3,dt);if(Math.abs(alt-target)<.01)alt=target;rate=ease(rate,cue.flight||alt>pad+.04?27:0,2,dt);az=(az+rate*dt)%(Math.PI*2);h.position.y=alt;rotor.rotation.y=az;}
+const spin=cue.flight===null?24:rate;
+ rotorBlur.visible=spin>18;blurMat.opacity=.07+Math.min(1,spin/27)*.10;
+ tailAngle=(tailAngle+spin*3.2*dt)%(Math.PI*2);tailHub.rotation.z=tailAngle;
+ airBank=ease(airBank,approach?-.10:0,2.6,dt);airPitch=ease(airPitch,approach?.072:cue.flight===false&&alt>5.79?-.036:0,2.9,dt);h.rotation.x=airBank;h.rotation.z=airPitch;
+ navPort.visible=spin>3;navStarboard.visible=spin>3;
+ const washOn=cue.flight!==null&&spin>8&&alt<6.7&&Math.hypot(h.position.x+6,h.position.z+9)<.4;
+ wash.forEach((o,i)=>{const phase=(ms*.0014+i/8)%1,angle=i*Math.PI/4;o.visible=washOn;o.position.set(-6+Math.cos(angle)*phase*1.9,5.095,-9+Math.sin(angle)*phase*1.9);o.scale.set(.055+phase*.21,.012,.055+phase*.21)});
 }
 const render=R.render;R.render=function(scene,camera){if(scene===S)update(performance.now());return render.call(this,scene,camera)};
 let audio=null;
