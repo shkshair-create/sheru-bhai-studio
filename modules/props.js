@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–11. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–12. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -280,6 +280,20 @@
     piece('linen',box,0xe4d5ac,sx+.11,sy+.755,sz,.13,.008,.23);
     // 6. Limestone stand footing.
     piece('limestone',box,0xc6b697,sx,sy+.022,sz,.58,.044,.46);
+    // Batch 12: six hospitality finishing details.
+    // 1. Raised brass tray lip.
+    for (const dx of [-.202,.202]) piece('brass trim',box,0xb38a51,sx+dx,sy+.762,sz,.016,.022,.29);
+    for (const dz of [-.137,.137]) piece('brass trim',box,0xb38a51,sx,sy+.762,sz+dz,.388,.022,.016);
+    // 2. Brass vessel stopper.
+    piece('brass cap',pot,0xb38a51,sx-.08,sy+.933,sz-.02,.054,.026,.054);
+    // 3. Ivory saucers under the cups.
+    for (const dz of [-.07,.07]) piece('ceramic',pot,0xe4d5ac,sx+.11,sy+.761,sz+dz,.108,.013,.108);
+    // 4. Folded linen hem.
+    piece('linen',box,0xe4d5ac,sx+.11,sy+.761,sz+.111,.13,.007,.012);
+    // 5. Cedar apron beneath the stand top.
+    piece('cedar',box,0x855d3d,sx,sy+.603,sz+.174,.48,.07,.043);
+    // 6. Brass inlay across the exposed limestone footing.
+    piece('brass trim',box,0xb38a51,sx,sy+.045,sz+.195,.44,.003,.012);
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
