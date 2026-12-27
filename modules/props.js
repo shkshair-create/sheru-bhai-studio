@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–06. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–07. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -172,6 +172,29 @@
     for(const x of [-1.58,1.58]) {
       piece('limestone',box,0xc6b697,x,.073,-7.54,.68,.057,.14);
       piece('threshold',box,0x5b544d,x,.106,-7.49,.61,.008,.024);
+    }
+    // Batch 07: six premium accents using existing static instance groups.
+    // 1. Bronze umbrella stand beside the console.
+    piece('brass cap',pot,0xb38a51,-5.55,.24,-7.68,.28,.48,.28);
+    piece('threshold',box,0x5b544d,-5.55,.485,-7.68,.15,.01,.15);
+    // 2. Slate inset at the entry landing.
+    piece('threshold',box,0x5b544d,0,.061,-7.27,.97,.013,.21);
+    for(const x of [-.44,.44]) piece('brass trim',box,0xb38a51,x,.07,-7.27,.018,.007,.19);
+    // 3. Glazed planter feet, leaving the upper pots untouched.
+    for(const [x,y,z] of layout.pots || [[-2.05,.04,-4.8],[2.05,.04,-4.8],[-2.85,0,3],[2.85,0,3]]) {
+      for(const dx of [-.14,.14]) for(const dz of [-.10,.10])
+        piece('ceramic',pot,0xe4d5ac,x+dx,y+.037,z+dz,.085,.072,.085);
+    }
+    // 4. Rolled terrace linen on the woven stool.
+    piece('ceramic',pot,0xe4d5ac,12.45,.681,-5.30,.13,.25,.13,Math.PI/2);
+    piece('brass cap',pot,0xb38a51,12.45,.681,-5.30,.133,.045,.133,Math.PI/2);
+    // 5. Brass studs on the main mansion door.
+    for(const x of [-.77,.77]) for(let i=0;i<7;i++)
+      piece('brass trim',box,0xb38a51,x,.37+i*.235,-7.821,.038,.038,.022);
+    // 6. Cut-stone caps on the two courtyard garden-edging ends.
+    for(const x of [-2.61,2.61]) {
+      piece('limestone',box,0xc6b697,x,.11,-3.25,.30,.22,.37);
+      piece('limestone',box,0xc6b697,x,.24,-3.25,.38,.058,.44);
     }
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
