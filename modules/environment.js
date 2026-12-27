@@ -194,3 +194,18 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
   const d=clamp(t/1.38);halo.scale.setScalar(.30+d*2.63);halo.material.opacity=(1-d)*Math.sin(d*2.86)*.38;const spread=Math.min(t,2.4);for(let i=0;i<p.length;i+=3){p[i]=vel[i]*spread;p[i+1]=Math.max(.06,.55+vel[i+1]*spread-.34*spread*spread);p[i+2]=vel[i+2]*spread}at.needsUpdate=true;ember.material.opacity=clamp(t/.18)*clamp(1-t/2.45)*.72;bounce.intensity=(reduced.matches?0:night?10:6)*Math.sin(clamp(t/.8)*Math.PI)**2;
  };
 })();
+// Environment batch 15: stars, moon, lunar halo, twilight band, golden sun, and sun glow.
+(()=>{
+ const sky15=new T.Group();sky15.name='Batch 15 celestial layers';S.add(sky15);
+ const night=new T.Group(),day=new T.Group();sky15.add(night,day);
+ const pts=[];let seed=456;const random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ for(let i=0;i<280;i++){const a=random()*Math.PI*2,y=.19+random()*.80,r=Math.sqrt(1-y*y);pts.push(77*r*Math.cos(a),77*y,77*r*Math.sin(a))}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));const stars=new T.Points(geo,new T.PointsMaterial({color:0xe1edff,size:.13,transparent:true,opacity:.8,fog:false,depthWrite:false}));stars.name='Stars';night.add(stars);
+ function layer(group,name,x,y,z,w,h,stops){const map=tex(128,128,g=>{const d=g.createRadialGradient(64,64,0,64,64,64);for(const [f,c] of stops)d.addColorStop(f,c);g.fillStyle=d;g.fillRect(0,0,128,128)});const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false}));sprite.name=name;sprite.position.set(x,y,z);sprite.scale.set(w,h,1);group.add(sprite);return sprite}
+ const halo=layer(night,'Lunar halo',10,19,-67,13,13,[[0,'#afc9fb70'],[.22,'#9ebdf846'],[1,'#9ebdf800']]);
+ const moon=layer(night,'Moon',10,19,-66.8,3.2,3.2,[[0,'#fff5db'],[.79,'#e1eaff'],[.85,'#c9d8f6'],[.86,'#c9d8f600'],[1,'#c9d8f600']]);moon.renderOrder=1;
+ layer(night,'Twilight band',0,9,-69,104,10,[[0,'#b2a0bb55'],[.6,'#829cc130'],[1,'#829cc100']]);
+ layer(day,'Sun glow',-17,13,-68,23,20,[[0,'#ffd48fa0'],[.24,'#ffc77e65'],[1,'#ffc77e00']]);
+ const sunDisk=layer(day,'Golden sun',-17,13,-67.8,4,4,[[0,'#fff8d3'],[.75,'#ffe9af'],[.81,'#ffe9af'],[.85,'#ffe9af00'],[1,'#ffe9af00']]);sunDisk.renderOrder=1;
+ const prior=S.onBeforeRender,after=S.onAfterRender;let shown=false;S.onBeforeRender=function(...args){prior?.apply(this,args);const look=document.querySelector('#studio-render-preset')?.value,weather=document.querySelector('#studio-weather-mode')?.value;const custom=document.querySelector('#studio-photo-background button');shown=look!=='green'&&(!custom||custom.disabled)&&(!weather||weather==='clear');sky15.visible=shown;night.visible=estateBlue;day.visible=!estateBlue};S.onAfterRender=function(...args){sky15.visible=false;after?.apply(this,args)};sky15.visible=false;
+})();
