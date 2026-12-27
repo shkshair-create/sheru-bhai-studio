@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–04. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–05. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -123,6 +123,32 @@
       piece('ceramic',pot,0xe4d5ac,x+.49,y+.54,z-.42,.088,.106,.088);
       piece('brass cap',pot,0xb38a51,x+.49,y+.603,z-.42,.046,.021,.046);
     }
+    // Batch 05: six premium details, reusing the existing material groups.
+    // 1. Fluted limestone entry plinths.
+    for (const x of [-3.37,3.37]) {
+      piece('limestone',box,0xc6b697,x,.25,-4.9,.35,.50,.35);
+      for (const dx of [-.105,0,.105]) piece('limestone',box,0xc6b697,x+dx,.25,-4.716,.047,.40,.035);
+      for (const y of [.035,.493]) piece('limestone',box,0xc6b697,x,y,-4.9,.43,.065,.43);
+    }
+    // 2. Brass collars on the terracotta planters.
+    for (const [x,y,z] of layout.pots || [[-2.05,.04,-4.8],[2.05,.04,-4.8],[-2.85,0,3],[2.85,0,3]]) {
+      piece('brass cap',pot,0xb38a51,x,y+.397,z,.48,.028,.48);
+    }
+    // 3. Travertine coasters on the terrace side tables.
+    for (const [x,y,z] of layout.chairs || [[10.4,0,-5.3],[11.65,0,-5.3]]) {
+      piece('limestone',box,0xc6b697,x+.55,y+.481,z-.31,.083,.012,.083);
+    }
+    // 4. Brushed brass entrance pull and backplate.
+    piece('brass trim',box,0xb38a51,.69,1.05,-7.824,.11,.35,.025);
+    for (const y of [.94,1.16]) piece('brass trim',box,0xb38a51,.69,y,-7.785,.05,.04,.07);
+    piece('brass trim',box,0xb38a51,.69,1.05,-7.748,.044,.26,.04);
+    // 5. Piped courtyard bench cushions.
+    for (const [x,y,z] of layout.benches || [[-3.3,0,5.7],[3.3,0,5.7]]) {
+      piece('velvet',box,0x791f30,x,y+.53,z,.99,.051,.30);
+      for (const dz of [-.144,.144]) piece('linen',box,0xe4d5ac,x,y+.548,z+dz,.97,.009,.011);
+    }
+    // 6. Charcoal curb inlays at the motor-court edge.
+    for (let i=0;i<5;i++) piece('threshold',box,0x5b544d,-2.43,.04,.1+i*.49,.065,.012,.33);
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
