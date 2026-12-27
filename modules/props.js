@@ -1,8 +1,9 @@
-/* Sheru Bhai Studio — Props batches 01–13. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–14. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
   'use strict';
+  const textureCaches = new WeakMap();
   function install(THREE, scene, layout = {}) {
     const name = 'SheruProps';
     const existing = scene.getObjectByName(name);
@@ -308,8 +309,53 @@
     piece('linen',box,0xe4d5ac,wx,wy+1.023,wz+.044,.115,.084,.014);
     // 6. Decorative bronze post collar.
     piece('bronze',box,0x3f332b,wx,wy+.16,wz,.13,.13,.13);
+    // Batch 14: procedural PBR textures; no image downloads.
+    // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
+    const profiles = {
+      'brass trim': [.36,.87,.025, (x,y,g) => .52 + .28*g(0,y) + .07*g(x,y)],
+      limestone: [.86,0,.032, (x,y,g) => .54 + .18*g(x>>2,y>>2) - .30*(g(x,y)<.13)],
+      cedar: [.61,0,.021, (x,y,g) => .53 + .25*Math.sin(y*.46+1.7*Math.sin(x*.09)) + .10*g(x>>2,y)],
+      linen: [.92,0,.013, (x,y,g) => .48 + .18*((x%4<2) === (y%4<2)) + .10*g(x,y)]
+    };
+    // 5. Cache unique maps per material family and renderer namespace.
+    const cache = textureCaches.get(THREE) || new Map();
+    textureCaches.set(THREE,cache);
+    // 6. Mobile uses small albedo-only maps; off disables texture work.
+    const quality = layout.materialQuality || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'mobile' : 'full');
+    function surface(key) {
+      const family = key === 'brass cap' ? 'brass trim' : key;
+      const profile = profiles[family];
+      if (!profile) return {};
+      const [roughness,metalness,bumpScale,pattern] = profile;
+      if (quality === 'off') return {roughness,metalness};
+      const id = family + ':' + quality;
+      if (!cache.has(id)) {
+        const size = quality === 'mobile' ? 32 : 128;
+        const noise = (x,y) => { const v = Math.sin(x*12.9898+y*78.233+3.7)*43758.5453; return v-Math.floor(v); };
+        const pixels = new Uint8Array(size*size*4);
+        const height = quality === 'mobile' ? null : new Uint8Array(pixels.length);
+        for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
+          const v = pattern(x*128/size,y*128/size,noise);
+          const p = 4*(y*size+x);
+          pixels.fill(Math.min(255,Math.max(0,Math.round(205+50*v))),p,p+3);
+          pixels[p+3]=255;
+          if (height) { height.fill(Math.min(255,Math.max(0,Math.round(v*255))),p,p+3); height[p+3]=255; }
+        }
+        function texture(data,srgb) {
+          const tex = new THREE.DataTexture(data,size,size);
+          if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+          tex.magFilter = THREE.LinearFilter;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.generateMipmaps = true;
+          tex.needsUpdate = true;
+          return tex;
+        }
+        cache.set(id,{map:texture(pixels,true), ...(height ? {bumpMap:texture(height,false),bumpScale} : {})});
+      }
+      return {roughness,metalness,...cache.get(id)};
+    }
     for (const [key,b] of batches) {
-      const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
+      const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48,...surface(key)});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
       mesh.name=key;
       b.matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
