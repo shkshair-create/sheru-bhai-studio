@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–14. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–15. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -309,6 +309,23 @@
     piece('linen',box,0xe4d5ac,wx,wy+1.023,wz+.044,.115,.084,.014);
     // 6. Decorative bronze post collar.
     piece('bronze',box,0x3f332b,wx,wy+.16,wz,.13,.13,.13);
+    // Batch 15: six Dakhni-inspired courtyard details.
+    const [dx15,dy15,dz15] = layout.dakhni || [-5.8,0,-4.6];
+    // 1. Dark stone platform.
+    piece('threshold',box,0x5b544d,dx15,dy15+.06,dz15,1.05,.12,.56);
+    // 2. Cedar jali frame.
+    for(const x of [-.43,.43]) piece('cedar',box,0x855d3d,dx15+x,dy15+.67,dz15,.065,1.10,.07);
+    for(const y of [.16,1.22]) piece('cedar',box,0x855d3d,dx15,dy15+y,dz15,.91,.07,.07);
+    // 3. Open lattice infill.
+    for(let i=-2;i<=2;i++) piece('cedar',box,0x855d3d,dx15+i*.14,dy15+.69,dz15,.028,1,.043);
+    for(let i=1;i<=5;i++) piece('cedar',box,0x855d3d,dx15,dy15+.18+i*.17,dz15,.81,.025,.043);
+    // 4. Brass lota silhouette.
+    piece('brass cap',pot,0xb38a51,dx15+.28,dy15+.23,dz15+.15,.19,.22,.19);
+    piece('brass cap',pot,0xb38a51,dx15+.28,dy15+.36,dz15+.15,.085,.068,.085);
+    // 5. Folded cotton cloth.
+    piece('linen',box,0xe4d5ac,dx15-.25,dy15+.136,dz15+.15,.27,.034,.17);
+    // 6. Brass corner studs.
+    for(const x of [-.43,.43]) for(const y of [.18,1.20]) piece('brass trim',box,0xb38a51,dx15+x,dy15+y,dz15+.041,.028,.028,.013);
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
