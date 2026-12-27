@@ -359,3 +359,13 @@ const sheruPosePreflight=(()=>{
  }
  return Object.freeze({inspect,bind});
 })();
+
+// Batch 24: local photo overlay, no upload or face recognition.
+const sheruPhotoFace=(()=>{
+ async function texture(file,T,{crop=[0,0,1,1]}={}){
+  if(!(file instanceof Blob)||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>12000000)throw new Error('Choose a PNG, JPEG or WebP under 12 MB');
+  if(crop.length!==4||!crop.every(Number.isFinite)||crop[0]<0||crop[1]<0||crop[2]<=0||crop[3]<=0||crop[0]+crop[2]>1||crop[1]+crop[3]>1)throw new RangeError('Invalid crop');
+  const bitmap=await createImageBitmap(file,{resizeWidth:1024});try{const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d'),[x,y,w,h]=crop;let a=w*bitmap.width,b=h*bitmap.height,d=Math.min(a,b);ctx.drawImage(bitmap,x*bitmap.width+(a-d)/2,y*bitmap.height+(b-d)/2,d,d,0,0,512,512);ctx.globalCompositeOperation='destination-in';const mask=ctx.createRadialGradient(256,256,174,256,256,254);mask.addColorStop(0,'white');mask.addColorStop(1,'transparent');ctx.fillStyle=mask;ctx.fillRect(0,0,512,512);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;return tex}finally{bitmap.close()}}
+ function mount(head,T,tex,{width=.21,height=.27,position=[0,0,.15]}={}){if(!head?.isObject3D)throw new Error('A head anchor is required');const mesh=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));mesh.position.fromArray(position);head.add(mesh);let disposed=false;return Object.freeze({mesh,align(p,rotation){if(disposed)return;if(p)mesh.position.fromArray(p);if(rotation)mesh.rotation.fromArray(rotation)},show(on){if(!disposed)mesh.visible=!!on},dispose(){if(disposed)return;disposed=true;mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();tex.dispose()}})}
+ return Object.freeze({texture,mount});
+})();
