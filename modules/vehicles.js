@@ -231,14 +231,14 @@ function attachGLB(root,options={}){
   const d=localBounds.getSize(new T.Vector3()),c=localBounds.getCenter(new T.Vector3()),front=forward>0?localBounds.max.z:localBounds.min.z;
   for(const side of kind==='bike'?[0]:[-1,1]){
    const light=new T.SpotLight(0xffefcc,0,Math.max(9,d.z*5.5),.25,.52,1.7);
-   light.name='SheruImportedHeadlightBeam';light.castShadow=false;light.visible=false;
+   light.userData.lowRange=light.distance;light.name='SheruImportedHeadlightBeam';light.castShadow=false;light.visible=false;
    light.position.set(c.x+side*d.x*.31,localBounds.min.y+d.y*.48,front+forward*.05);
    light.target.position.set(light.position.x+side*.30,localBounds.min.y+.03,front+forward*Math.max(7,d.z*4));
    root.add(light,light.target);beams.push(light);
   }
  }
- function beamPower(level){for(const light of beams){light.intensity=level*7;light.visible=level>.01;}}let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,wheelPhase=0,steerState=0,disposed=false;
- const defaults={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0,drift:false,driftStrength:1,wheelie:false,night:false};const command={...defaults};
+ function beamPower(level){for(const light of beams){light.intensity=level*(command.highBeam?11:7);light.angle=command.highBeam?.18:.25;light.distance=(command.highBeam?1.55:1)*light.userData.lowRange;light.visible=level>.01;}}let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,wheelPhase=0,steerState=0,disposed=false;
+ const defaults={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0,drift:false,driftStrength:1,wheelie:false,night:false,wheelieStrength:1,highBeam:false,beamStrength:1};const command={...defaults};
  const max=Number.isFinite(options.maxSpeed)&&options.maxSpeed>0?options.maxSpeed:(kind==='heli'?4.5:kind==='bike'?3.4:4.1);
  const tuning=(key,otherwise,lo,hi)=>Number.isFinite(options[key])?Math.min(hi,Math.max(lo,options[key])):otherwise;
  const accelRate=tuning('acceleration',kind==='bike'?4.1:kind==='heli'?3.2:3.5,.35,12);
@@ -253,7 +253,7 @@ function attachGLB(root,options={}){
  if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
  if((kind==='heli'?['head','tail','navPort','navStarboard']:['head','tail','left','right']).some(key=>!lamps[key]?.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
  const state=()=>({type:kind,paused,drifting,driftYaw,lateralSpeed:lateral,tireScrub:Math.min(1,Math.abs(lateral)/1.4),wheelieAngle:wheelie,beamIntensity:beamLevel,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max*.62+Math.abs(lateral)*.54),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
- const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right','drift','wheelie','night'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));if(Number.isFinite(v.driftStrength))command.driftStrength=Math.max(0,Math.min(1,v.driftStrength));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
+ const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right','drift','wheelie','night','highBeam'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));for(const k of ['wheelieStrength','beamStrength'])if(Number.isFinite(v[k]))command[k]=Math.max(0,Math.min(1,v[k]));if(Number.isFinite(v.driftStrength))command.driftStrength=Math.max(0,Math.min(1,v.driftStrength));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
  function step(dt,ms){
   if(paused||disposed)return;
   const helicopter=kind==='heli',requested=command.engine&&!command.brake?command.throttle*max:0,before=speed;
@@ -278,11 +278,12 @@ function attachGLB(root,options={}){
    root.position.z+=(Math.cos(heading)*speed-Math.sin(heading)*lateral)*dt*forward;
   }
   const lifted=kind==='bike'&&command.wheelie&&command.engine&&!command.brake&&speed>.85&&command.throttle>.42;
-  wheelie=ease(wheelie,lifted?Math.min(.32,.12+command.throttle*.23):0,lifted?4:command.brake?10:5.5,dt);
-  beamLevel=ease(beamLevel,command.night&&command.lights&&beams.length?1:0,10,dt);beamPower(beamLevel);
+  wheelie=ease(wheelie,lifted?Math.min(.32,.12+command.throttle*.23)*command.wheelieStrength*(1-.55*Math.abs(steerState)):0,lifted?4:command.brake?10:5.5,dt);
+  beamLevel=ease(beamLevel,command.night&&command.lights&&beams.length?command.beamStrength:0,10,dt);beamPower(beamLevel);
   pitch=ease(pitch,helicopter?-Math.max(-.12,Math.min(.12,speed*.027)):Math.max(-.065,Math.min(.09,-acceleration*.014)),8,dt);
   roll=ease(roll,-turn*(helicopter?.15:kind==='bike'?.31:.06),6,dt);
   root.rotation.x=pose0.x+pitch-wheelie*forward;root.rotation.z=pose0.z+roll;root.position.y=pose0.height+lift+Math.sin(wheelie)*rearLever;
+
   for(const n of landmark){const angle=((wheelAngles.get(n)||0)+speed*dt/(wheelRadii[n.uuid||n.name]||radius)*forward)%(2*Math.PI);wheelAngles.set(n,angle);n.quaternion.copy(tracked.get(n).q);if(frontWheel.has(n))n.rotateOnAxis(steerAxis,(steerState*.45-driftYaw*.72)*forward);n.rotateOnAxis(rollAxis,angle);}
   spin=ease(spin,helicopter&&(command.engine||lift>.1)?28:0,2.4,dt);
   const drivenByClip=embeddedFlight(helicopter&&(command.engine||lift>.1),dt);
