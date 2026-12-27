@@ -1,5 +1,5 @@
-/* Sheru Bhai Studio — Props batch 01. Load after environment.js.
- * Optional placement overrides: helipad, lamps, pots, chairs (XYZ arrays).
+/* Sheru Bhai Studio — Props batches 01–02. Load after environment.js.
+ * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
   'use strict';
@@ -44,6 +44,28 @@
       piece('linen',box,0xe4d5ac,x,y+.41,z+.23,.62,.12,1.13);
       piece('linen',box,0xe4d5ac,x,y+.60,z-.59,.62,.12,.69,.62);
     }
+    // Batch 02: four static set-dressing accents sharing batch 01 meshes.
+    // Courtyard: two low cedar benches, clear of the central walk.
+    for (const [x,y,z] of layout.benches || [[-3.3,0,5.7],[3.3,0,5.7]]) {
+      piece('cedar',box,0x855d3d,x,y+.46,z,1.22,.09,.38);
+      for (const dx of [-.43,.43]) piece('bronze',box,0x3f332b,x+dx,y+.22,z,.08,.44,.30);
+    }
+    // Driveway: low amber reflector posts to frame the approach.
+    for (const [x,y,z] of layout.bollards || [[-2.8,0,10.5],[2.8,0,10.5],[-2.8,0,12.2],[2.8,0,12.2]]) {
+      piece('bronze',box,0x3f332b,x,y+.20,z,.13,.40,.13);
+      piece('amber',box,0xffcb84,x,y+.43,z,.135,.05,.135,0,0xef8b30);
+    }
+    // Mansion: contrasting inset welcome mat under the front doorway.
+    {
+      const [x,y,z] = layout.mat || [0,.042,-7.62];
+      piece('cedar',box,0x855d3d,x,y,z,1.50,.012,.56);
+      for (const dz of [-.22,.22]) piece('linen',box,0xe4d5ac,x,y+.007,z+dz,1.35,.004,.025);
+    }
+    // Rooftop: four capped edge markers around the painted helipad.
+    for (const dx of [-1,1]) for (const dz of [-1,1]) {
+      piece('bronze',box,0x3f332b,hx+dx*1.82,hy+.035,hz+dz*1.82,.14,.07,.14);
+      piece('amber',box,0xffcb84,hx+dx*1.82,hy+.082,hz+dz*1.82,.09,.035,.09,0,0xef8b30);
+    }
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:.88, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
@@ -58,3 +80,4 @@
   window.SheruProps = {install};
   if (typeof T !== 'undefined' && typeof S !== 'undefined') install(T,S);
 }());
+
