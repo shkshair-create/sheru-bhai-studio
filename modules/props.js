@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–02. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–03. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -65,6 +65,23 @@
     for (const dx of [-1,1]) for (const dz of [-1,1]) {
       piece('bronze',box,0x3f332b,hx+dx*1.82,hy+.035,hz+dz*1.82,.14,.07,.14);
       piece('amber',box,0xffcb84,hx+dx*1.82,hy+.082,hz+dz*1.82,.09,.035,.09,0,0xef8b30);
+    }
+    // Batch 03: four details on the courtyard and terrace.
+    // Brass doorway kickplate.
+    piece('amber',box,0xffcb84,0,.19,-7.824,1.42,.16,.018,0,0xef8b30);
+    // Small wayfinding sign beside the courtyard approach.
+    piece('cedar',box,0x855d3d,3.45,.47,6.8,.11,.94,.11);
+    piece('cedar',box,0x855d3d,3.45,.92,6.8,.94,.27,.08);
+    piece('linen',box,0xe4d5ac,3.45,.92,6.85,.52,.035,.014);
+    // Two folded towels, following the existing configurable chair anchors.
+    for (const [x,y,z] of layout.chairs || [[10.4,0,-5.3],[11.65,0,-5.3]]) {
+      piece('linen',box,0xe4d5ac,x+.12,y+.496,z+.57,.25,.052,.23);
+      piece('cedar',box,0x855d3d,x+.12,y+.524,z+.58,.26,.008,.034);
+    }
+    // Three service crates against the mansion wing, out of the walkway.
+    for (const [x,y,z] of [[-10.8,.22,-8.0],[-10.25,.22,-8.0],[-10.8,.66,-8.0]]) {
+      piece('cedar',box,0x855d3d,x,y,z,.49,.44,.47);
+      for (const dx of [-.15,.15]) piece('bronze',box,0x3f332b,x+dx,y,z+.24,.038,.40,.02);
     }
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:.88, emissive:b.glow, emissiveIntensity:.48});
