@@ -238,7 +238,14 @@ export function createAudioLane() {
       [196,246.94,293.66].forEach((f,i)=>voice('triangle',f,f,.76,.054,i*.08,false,{position,duck:i===2}));
     },
     uiClick() { voice('triangle',1100,620,.075,.08); },
-    tireSkid() { voice('noise',1800,530,.52,.17); voice('triangle',490,300,.31,.045); },
+    tireSkid(position={}, intensity=1) {
+      const level=Number.isFinite(intensity)?clamp(intensity,.2,1):1;
+      voice('noise',1800,530,.52,.17*level,0,false,{position});
+      voice('triangle',490,300,.31,.045*level,0,false,{position});
+    },
+    headlightSwitch(on,position={}) {
+      voice('noise',on?2200:1300,450,.075,.09,0,false,{position});
+    },
     landing(weight=1) {
       const w=Number.isFinite(weight)?Math.max(.25,Math.min(1,weight)):1;
       voice('sine',85,38,.24,.27*w);
@@ -338,4 +345,34 @@ export function createDialogueLane() {
     synth.addEventListener('voiceschanged',listener);listener();
     return ()=>synth.removeEventListener('voiceschanged',listener);
   },speak,stop};
+}
+
+// Call once per studio frame with movement state; this bridge owns no render loop.
+export function createStudioMotionAudio(audio=createAudioLane()) {
+  const lights=new Map(), tires=new Map();
+  return {unlock:()=>audio.unlock(),
+    update(frame,dt){
+      if(!Number.isFinite(dt)||dt<=0||!frame)return;
+      const seen=new Set();
+      for(const c of frame.characters||[]){
+        seen.add(c.index);
+        audio.updateFootsteps(c.index,c.speed,dt,c.surface,c.position);
+      }
+      for(let i=0;i<4;i++)if(!seen.has(i))audio.updateFootsteps(i,0,dt);
+      const vehicles=new Set();
+      for(const v of frame.vehicles||[]){
+        if(v.id==null)continue;
+        vehicles.add(v.id);
+        const intensity=Number.isFinite(v.tireScrub)?v.tireScrub:0;
+        let remaining=(tires.get(v.id)||0)-Math.min(dt,.25);
+        if(intensity>=.35&&remaining<=0){audio.tireSkid(v.position,intensity);remaining=.58;}
+        tires.set(v.id,intensity>=.35?remaining:0);
+        const on=!!v.headlights;
+        if(frame.night&&lights.has(v.id)&&lights.get(v.id)!==on)audio.headlightSwitch(on,v.position);
+        lights.set(v.id,on);
+      }
+      for(const id of lights.keys())if(!vehicles.has(id)){lights.delete(id);tires.delete(id);}
+    },
+    reset(){lights.clear();tires.clear();audio.stop();}
+  };
 }
