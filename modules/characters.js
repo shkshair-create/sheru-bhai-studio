@@ -37,3 +37,14 @@ const sheruShotMotion=(()=>{
  function look(from,to,t,duration,limit=.75){const arc=Math.atan2(Math.sin(to-from),Math.cos(to-from)),bound=x=>Math.max(-limit,Math.min(limit,x));return mix(bound(from),bound(from+arc),smooth(t/Math.max(duration,.001)))}
  return Object.freeze({run,seat,reaction,look});
 })();
+
+
+// Batch 6: dialogue blocking, independent from camera and scenery.
+const sheruCastDialogue=(()=>{
+ const unit=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=unit(x);return x*x*(3-2*x)};
+ function handoff(t,at,seconds=.25){const incoming=ease((t-at)/Math.max(.001,seconds));return {outgoing:1-incoming,incoming}}
+ function nod(t,start,duration=.48,amount=.11){const u=unit((t-start)/Math.max(.001,duration));return amount*Math.sin(Math.PI*u)**2}
+ function gesture(t,beat,duration=.55,weight=1){const u=unit((t-beat)/Math.max(.001,duration)),w=unit(weight)*Math.sin(Math.PI*u)**2;return {shoulder:.32*w,elbow:.52*w,wrist:-.19*w}}
+ function eyeline(actor,target,limit=.65){const dx=target.x-actor.x,dz=target.z-actor.z;if(Math.hypot(dx,dz)<1e-6)return 0;const yaw=Math.atan2(dx,dz)-actor.yaw,short=Math.atan2(Math.sin(yaw),Math.cos(yaw));return Math.max(-limit,Math.min(limit,short))}
+ return Object.freeze({handoff,nod,gesture,eyeline});
+})();
