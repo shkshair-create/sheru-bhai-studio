@@ -1,6 +1,9 @@
 // Call unlock() from a tap before triggering cues. No external assets.
 export function createAudioLane() {
-  let ctx, bus, noise, wind, motor, rotor, fountain;
+  let ctx, bus, noise, wind, motor, rotor, fountain, room, roomSend, duck, ambientMix, cueMix;
+  let windDetail, duckUntil=0;
+  const mix={master:.55, ambience:1, cues:1, room:.16};
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   let engineKind = 'car';
   const voices = new Set();
   const feet = [[92,520],[115,650],[75,360],[132,780]];
@@ -8,15 +11,24 @@ export function createAudioLane() {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!Audio) return false;
     if (!ctx) {
-      ctx = new Audio(); bus = ctx.createGain(); bus.gain.value = .55;
+      ctx = new Audio(); bus = ctx.createGain(); bus.gain.value = mix.master;
       bus.connect(ctx.destination);
+      ambientMix=ctx.createGain(); cueMix=ctx.createGain(); duck=ctx.createGain();
+      ambientMix.gain.value=mix.ambience; cueMix.gain.value=mix.cues;
+      ambientMix.connect(duck).connect(bus); cueMix.connect(bus);
+      room=ctx.createGain(); room.gain.value=mix.room; roomSend=ctx.createGain(); roomSend.gain.value=mix.cues; roomSend.connect(room);
+      for(const [seconds,level] of [[.061,.48],[.113,.29],[.173,.17]]) {
+        const tap=ctx.createDelay(.25), reflection=ctx.createGain();
+        tap.delayTime.value=seconds; reflection.gain.value=level;
+        room.connect(tap).connect(reflection).connect(bus);
+      }
       noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const data = noise.getChannelData(0);
       for (let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
     }
     await ctx.resume(); return ctx.state === 'running';
   }
-  function voice(type, from, to, duration, volume, delay=0, loop=false) {
+  function voice(type, from, to, duration, volume, delay=0, loop=false, options={}) {
     if (ctx?.state !== 'running' || voices.size >= 24) return;
     const at=ctx.currentTime+delay, end=at+duration;
     const src=type==='noise'?ctx.createBufferSource():ctx.createOscillator();
@@ -31,7 +43,22 @@ export function createAudioLane() {
     gain.gain.setValueAtTime(.0001,at);
     gain.gain.exponentialRampToValueAtTime(volume,at+Math.min(.08,duration/3));
     if(!loop) gain.gain.exponentialRampToValueAtTime(.0001,end);
-    gain.connect(bus); voices.add(src); src.onended=()=>{voices.delete(src);src.disconnect();filter?.disconnect();gain.disconnect();};
+    const spatial=ctx.createGain(), ambient=options.ambient===true;
+    const position=options.position || {};
+    const distance=Number.isFinite(position.distance)?Math.max(0,position.distance):0;
+    spatial.gain.value=1/(1+distance/7);
+    const pan=typeof ctx.createStereoPanner==='function' && Number.isFinite(position.pan)?ctx.createStereoPanner():null;
+    gain.connect(spatial);
+    if(pan){pan.pan.value=clamp(position.pan,-1,1);spatial.connect(pan);}
+    (pan||spatial).connect(ambient?ambientMix:cueMix);
+    if(!ambient && !loop) (pan||spatial).connect(roomSend);
+    if(options.duck && at+duration>duckUntil) {
+      duckUntil=at+duration;
+      duck.gain.cancelScheduledValues(at);
+      duck.gain.setTargetAtTime(.48,at,.025);
+      duck.gain.setTargetAtTime(1,duckUntil,.18);
+    }
+    voices.add(src); src.onended=()=>{voices.delete(src);src.disconnect();filter?.disconnect();gain.disconnect();spatial.disconnect();pan?.disconnect();};
     src.start(at); if(!loop) src.stop(end);
     return {src,gain,freq};
   }
@@ -41,14 +68,29 @@ export function createAudioLane() {
     v.gain.gain.cancelScheduledValues(t); v.gain.gain.setTargetAtTime(.0001,t,.04); v.src.stop(t+.22);
   }
   function stopEngine(){fade(motor);motor=null;}
-  function stopAmbience(){fade(wind);wind=null;}
+  function stopAmbience(){fade(wind);fade(windDetail);wind=windDetail=null;}
   return {unlock,
+    setMix(levels={}) {
+      for(const name of Object.keys(mix)) {
+        if(!Number.isFinite(levels[name])) continue;
+        mix[name]=clamp(levels[name],0,1);
+        if(ctx) ({master:bus,ambience:ambientMix,cues:cueMix,room})[name].gain.setTargetAtTime(mix[name],ctx.currentTime,.04);
+        if(ctx && name==='cues') roomSend.gain.setTargetAtTime(mix.cues,ctx.currentTime,.04);
+      }
+    },
     startEngine(kind='car') {
       if(ctx?.state !== 'running') return;
       stopEngine(); engineKind = kind; const base=kind==='bike'?92:48;
       voice('noise',210,490,.31,.13);
       voice('sawtooth',base*.6,base*1.5,.45,.12);
       motor=voice('triangle',base*1.5,base,.3,.16,0,true);
+      if(motor && 'detune' in motor.src) {
+        const lfo=ctx.createOscillator(), depth=ctx.createGain();
+        lfo.frequency.value=kind==='bike'?4.1:2.7; depth.gain.value=kind==='bike'?8:5;
+        lfo.connect(depth).connect(motor.src.detune); lfo.start();
+        const src=motor.src, cleanup=src.onended;
+        src.onended=()=>{lfo.stop();lfo.disconnect();depth.disconnect();cleanup();};
+      }
     }, stopEngine,
     // Feed actual RPM from the vehicle controller; smooth noisy frame updates.
     setEngineRPM(rpm) {
@@ -67,12 +109,12 @@ export function createAudioLane() {
       rotor = [blade, air];
     },
     stopRotor() { rotor?.forEach(fade); rotor=null; },
-    startFountain() { if (!fountain) fountain=voice('noise',1250,1480,.7,.09,0,true); },
+    startFountain() { if (!fountain) fountain=voice('noise',1250,1480,.7,.09,0,true,{ambient:true}); },
     stopFountain() { fade(fountain); fountain=null; },
-    horn(kind='car') {
+    horn(kind='car', position={}) {
       const root = kind === 'bike' ? 490 : 370;
-      voice('triangle',root,root*.99,.32,.15);
-      voice('triangle',root*1.25,root*1.24,.32,.09);
+      voice('triangle',root,root*.99,.32,.15,0,false,{position,duck:true});
+      voice('triangle',root*1.25,root*1.24,.32,.09,0,false,{position});
     },
     footstep(character=0, surface='stone'){
       const [pitch,texture]=feet[character]||feet[0];
@@ -81,7 +123,10 @@ export function createAudioLane() {
       const variation = .91 + Math.random()*.18;
       voice('noise',texture*scale*variation,texture*scale*.57,.146,surface === 'grass' ? .16 : .25);
     },
-    startAmbience(){if(!wind) wind=voice('noise',280,420,1,.16,0,true);}, stopAmbience,
+    startAmbience(){
+      if(!wind) wind=voice('noise',280,420,1,.13,0,true,{ambient:true});
+      if(!windDetail) windDetail=voice('noise',1050,780,1.5,.045,0,true,{ambient:true});
+    }, stopAmbience,
     bird(call='chirp') {
       const low=call==='coo';
       voice('sine',low?410:2340,low?540:3420,low?.23:.14,.05);
@@ -99,7 +144,7 @@ export function createAudioLane() {
       voice('sine',85,38,.24,.27*w);
       voice('noise',510,125,.21,.2*w);
     },
-    whoosh(){voice('noise',380,2400,.19,.35);voice('noise',2200,270,.29,.29,.12);},
+    whoosh(position={}){voice('noise',380,2400,.19,.35,0,false,{position,duck:true});voice('noise',2200,270,.29,.29,.12,false,{position,duck:true});},
     stop(){stopEngine();stopAmbience();rotor?.forEach(fade);rotor=null;fade(fountain);fountain=null;}
   };
 }
