@@ -83,6 +83,14 @@
       piece('cedar',box,0x855d3d,x,y,z,.49,.44,.47);
       for (const dx of [-.15,.15]) piece('bronze',box,0x3f332b,x+dx,y,z+.24,.038,.40,.02);
     }
+    // Batch 03, items 5–6: entry plaque and terrace side tables.
+    piece('bronze',box,0x3f332b,1.27,1.46,-7.988,.32,.22,.025);
+    piece('amber',box,0xffcb84,1.27,1.46,-7.969,.21,.035,.014,0,0xef8b30);
+    for (const [x,y,z] of layout.chairs || [[10.4,0,-5.3],[11.65,0,-5.3]]) {
+      piece('cedar',box,0x855d3d,x+.48,y+.45,z-.39,.30,.045,.33);
+      piece('bronze',box,0x3f332b,x+.48,y+.22,z-.39,.075,.44,.075);
+      piece('cedar',box,0x855d3d,x+.48,y+.035,z-.39,.24,.055,.24);
+    }
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:.88, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
