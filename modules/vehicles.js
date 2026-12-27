@@ -201,28 +201,42 @@ function attachGLB(root,options={}){
    const n=new T.Mesh(box,new T.MeshBasicMaterial({color}));n.position.set(center.x+sign*span.x*width,H,z+(key==='head'?forward:-forward)*Math.max(.008,span.z*.006));n.scale.set(Math.max(.02,span.x*.075),Math.max(.02,span.y*.05),Math.max(.01,span.z*.008));n.visible=false;root.add(n);lamps[key].push(n);proxies.push(n);
   }
  }
- const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y};let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,disposed=false;
+ const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y};let speed=0,rpm=0,brake=0,pitch=0,roll=0,lift=0,spin=0,wheelPhase=0,steerState=0,disposed=false;
  const command={engine:false,throttle:0,steer:0,brake:false,lights:false,left:false,right:false,altitude:0};
  const max=Number.isFinite(options.maxSpeed)&&options.maxSpeed>0?options.maxSpeed:(kind==='heli'?4.5:kind==='bike'?3.4:4.1);
+ const tuning=(key,otherwise,lo,hi)=>Number.isFinite(options[key])?Math.min(hi,Math.max(lo,options[key])):otherwise;
+ const accelRate=tuning('acceleration',kind==='bike'?4.1:kind==='heli'?3.2:3.5,.35,12);
+ const coastRate=tuning('coastDrag',kind==='heli'?.65:1.25,.15,8);
+ const brakeRate=tuning('brakeRate',8,.5,20);
+ const steerAxis=validAxis(options.steerAxis,[0,1,0]);
+ const frontWheel=new Set(Array.isArray(options.nodes?.frontWheels)?options.nodes.frontWheels.map(n=>typeof n==='string'?landmark.find(x=>x.name===n):n).filter(n=>landmark.includes(n)):landmark.filter(n=>inherited(n,/\b(front|fr|fl|lf|rf)\b/)));
+ const moveToward=(from,to,step)=>from+Math.max(-step,Math.min(step,to-from));
  function setLamps(list,on,brightness,color){for(const n of list){if(n.isLight){const initial=tracked.get(n)?.intensity||1;n.intensity=on?initial*brightness:0;continue}if(proxies.includes(n)){n.visible=on;continue}for(const m of Array.isArray(n.material)?n.material:[n.material])if(m?.emissive?.setHex){m.emissive.setHex(on?color:0);m.emissiveIntensity=on?brightness:0;}}}
- const report={type:kind,wheels:landmark.length,rotors:rotors.length,detection:{wheelSource:options.nodes?.wheels?'manual':spatialWheelCount?'spatial':namedWheelCount?'name':'none',rotorSource:options.nodes?.rotors?'manual':rotors.length?'name':'none',wheelNodes:landmark.map(n=>n.name||n.uuid||'(unnamed)'),rotorNodes:rotors.map(n=>n.name||n.uuid||'(unnamed)')},lights:Object.fromEntries(Object.entries(lamps).map(([k,n])=>[k,n.length])),proxyLights:proxies.length,wheelRadius:radius,warnings:[]};
+ const report={type:kind,wheels:landmark.length,rotors:rotors.length,detection:{wheelSource:options.nodes?.wheels?'manual':spatialWheelCount?'spatial':namedWheelCount?'name':'none',rotorSource:options.nodes?.rotors?'manual':rotors.length?'name':'none',wheelNodes:landmark.map(n=>n.name||n.uuid||'(unnamed)'),rotorNodes:rotors.map(n=>n.name||n.uuid||'(unnamed)')},lights:Object.fromEntries(Object.entries(lamps).map(([k,n])=>[k,n.length])),proxyLights:proxies.length,wheelRadius:radius,steerableWheels:frontWheel.size,warnings:[]};
  if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push('Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
  if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
  if(Object.values(lamps).some(list=>!list.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
- const state=()=>({type:kind,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
+ const state=()=>({type:kind,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
  const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
  function step(dt,ms){
-  const helicopter=kind==='heli',target=command.engine&&!command.brake?command.throttle*max:0,before=speed; speed=ease(speed,target,command.brake?7:2.7,dt);
+  const helicopter=kind==='heli',requested=command.engine&&!command.brake?command.throttle*max:0,before=speed;
+  const changingDirection=!helicopter&&Math.abs(speed)>.06&&requested*speed<0;
+  const target=changingDirection?0:requested;
+  const rate=command.brake||changingDirection?brakeRate:Math.abs(target)<.001?coastRate:accelRate;
+  speed=moveToward(speed,target,rate*dt);
   const acceleration=dt>0?(Math.abs(speed)-Math.abs(before))/dt:0;
-  brake=ease(brake,command.brake?1:Math.max(0,Math.min(1,-acceleration/5)),8,dt);
+  brake=ease(brake,command.brake||changingDirection?1:Math.max(0,Math.min(1,-acceleration/5)),8,dt);
   const desiredLift=helicopter&&command.engine?command.altitude:0;lift=ease(lift,desiredLift,1.5,dt);
   const moving=!helicopter||lift>.08;
-  const turn=command.steer*Math.min(1,Math.abs(speed)/1.6)*Math.sign(speed||1);
+  const ratio=Math.min(1,Math.abs(speed)/max),steerLimit=helicopter?1:1-.58*ratio*ratio;
+  steerState=ease(steerState,command.steer*steerLimit,8,dt);
+  const turn=steerState*Math.min(1,Math.abs(speed)/1.6)*Math.sign(speed||1);
   if(moving){root.rotation.y+=turn*dt*(helicopter?.68:kind==='bike'?1.15:.92);root.position.x+=Math.sin(root.rotation.y)*speed*dt*forward;root.position.z+=Math.cos(root.rotation.y)*speed*dt*forward;}
   pitch=ease(pitch,helicopter?-Math.max(-.12,Math.min(.12,speed*.027)):Math.max(-.065,Math.min(.09,-acceleration*.014)),8,dt);
   roll=ease(roll,-turn*(helicopter?.15:kind==='bike'?.31:.06),6,dt);
   root.rotation.x=pose0.x+pitch;root.rotation.z=pose0.z+roll;root.position.y=pose0.height+lift;
-  for(const n of landmark)n.rotateOnAxis(rollAxis,speed*dt/radius*forward);
+  wheelPhase=(wheelPhase+speed*dt/radius*forward)%(2*Math.PI);
+  for(const n of landmark){n.quaternion.copy(tracked.get(n).q);if(frontWheel.has(n))n.rotateOnAxis(steerAxis,steerState*.45*forward);n.rotateOnAxis(rollAxis,wheelPhase);}
   spin=ease(spin,helicopter&&(command.engine||lift>.1)?28:0,2.4,dt);
   for(const n of rotors){const tail=inherited(n,/\btail\b/);n.rotateOnAxis(tail?tailAxis:mainAxis,spin*dt*(tail?3.1:1));}
   rpm=ease(rpm,command.engine?850+2450*Math.min(1,Math.abs(speed)/max):0,5,dt);
