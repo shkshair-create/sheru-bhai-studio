@@ -74,3 +74,16 @@ const sheruBlockingMarks=(()=>{
  function glance(t,at,hold=.35,fade=.18){const f=Math.max(.001,fade);return ease((t-at)/f)*ease((at+2*f+Math.max(0,hold)-t)/f)}
  return Object.freeze({arrive,facePartner,stageOffset,personalSpace,reachMark,glance});
 })();
+
+
+// Batch 9: subtle, deterministic acting layers; do not overwrite base pose.
+const sheruPerformance=(()=>{
+ const unit=x=>Math.min(1,Math.max(0,x)),smooth=x=>{x=unit(x);return x*x*(3-2*x)};
+ function microExpression(t,at,strength=.6){const u=unit((t-at)/.48),w=Math.sin(Math.PI*u)**2*unit(strength);return {leftBrow:.16*w,rightBrow:.05*w,lipCorner:.12*w}}
+ function weightShift(t,start,duration,side=1){const w=smooth((t-start)/Math.max(.001,duration)),sign=side<0?-1:1;return {pelvisX:.046*w*sign,torsoRoll:-.045*w*sign,loadLeft:.5-.29*w*sign}}
+ function gestureVariant(beat,id){const variants=[{hand:'left',reach:.34,roll:.18},{hand:'right',reach:.26,roll:-.12},{hand:'both',reach:.15,roll:0}];return {...variants[((Math.trunc(beat)+Math.trunc(id))%3+3)%3]}}
+ function idleStyle(t,id){const k=((Math.trunc(id)%4)+4)%4,p=t*2*Math.PI*(.23+.022*k)+k*.91;return {breath:Math.sin(p)*(.012+.002*k),headRoll:.018*Math.sin(.47*p),sway:.013*Math.sin(.61*p+k)}}
+ function listeningTilt(t,at,side=1){const u=(t-at),w=smooth(u/.35)*smooth((1.6-u)/.55);return {roll:Math.sign(side)*.09*w,pitch:-.043*w}}
+ function releaseTension(t,at,amount=.5){const w=smooth((t-at)/.75)*unit(amount);return {shoulderDrop:.025*w,jawRelease:.16*w,handOpen:.22*w}}
+ return Object.freeze({microExpression,weightShift,gestureVariant,idleStyle,listeningTilt,releaseTension});
+})();
