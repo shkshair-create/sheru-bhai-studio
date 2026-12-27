@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–15. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–16. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -326,6 +326,20 @@
     piece('linen',box,0xe4d5ac,dx15-.25,dy15+.136,dz15+.15,.27,.034,.17);
     // 6. Brass corner studs.
     for(const x of [-.43,.43]) for(const y of [.18,1.20]) piece('brass trim',box,0xb38a51,dx15+x,dy15+y,dz15+.041,.028,.028,.013);
+    // Batch 16: six details for the jali alcove.
+    const [ax,ay,az] = layout.dakhni || [-5.8,0,-4.6];
+    // 1. Sandstone sill.
+    piece('limestone',box,0xc6b697,ax,ay+.146,az-.12,.78,.052,.21);
+    // 2. Cedar header cap.
+    piece('cedar',box,0x855d3d,ax,ay+1.27,az,.98,.055,.11);
+    // 3. Bronze lower hinge plates.
+    for (const x of [-.43,.43]) piece('bronze',box,0x3f332b,ax+x,ay+.37,az+.047,.044,.14,.024);
+    // 4. Brass water-vessel resting dish.
+    piece('brass cap',pot,0xb38a51,ax+.28,ay+.125,az+.15,.24,.012,.24);
+    // 5. Piping on the folded cloth.
+    piece('linen',box,0xe4d5ac,ax-.25,ay+.147,az+.237,.26,.011,.015);
+    // 6. Stone platform reveal.
+    piece('limestone',box,0xc6b697,ax,ay+.096,az+.282,.96,.018,.013);
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
