@@ -124,7 +124,7 @@ const sheruCloseup=(()=>{
 const sheruImportedCharacter=(()=>{
  const unit=x=>Number.isFinite(x)?Math.min(1,Math.max(0,x)):0;
  const norm=s=>String(s||'').split(/[|:]/).pop().toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^(mixamorig[0-9]*|bip0*1|ccbase|rigify)/,'');
- const core={hips:['hips','pelvis'],spine:['chest','upperchest','spine2','spine1','spine'],head:['head'],jaw:['jaw','jawbone','mandible']};
+ const core={hips:['hips','pelvis','hip'],spine:['chest','upperchest','spine2','spine1','spine'],head:['head'],jaw:['jaw','jawbone','mandible']};
  const limb={thigh:['upleg','upperleg','thigh'],shin:['leg','lowerleg','calf','shin'],arm:['arm','upperarm'],elbow:['forearm','lowerarm']};
  const aliases={...core};for(const [slot,names] of Object.entries(limb))for(const [n,short] of [['left','l'],['right','r']])aliases[slot+short]=names.flatMap(x=>[n+x,x+n,short+x,x+short]);
  function detect(input,override={}){
@@ -133,7 +133,7 @@ const sheruImportedCharacter=(()=>{
   const aliases13={...aliases,hips:[...aliases.hips,'cog','pelvisbone'],head:[...aliases.head,'headbone','headjnt'],jaw:[...aliases.jaw,'lowerjaw','chinbone']};
   for(const side of ['l','r']){const sideword=side==='l'?'left':'right';for(const [role,names] of Object.entries({thigh:['femur','thighjoint'],shin:['tibia','knee','shinjoint'],arm:['humerus','shoulderarm'],elbow:['ulna','elbow','forearmjoint']}))aliases13[role+side]=[...aliases[role+side],...names.flatMap(x=>[sideword+x,x+sideword,side+x,x+side])]}
   const clean=name=>norm(String(name||'').split(/[/\\]/).pop()).replace(/^(armature|skeleton|bip0*1|def|bn|jnt)(?=[a-z])/,'').replace(/(?:joint|jnt|bone)$/,'');
-  const ids=(name)=>[norm(name),clean(name)];
+  const ids=name=>[norm(name),clean(name),clean(String(name).replace(/^b_/i,'').replace(/_0*\d+$/,''))];
   const recognized=new Set(Object.values(aliases13).flat().flatMap(ids));
   groups.sort((a,b)=>score(b)-score(a));function score(g){let hits=0;for(const b of g)if(ids(b.name).some(x=>recognized.has(x)))hits++;return hits}
   const bones=groups[0]||new Set(), exact=new Map(), canonical=new Map();
@@ -143,6 +143,8 @@ const sheruImportedCharacter=(()=>{
   function assign(slot,b){if(b&&!used.has(b)){mapping[slot]=b;used.add(b)}}
   function resolve(name){const key=String(name).toLowerCase();if(exact.has(key))return exact.get(key);for(const n of ids(name))if(canonical.has(n)){const b=canonical.get(n);if(b)return b;ambiguous.add(n)}return null}
   for(const slot of Object.keys(aliases13))if(override[slot]!=null)assign(slot,resolve(override[slot]));
+  const profile={hips:'Skeleton_torso_joint_1',spine:'torso_joint_3',head:'Skeleton_neck_joint_2',thighl:'leg_joint_L_1',thighr:'leg_joint_R_1',shinl:'leg_joint_L_2',shinr:'leg_joint_R_2',arml:'Skeleton_arm_joint_L__4_',armr:'Skeleton_arm_joint_R',elbowl:'Skeleton_arm_joint_L__3_',elbowr:'Skeleton_arm_joint_R__2_'};
+  if(['hips','thighl','thighr','shinl','shinr'].every(k=>exact.get(profile[k].toLowerCase())))for(const [k,name] of Object.entries(profile))if(override[k]==null)assign(k,exact.get(name.toLowerCase()));
   for(const [slot,names] of Object.entries(aliases13))if(override[slot]==null)for(const name of names){const b=resolve(name);if(b&&!used.has(b)){assign(slot,b);break}}
   function descends(child,parent){for(let n=child.parent;n;n=n.parent)if(n===parent)return true;return false}
   for(const side of ['l','r'])for(const [lower,upper] of [['shin','thigh'],['elbow','arm']]){const a=lower+side,b=upper+side;if(mapping[a]&&mapping[b]&&override[a]==null&&!descends(mapping[a],mapping[b])){delete mapping[a];rejected.push(a)}}
@@ -156,11 +158,17 @@ const sheruImportedCharacter=(()=>{
   root.traverse(mesh=>{const d=mesh.morphTargetDictionary,v=mesh.morphTargetInfluences;if(!d||!v)return;for(const [name,i] of Object.entries(d)){const n=norm(name);if(['jawopen','mouthopen','visemeaa'].includes(n)){targets.push({v,i,rest:v[i]});break}}});
   const activeEntries=Object.values(entries),rootY=root.position.y, scale=Number.isFinite(options.bobScale)?options.bobScale:1, id=Number.isFinite(options.id)?options.id:0;
   const missing=Object.keys(aliases).filter(k=>!entries[k]),walkReady=['thighl','thighr','shinl','shinr'].every(k=>entries[k]);
-  const report=Object.freeze({boneCount,skinnedMeshes:skins.length,discovery:Object.freeze(discovery),missing:Object.freeze(missing),walkReady,canTalk:!!(entries.jaw||targets.length),mouthMeshes:targets.length});
+  const clips=Array.isArray(input?.animations)?input.animations:[], pick=re=>clips.find(c=>re.test(c.name)&&c.duration>0&&c.tracks.length);
+  const named={idle:pick(/^(idle|survey)(?:$|[ _.-])/i),walk:pick(/^walk(?:$|[ _.-])/i),run:pick(/^run(?:$|[ _.-])/i)};
+  const native=(!walkReady||options.preferClips)&&three.AnimationMixer?Object.entries(named).filter(([,c])=>c):[];
+  const mixer=native.length?new three.AnimationMixer(root):null,actions=native.map(([key,clip])=>({key,clip,action:mixer.clipAction(clip)}));
+  const report=Object.freeze({locomotion:actions.length?'embedded-clips':walkReady?'procedural-humanoid':'partial-rig',clips:Object.freeze(actions.map(x=>x.key)),boneCount,skinnedMeshes:skins.length,discovery:Object.freeze(discovery),missing:Object.freeze(missing),walkReady,canTalk:!!(entries.jaw||targets.length),mouthMeshes:targets.length});
   function tilt(k,axis,angle){const e=entries[k];if(e&&angle)e.bone.quaternion.multiply(delta.setFromAxisAngle(e[axis],angle))}
-  function reset(){for(const e of activeEntries)e.bone.quaternion.copy(e.rest);for(const m of targets)m.v[m.i]=m.rest;if(options.rootBob)root.position.y=rootY}
+  function reset(){if(mixer)mixer.stopAllAction();for(const e of activeEntries)e.bone.quaternion.copy(e.rest);for(const m of targets)m.v[m.i]=m.rest;if(options.rootBob)root.position.y=rootY}
   function update(t,state={}){
-   if(!Number.isFinite(t))return;reset();const walk=unit(state.walk),talk=unit(state.talk),wave=unit(state.wave),p=sheruCharacterPoses.castPose(t,id,[1-walk,walk,0,wave,talk]);
+   if(!Number.isFinite(t))return;const run=unit(state.run),walk=unit(state.walk)*(1-run),talk=unit(state.talk),wave=unit(state.wave);
+   if(mixer){const w={idle:1-run-walk,walk,run};let sum=0;for(const a of actions)sum+=w[a.key];for(let i=0;i<actions.length;i++){const {key,clip,action}=actions[i];action.play();action.paused=true;action.time=((t%clip.duration)+clip.duration)%clip.duration;action.setEffectiveWeight(sum?w[key]/sum:(i===0?1:0))}mixer.update(0);for(const m of targets)m.v[m.i]=m.rest+(1-m.rest)*talk;return;}
+   reset();const p=sheruCharacterPoses.castPose(t,id,[1-walk-run,walk,run,wave,talk]);
    const reacting=Number.isInteger(state.reaction)&&state.reaction>=0&&state.reaction<=2&&Number.isFinite(state.reactionTime),a=reacting?sheruCharacterPoses.actingPose(state.reaction,state.reactionTime,id):null;
    for(const [i,side] of [[0,'l'],[1,'r']]){tilt('thigh'+side,'x',p.legs[i]);tilt('shin'+side,'x',p.knees[i]);tilt('arm'+side,'x',p.arms[i]);if(i)tilt('elbowr','x',p.elbow)}
    tilt('spine','x',.028*Math.sin(t*1.8+id));if(a){tilt('head','x',Math.max(-.14,Math.min(.14,a.y*.04+a.arm*.003)));tilt('head','z',(a.eye-1)*.05)}
