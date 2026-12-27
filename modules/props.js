@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–10. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–11. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -265,6 +265,21 @@
     // 6. Brass corner shoes frame the base of the dais.
     for(const dx of [-.87,.87]) for(const dz of [-.68,.68])
       piece('brass trim',box,0xb38a51,gx+dx,gy+.061,gz+dz,.11,.076,.11);
+    // Batch 11: six forecourt hospitality details.
+    const [sx,sy,sz] = layout.hospitality || [6.9,0,-5.5];
+    // 1. Cedar side stand.
+    piece('cedar',box,0x855d3d,sx,sy+.68,sz,.54,.09,.42);
+    for(const dx of [-.20,.20]) piece('bronze',box,0x3f332b,sx+dx,sy+.344,sz,.06,.60,.32);
+    // 2. Brass serving tray.
+    piece('brass trim',box,0xb38a51,sx,sy+.738,sz,.42,.026,.29);
+    // 3. Ceramic water vessel.
+    piece('ceramic',pot,0xe4d5ac,sx-.08,sy+.836,sz-.02,.13,.17,.13);
+    // 4. Matching cups.
+    for(const dz of [-.07,.07]) piece('ceramic',pot,0xe4d5ac,sx+.11,sy+.784,sz+dz,.072,.055,.072);
+    // 5. Folded linen beneath the cups.
+    piece('linen',box,0xe4d5ac,sx+.11,sy+.755,sz,.13,.008,.23);
+    // 6. Limestone stand footing.
+    piece('limestone',box,0xc6b697,sx,sy+.022,sz,.58,.044,.46);
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
