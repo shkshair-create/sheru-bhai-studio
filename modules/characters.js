@@ -316,3 +316,25 @@ const sheruFullSuit=(()=>{
  }
  return Object.freeze({fit});
 })();
+
+// Batch 22: conservative pose repair for already-rigged humanoid GLBs.
+const sheruAutoPoseFix=(()=>{
+ const chain=[['thighl','shinl'],['thighr','shinr'],['arml','elbowl'],['armr','elbowr']],below=(b,a)=>{for(let p=b?.parent;p;p=p.parent)if(p===a)return true;return false};
+ const side=b=>{const n=String(b?.name||'').toLowerCase(),l=/left|(?:^|[_ .:-])l(?:$|[_ .:-]|d)/.test(n),r=/right|(?:^|[_ .:-])r(?:$|[_ .:-]|d)/.test(n);return l===r?null:l?'l':'r'};
+ function repair(gltf,override={}){const base=sheruImportedCharacter.detect(gltf),requested=sheruImportedCharacter.detect(gltf,override),map={...base.mapping,...requested.mapping},changes=[],warnings=[];
+  for(const role of Object.keys(override))if(!requested.mapping[role])warnings.push('Unresolved override: '+role);
+  for(const pair of ['thigh','shin','arm','elbow']){const l=map[pair+'l'],r=map[pair+'r'];if(side(l)==='r'&&side(r)==='l'){map[pair+'l']=r;map[pair+'r']=l;changes.push('Swapped '+pair+' sides')}}
+  for(const [upper,lower] of chain){const a=map[upper],b=map[lower];if(!a)continue;if(b&&!below(b,a)){if(base.mapping[lower]&&below(base.mapping[lower],a)){map[lower]=base.mapping[lower];changes.push('Restored '+lower+' chain')}else{delete map[lower];warnings.push('Rejected disconnected '+lower)}}if(!map[lower]){const hint=lower.startsWith('shin')?/shin|calf|tibia|lowerleg/i:/forearm|lowerarm|ulna/i;const ss=(a.children||[]).filter(n=>n.isBone&&hint.test(n.name)&&(!side(n)||side(n)===lower.slice(-1))&&!Object.values(map).includes(n));if(ss.length===1){map[lower]=ss[0];changes.push('Recovered '+lower+' from hierarchy')}else if(ss.length>1)warnings.push('Ambiguous '+lower)}}
+  const hard=new Set();for(const [role,b] of Object.entries(map)){if(hard.has(b)){delete map[role];warnings.push('Duplicate bone ignored: '+role)}else hard.add(b)}
+  return {mapping:map,changes,warnings};
+ }
+ function bind(gltf,T,options={}){const fixed=repair(gltf,options.map),root=gltf.scene??gltf,aliases=Object.fromEntries(Object.entries(fixed.mapping).map(([k,b])=>[k,b.name]));const actor=sheruImportedCharacter.bind(gltf,T,{...options,map:aliases}),driver=sheruPerformanceTransitions.bind(root,T,fixed.mapping);const legs=['thighl','thighr','shinl','shinr'].every(k=>fixed.mapping[k]);let previous=null;
+  function update(t,mode='idle',params={}){if(!Number.isFinite(t))return false;if(!['idle','walk','run','sit','dance'].includes(mode))return false;if(previous!==mode){actor.reset();driver.apply({});previous=mode}
+   if(mode==='sit'){if(!legs)return false;const p=sheruShotMotion.seat(t,params.duration??.8,!!params.rising);driver.apply({thighl:[-p.hipFlex,0,0],thighr:[-p.hipFlex,0,0],shinl:[p.kneeFlex,0,0],shinr:[p.kneeFlex,0,0],spine:[p.torsoForward,0,0]});return true}
+   if(mode==='dance'){if(!legs)return false;driver.apply(sheruDanceWardrobe.pose(t,params));return true}
+   if((mode==='walk'||mode==='run')&&!actor.report.walkReady&&!actor.report.clips.includes(mode))return false;actor.update(t,{...params,walk:mode==='walk'?1:0,run:mode==='run'?1:0});return true;
+  }
+  return Object.freeze({report:Object.freeze({...actor.report,sitReady:legs,danceReady:legs,repairs:Object.freeze(fixed.changes),warnings:Object.freeze(fixed.warnings)}),update,reset(){actor.reset();driver.apply({});previous=null}});
+ }
+ return Object.freeze({repair,bind});
+})();
