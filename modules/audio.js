@@ -162,6 +162,11 @@ export function createAudioLane() {
       voice('sine',920,530,.085,.085,0,false,{position});
       voice('noise',3900,1400,.075,.049,0,false,{position});
     },
+    swagEntry(position={}) {
+      voice('sine',66,38,.38,.24,0,false,{position,duck:true});
+      voice('noise',450,1350,.24,.085,.12,false,{position});
+      [147,196,294].forEach((f,i)=>voice('triangle',f,f,.28,.065,.24+i*.085,false,{position}));
+    },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
@@ -196,17 +201,22 @@ export function createAudioLane() {
 // Browser speech does not expose PCM. onJaw receives an estimated 0–1 envelope.
 export function createDialogueLane() {
   const synth=globalThis.speechSynthesis, Utterance=globalThis.SpeechSynthesisUtterance;
-  let active;
+  let active, echoTimer, echoUtterance;
+  const styles={villain:{pitch:.57,rate:.78},robot:{pitch:1.2,rate:.83},swag:{pitch:.91,rate:1.12},announcer:{pitch:1.06,rate:.92},villainEcho:{pitch:.59,rate:.81}};
   const romanHindi={namaste:"नमस्ते",aap:"आप",kaise:"कैसे",hain:"हैं",hai:"है",main:"मैं",mein:"में",hoon:"हूँ",chalo:"चलो",bhai:"भाई",sheru:"शेरू",theek:"ठीक",shukriya:"शुक्रिया"};
   const voices=()=>synth?.getVoices()?.slice()||[];
   const limit=(v,lo,hi,def)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def;
   const emit=(fn,...args)=>{try{fn?.(...args);}catch{ /* consumer callback */ }};
   function stop() {
-    if(!active) return;
-    const line=active; line.finish('cancelled'); synth.cancel();
+    const hadEcho=!!echoUtterance;
+    clearTimeout(echoTimer); echoUtterance=null;
+    if(active||hadEcho) {
+      const line=active; synth.cancel(); line?.finish('cancelled');
+    }
   }
   // Invoke from a user gesture. Hindi pronunciation of Roman text is device dependent.
   function speak(text, options={}) {
+    if(options.style!=null&&!Object.hasOwn(styles,options.style)&&options.style!=='natural')return {started:false,reason:'unknown-style'};
     if(!synth || !Utterance) return {started:false,reason:'unsupported'};
     if(typeof text!=='string' || !text.trim() || text.length>1000) return {started:false,reason:'invalid-text'};
     const {character=0,onJaw,onState,voiceURI,mode='hindi'}=options;
@@ -223,9 +233,11 @@ export function createDialogueLane() {
     stop();
     const u=new Utterance(spoken); u.lang=voice?.lang||lang;
     if(voice) u.voice=voice;
+    const style=Object.hasOwn(styles,options.style)?styles[options.style]:{};
+    if(options.style==='robot') u.text=u.text.replace(/[;:]+/g,', ').replace(/\s+/g,' ');
     const presets=[1,.91,1.12,1.04];
-    u.pitch=limit(options.pitch,.5,1.7,presets[character]||1);
-    u.rate=limit(options.rate,.65,1.45,.96);
+    u.pitch=limit(options.pitch,.5,1.7,style.pitch??(presets[character]||1));
+    u.rate=limit(options.rate,.65,1.45,style.rate??.96);
     u.volume=limit(options.volume,0,1,1);
     let timer, watchdog, start=0, boundary=-1, expiry=0, baseline=0, wordEnd=0, jaw=0;
     const line={finish(state,detail) {
@@ -250,7 +262,20 @@ export function createDialogueLane() {
       const len=e.charLength>0?e.charLength:(u.text.slice(baseline).match(/^\S+/)?.[0].length||1);
       wordEnd=Math.min(u.text.length,baseline+len);
       expiry=boundary+Math.min(850,Math.max(160,len*72/u.rate));};
-    u.onend=()=>line.finish('ended');
+    u.onend=()=>{
+      if(active!==line)return;
+      if(options.style==='villainEcho'&&u.volume>0) {
+        // Browser speech cannot be routed through DelayNode. Replay a quiet tail instead.
+        const tail=u.text.match(/[^\s.,!?।]+(?=[\s.,!?।]*$)/)?.[0];
+        if(tail) {
+          const e=new Utterance(tail);echoUtterance=e;e.lang=u.lang;
+          if(voice)e.voice=voice;e.pitch=u.pitch;e.rate=u.rate;e.volume=u.volume*.28;
+          e.onend=e.onerror=()=>{if(echoUtterance===e)echoUtterance=null;};
+          echoTimer=setTimeout(()=>{if(echoUtterance===e)try{synth.speak(e);}catch{echoUtterance=null;}},190);
+        }
+      }
+      line.finish('ended');
+    };
     u.onerror=e=>line.finish('error',e.error);
     watchdog=setTimeout(()=>{if(active===line){line.finish('error','start-timeout');synth.cancel();}},8000);
     try{synth.speak(u);}catch{line.finish('error','speech-failed');return {started:false,reason:'speech-failed'};}
