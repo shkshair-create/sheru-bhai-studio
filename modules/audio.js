@@ -218,6 +218,26 @@ export function createAudioLane() {
     curtainDraw(position={}) { voice('noise',860,350,0.46,0.1,0,false,{position}); },
     glassTap(position={}) { voice('sine',1350,1260,0.21,0.09,0,false,{position}); },
     gateSlide(position={}) { voice('noise',570,910,0.59,0.13,0,false,{position}); },
+    dholEntry(position={}) {
+      for(const [at,hz] of [[0,105],[.19,185],[.36,112],[.53,175],[.69,103],[.82,190]]){
+        voice('sine',hz,hz*.57,.16,.16,at,false,{position,duck:at===0});
+        voice('noise',hz*8,hz*4,.09,.09,at,false,{position});
+      }
+    },
+    horseHooves(position={}) {
+      for(const at of [0,.13,.29,.40]){
+        voice('triangle',151,71,.12,.11,at,false,{position});
+        voice('noise',895,390,.08,.13,at,false,{position});
+      }
+    },
+    courtyardBreeze(position={}) {voice('noise',350,760,1.8,.09,0,false,{position,ambient:true});},
+    nightCrickets(position={}) {
+      for(const at of [0,.095,.19,.75,.845,.94])voice('sine',2860,3190,.067,.035,at,false,{position,ambient:true});
+    },
+    distantThunder(position={}) {voice('noise',165,56,2.2,.17,0,false,{position,ambient:true});},
+    stableBell(position={}) {
+      for(const hz of [620,935,1438])voice('sine',hz,hz*.997,.65,.048,0,false,{position});
+    },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
