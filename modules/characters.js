@@ -8,3 +8,17 @@ const sheruCharacterPoses=(()=>{
  function blocking(mode,t){const u=clamp(t/1.6),air=4*u*(1-u),p=ease(u),a=p*Math.PI/2;return {height:mode<2?air*(mode===0?48:65):0,pitch:mode===1?2*Math.PI*ease((u-.12)/.76):0,x:mode===2?115*Math.sin(a):mode===3?95*(2*u-u*u):0,z:mode===2?115*(1-Math.cos(a)):0,yaw:mode===2?a:0,squash:mode<2?.18*Math.sin(Math.PI*clamp((t-1.6)/.36)):0,stride:mode>=2?Math.sin(t*12)*clamp(t*8)*(1-p):0}}
  return Object.freeze({castPose,actingPose,blocking});
 })();
+
+
+// Batch 4: timed dialogue, combined locomotion, path following and entrance styling.
+const sheruStoryMotion=(()=>{
+ const unit=x=>Math.min(1,Math.max(0,x));
+ const smooth=x=>{x=unit(x);return x*x*(3-2*x)};
+ // Cues are sorted {time, jaw, round, wide} samples in seconds; zero outside the line.
+ function mouth(t,cues=[]){let zero={jaw:0,round:0,wide:0};if(!cues.length||t<cues[0].time||t>cues.at(-1).time)return zero;let i=cues.findIndex(c=>c.time>=t),a=cues[Math.max(0,i-1)],b=cues[i],h=a===b?1:smooth((t-a.time)/(b.time-a.time));for(const k of Object.keys(zero))zero[k]=unit((a[k]||0)*(1-h)+(b[k]||0)*h);return zero}
+ function walkTalk(t,id,walk,cues,lineTime=t){const pose=sheruCharacterPoses.castPose(t,id,[1-unit(walk),unit(walk),0,0,0]);return {...pose,...mouth(lineTime,cues)}}
+ // One cubic Bézier segment; pass normalized distance from the shot controller for pacing.
+ function path(points,u){u=unit(u);const v=1-u,[a,b,c,d]=points;const point=k=>v*v*v*a[k]+3*v*v*u*b[k]+3*v*u*u*c[k]+u*u*u*d[k];const tangent=k=>v*v*(b[k]-a[k])+2*v*u*(c[k]-b[k])+u*u*(d[k]-c[k]);let dx=tangent(0),dz=tangent(1);if(Math.hypot(dx,dz)<1e-8){dx=d[0]-a[0];dz=d[1]-a[1]}return {x:point(0),z:point(1),yaw:Math.atan2(dx,dz)}}
+ function swagger(t,id,strength){const s=unit(strength),p=sheruCharacterPoses.castPose(t,id,[0,1,0,0,0]),cycle=t*2*Math.PI*1.45+.41*id;return {...p,hipSway:.035*s*Math.sin(cycle),shoulderRoll:-.085*s*Math.sin(cycle),headYaw:.045*s*Math.sin(cycle*.5)}}
+ return Object.freeze({mouth,walkTalk,path,swagger});
+})();
