@@ -151,11 +151,11 @@ const sheruImportedCharacter=(()=>{
   return {root,skins,mapping,boneCount:bones.size,discovery:{skeletonGroups:groups.length,ambiguous:[...ambiguous],rejected}};
  }
  function bind(input,three,options={}){
-  const {root,skins,mapping,boneCount,discovery}=detect(input,options.map),entries={},targets=[];
+  const {root,skins,mapping,boneCount,discovery}=detect(input,options.map),entries={},targets=[],faceTargets=[];
   root.updateWorldMatrix(true,true);const basis=root.getWorldQuaternion(new three.Quaternion());
   const x=new three.Vector3(1,0,0),y=new three.Vector3(0,1,0),z=new three.Vector3(0,0,1),delta=new three.Quaternion();
   for(const [role,bone] of Object.entries(mapping)){const q=bone.getWorldQuaternion(new three.Quaternion()).invert().multiply(basis);entries[role]={bone,rest:bone.quaternion.clone(),x:x.clone().applyQuaternion(q),y:y.clone().applyQuaternion(q),z:z.clone().applyQuaternion(q)}}
-  root.traverse(mesh=>{const d=mesh.morphTargetDictionary,v=mesh.morphTargetInfluences;if(!d||!v)return;for(const [name,i] of Object.entries(d)){const n=norm(name);if(['jawopen','mouthopen','visemeaa'].includes(n)){targets.push({v,i,rest:v[i]});break}}});
+  root.traverse(mesh=>{const d=mesh.morphTargetDictionary,v=mesh.morphTargetInfluences;if(!d||!v)return;for(const [name,i] of Object.entries(d)){const n=norm(name);if(['browinnerup','eyesquintl','eyesquintr','eyelookinl','eyelookinr','eyelookoutl','eyelookoutr'].includes(n))faceTargets.push({v,i,rest:v[i],n});if(['jawopen','mouthopen','visemeaa','mouthjawopen'].includes(n)){if(!targets.some(m=>m.v===v))targets.push({v,i,rest:v[i]})}}});
   const activeEntries=Object.values(entries),rootY=root.position.y, scale=Number.isFinite(options.bobScale)?options.bobScale:1, id=Number.isFinite(options.id)?options.id:0;
   const missing=Object.keys(aliases).filter(k=>!entries[k]),walkReady=['thighl','thighr','shinl','shinr'].every(k=>entries[k]);
   const clips=Array.isArray(input?.animations)?input.animations:[], pick=re=>clips.find(c=>re.test(c.name)&&c.duration>0&&c.tracks.length);
@@ -164,18 +164,51 @@ const sheruImportedCharacter=(()=>{
   const mixer=native.length?new three.AnimationMixer(root):null,actions=native.map(([key,clip])=>({key,clip,action:mixer.clipAction(clip)}));
   const report=Object.freeze({locomotion:actions.length?'embedded-clips':walkReady?'procedural-humanoid':'partial-rig',clips:Object.freeze(actions.map(x=>x.key)),boneCount,skinnedMeshes:skins.length,discovery:Object.freeze(discovery),missing:Object.freeze(missing),walkReady,canTalk:!!(entries.jaw||targets.length),mouthMeshes:targets.length});
   function tilt(k,axis,angle){const e=entries[k];if(e&&angle)e.bone.quaternion.multiply(delta.setFromAxisAngle(e[axis],angle))}
-  function reset(){if(mixer)mixer.stopAllAction();for(const e of activeEntries)e.bone.quaternion.copy(e.rest);for(const m of targets)m.v[m.i]=m.rest;if(options.rootBob)root.position.y=rootY}
+  function reset(){if(mixer)mixer.stopAllAction();for(const e of activeEntries)e.bone.quaternion.copy(e.rest);for(const m of targets)m.v[m.i]=m.rest;for(const m of faceTargets)m.v[m.i]=m.rest;if(options.rootBob)root.position.y=rootY}
+  function facialCue(gaze,reaction,time){const w=Number.isFinite(time)?Math.max(0,Math.sin(Math.PI*unit(time/1.2))):0;for(const m of faceTargets){const k=m.n;let a=0;if(k==='browinnerup')a=reaction===1?.48*w:0;else if(k.startsWith('eyesquint'))a=reaction===2?.27*w:0;else {const right=k==='eyelookinl'||k==='eyelookoutr';a=right?Math.max(0,gaze):Math.max(0,-gaze)}m.v[m.i]=m.rest+(1-m.rest)*unit(a)}}
   function update(t,state={}){
-   if(!Number.isFinite(t))return;const run=unit(state.run),walk=unit(state.walk)*(1-run),talk=unit(state.talk),wave=unit(state.wave);
-   if(mixer){const w={idle:1-run-walk,walk,run};let sum=0;for(const a of actions)sum+=w[a.key];for(let i=0;i<actions.length;i++){const {key,clip,action}=actions[i];action.play();action.paused=true;action.time=((t%clip.duration)+clip.duration)%clip.duration;action.setEffectiveWeight(sum?w[key]/sum:(i===0?1:0))}mixer.update(0);for(const m of targets)m.v[m.i]=m.rest+(1-m.rest)*talk;return;}
+   if(!Number.isFinite(t))return;const run=unit(state.run),walk=unit(state.walk)*(1-run),talk=unit(state.talk),wave=unit(state.wave),hasLevel=Number.isFinite(state.talkLevel),level=unit(state.talkLevel),gaze=Number.isFinite(state.gaze)?Math.max(-.65,Math.min(.65,state.gaze)):0;
+   if(mixer){const w={idle:1-run-walk,walk,run};let sum=0;for(const a of actions)sum+=w[a.key];for(let i=0;i<actions.length;i++){const {key,clip,action}=actions[i];action.play();action.paused=true;action.time=((t%clip.duration)+clip.duration)%clip.duration;action.setEffectiveWeight(sum?w[key]/sum:(i===0?1:0))}mixer.update(0);for(const m of targets)m.v[m.i]=m.rest+(1-m.rest)*(hasLevel?level:talk);facialCue(gaze,state.reaction,state.reactionTime);return;}
    reset();const p=sheruCharacterPoses.castPose(t,id,[1-walk-run,walk,run,wave,talk]);
    const reacting=Number.isInteger(state.reaction)&&state.reaction>=0&&state.reaction<=2&&Number.isFinite(state.reactionTime),a=reacting?sheruCharacterPoses.actingPose(state.reaction,state.reactionTime,id):null;
    for(const [i,side] of [[0,'l'],[1,'r']]){tilt('thigh'+side,'x',p.legs[i]);tilt('shin'+side,'x',p.knees[i]);tilt('arm'+side,'x',p.arms[i]);if(i)tilt('elbowr','x',p.elbow)}
-   tilt('spine','x',.028*Math.sin(t*1.8+id));if(a){tilt('head','x',Math.max(-.14,Math.min(.14,a.y*.04+a.arm*.003)));tilt('head','z',(a.eye-1)*.05)}
-   const jaw=unit(p.jaw+(a?Math.max(0,a.jaw-2)*.055:0));if(targets.length){for(const m of targets)m.v[m.i]=m.rest+(1-m.rest)*jaw}else tilt('jaw','x',.28*jaw);
+   facialCue(gaze,state.reaction,state.reactionTime);tilt('head','y',gaze);tilt('spine','x',.028*Math.sin(t*1.8+id));if(a){tilt('head','x',Math.max(-.14,Math.min(.14,a.y*.04+a.arm*.003)));tilt('head','z',(a.eye-1)*.05)}
+   const jaw=hasLevel?level:unit(p.jaw+(a?Math.max(0,a.jaw-2)*.055:0));if(targets.length){for(const m of targets)m.v[m.i]=m.rest+(1-m.rest)*jaw}else tilt('jaw','x',.28*jaw);
    if(options.rootBob)root.position.y=rootY+p.bob*scale;
   }
   return Object.freeze({report,update,reset});
  }
  return Object.freeze({detect,bind});
+})();
+
+
+// Batch 15: recorded dialogue. Call record() from a user gesture; recordings stay local.
+const sheruRecordedDialogue=(()=>{
+ const unit=x=>Number.isFinite(x)?Math.min(1,Math.max(0,x)):0;
+ async function record(){
+  if(!globalThis.navigator?.mediaDevices?.getUserMedia||!globalThis.MediaRecorder)throw Error('Microphone recording is not available');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});let recorder;
+  const close=()=>stream.getTracks().forEach(track=>track.stop());
+  try{recorder=new MediaRecorder(stream);const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   const done=new Promise((resolve,reject)=>{recorder.onstop=()=>{close();resolve(new Blob(chunks,{type:recorder.mimeType}))};recorder.onerror=e=>{close();reject(e.error||Error('Recording failed'))}});done.catch(()=>{});recorder.start();return Object.freeze({done,stop(){if(recorder.state!=='inactive')recorder.stop();return done}});
+  }catch(e){close();throw e}
+ }
+ function envelope(buffer,hz=30){
+  hz=Number.isFinite(hz)?Math.max(10,Math.min(60,hz)):30;
+  const rate=buffer.sampleRate,hop=Math.max(1,Math.round(rate/hz)),n=Math.ceil(buffer.length/hop),out=new Float32Array(n+1),channels=[];
+  for(let k=0;k<buffer.numberOfChannels;k++)channels.push(buffer.getChannelData(k));
+  let prev=0;for(let i=0;i<n;i++){let sq=0,count=0;for(const c of channels)for(let j=i*hop;j<Math.min(c.length,(i+1)*hop);j++){sq+=c[j]*c[j];count++}const v=unit((Math.sqrt(sq/Math.max(1,count))-.017)*5);prev+=(v-prev)*(v>prev?.76:.40);out[i]=prev}
+  return Object.freeze({duration:buffer.length/rate,level(t){if(!Number.isFinite(t)||t<0||t>=buffer.length/rate)return 0;const p=t*rate/hop,i=Math.floor(p),u=p-i;return out[i]*(1-u)+out[i+1]*u}});
+ }
+ async function decode(blob,context){return envelope(await context.decodeAudioData(await blob.arrayBuffer()))}
+ // Turns: sorted, non-overlapping {start,end,speaker,audioOffset?,level?,reaction?}.
+ function conversation(t,turns,actors){
+  let cue=null;for(const item of turns){if(item.start>t)break;if(t<item.end)cue=item}
+  const elapsed=cue?t-cue.start:0;
+  return actors.map((actor,i)=>{const partner=actors[1-i],speaker=cue?.speaker===i;
+   const gaze=partner? sheruCastDialogue.eyeline(actor,partner):0;
+   return {gaze,speaking:speaker,talkLevel:speaker?(typeof cue.level==='function'?unit(cue.level(elapsed+(cue.audioOffset||0))):0):0,reaction:cue&&!speaker?cue.reaction:undefined,reactionTime:elapsed};
+  });
+ }
+ return Object.freeze({record,envelope,decode,conversation});
 })();
