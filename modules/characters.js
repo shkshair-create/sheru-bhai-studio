@@ -101,3 +101,18 @@ const sheruActingBeats=(()=>{
  function eyeLead(delta,t,at){const d=Math.max(-.44,Math.min(.44,delta)),eye=ease((t-at)/.1),head=ease((t-at-.1)/.31);return {eyes:d*eye-.64*d*head,head:.64*d*head}}
  return Object.freeze({suppressedSmile,hesitantReply,stanceRecovery,gestureAccent,rootedIdle,eyeLead});
 })();
+
+
+// Batch 11: close-up listening, restrained gestures, and distinct resting poses.
+const sheruCloseup=(()=>{
+ const unit=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=unit(x);return x*x*(3-2*x)};
+ const pulse=(t,a,r,f)=>ease(t/a)*ease((a+r+f-t)/f);
+ function skepticalBeat(t,side=1){const w=pulse(t,.18,.12,.48),s=side<0?-1:1;return {leftBrow:s<0?.14*w:-.035*w,rightBrow:s>0?.14*w:-.035*w,lidNarrow:.065*w}}
+ function swallowBeat(t){const w=pulse(t,.12,.03,.23);return {throatLift:.009*w,chinPitch:-.047*w,lipSeal:.25*w}}
+ function explanatoryPalm(t,side=1){const s=side<0?-1:1,w=pulse(t,.27,.16,.42);return {elbowFlex:.34*w,forearmRoll:.38*w*s,palmOpen:.53*w}}
+ function abortGesture(t,stopAt=.24){const a=ease(t/.42),at=ease(stopAt/.42),w=t<stopAt?a:at*(1-ease((t-stopAt)/.38));return {reach:.29*w,elbowFlex:.32*w,fingerCurl:.13*w}}
+ const presets=[[.28,.12,.013],[.25,.77,.017],[.33,1.93,.007],[.31,2.62,.009]];
+ function roleIdle(t,id){const [hz,p,a]=presets[((Math.trunc(id)%4)+4)%4],q=t*2*Math.PI*hz+p;return {ribExpansion:a*Math.sin(q),shoulderYaw:a*.8*Math.sin(q*.4),elbowDrift:a*.6*Math.sin(q*.66+.5)}}
+ function attentiveLean(t){const w=pulse(t,.38,.42,.63);return {chestForward:.032*w,headBack:.011*w,shoulderLift:.006*w}}
+ return Object.freeze({skepticalBeat,swallowBeat,explanatoryPalm,abortGesture,roleIdle,attentiveLean});
+})();
