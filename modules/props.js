@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–07. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–08. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -195,6 +195,32 @@
     for(const x of [-2.61,2.61]) {
       piece('limestone',box,0xc6b697,x,.11,-3.25,.30,.22,.37);
       piece('limestone',box,0xc6b697,x,.24,-3.25,.38,.058,.44);
+    }
+    // Batch 08: six finishing details, no new geometry or material groups.
+    // 1. Satin brass end shoes for the bench-side rails.
+    for(const [x,y,z] of layout.benches || [[-3.3,0,5.7],[3.3,0,5.7]]) {
+      for(const dx of [-.43,.43]) piece('brass trim',box,0xb38a51,x+dx,y+.031,z,.103,.06,.316);
+    }
+    // 2. Ceramic bowl on the courtyard plinth.
+    piece('ceramic',pot,0xe4d5ac,-3.37,.584,-4.90,.28,.114,.28);
+    piece('threshold',box,0x5b544d,-3.37,.644,-4.90,.15,.006,.132);
+    // 3. Travertine risers at the terrace table bases.
+    for(const [x,y,z] of layout.chairs || [[10.4,0,-5.3],[11.65,0,-5.3]]) {
+      piece('limestone',box,0xc6b697,x+.48,y+.014,z-.39,.30,.026,.30);
+    }
+    // 4. Brass fasteners on the mansion kickplate.
+    for(const x of [-.61,.61]) for(const y of [.137,.243])
+      piece('brass trim',box,0xb38a51,x,y,-7.811,.023,.023,.01);
+    // 5. Linen tie tails on the lounge cushion frames.
+    for(const [x,y,z] of layout.chairs || [[10.4,0,-5.3],[11.65,0,-5.3]]) {
+      for(const dx of [-.316,.316]) piece('linen',box,0xe4d5ac,x+dx,y+.358,z+.39,.025,.10,.031,.2);
+    }
+    // 6. Pale gravel top dressing, partly visible around planter foliage.
+    for(const [x,y,z] of layout.pots || [[-2.05,.04,-4.8],[2.05,.04,-4.8],[-2.85,0,3],[2.85,0,3]]) {
+      for(let i=0;i<7;i++) {
+        const angle=i*2.4;
+        piece('limestone',box,0xc6b697,x+.13*Math.cos(angle),y+.449,z+.13*Math.sin(angle),.046,.017,.035);
+      }
     }
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
