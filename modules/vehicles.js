@@ -158,9 +158,14 @@ function attachGLB(root,options={}){
  const rotorRe=/\b(rotors?|propellers?|prop|airscrew)\b|\b(?:main|tail) (?:rot|hub|blade assembly|blade pivot)\b|\b(?:mainrotor|tailrotor|rotormain|rotortail|mr pivot|tr pivot)\b/;
  const omitted=/\b(spare|steering|steer|steeringwheel|backup|decal|sticker|brakedisc|disc|caliper|cover)\b/;
  let wheels=match('wheels',wheelRe).flatMap(n=>{if(options.nodes?.wheels||!/^(?:wheels|tires|tyres|rims)(?: (?:grp|group|assembly|set))?$/.test(norm(n)))return [n];const parts=[];n.traverse(o=>{if(o!==n&&wheelRe.test(norm(o)))parts.push(o)});return parts.length?parts.filter(o=>!parts.some(p=>{for(let q=o.parent;q&&q!==n;q=q.parent)if(q===p)return true;return false})):[]}).filter(n=>options.nodes?.wheels||!inherited(n,omitted));
+ const clipPool=Array.isArray(options.animations)?options.animations.filter(c=>c?.isAnimationClip||Array.isArray(c?.tracks)):[];
+ const trackNodes=c=>new Set(c?.tracks.map(t=>{try{return T.PropertyBinding.parseTrackName(t.name).nodeName}catch{return null}}).filter(Boolean)||[]);
+ const animatedNodes=new Set(clipPool.flatMap(c=>[...trackNodes(c)]));
  const rotors=match('rotors',rotorRe).filter(n=>options.nodes?.rotors||!inherited(n,/\b(?:rotor|prop) (?:blur|disc|decal|guard)\b/));
+ if(!Array.isArray(options.nodes?.rotors)&&rotors.length)for(const n of nodes)if(n.isBone&&/^(?:tail|tail spin)$/.test(norm(n))&&animatedNodes.has(n.name)&&!rotors.includes(n))rotors.push(n);
  const namedWheelCount=wheels.length;let spatialWheelCount=0;
- const inferred=rotors.length?'heli':/\b(bike|motorcycle|scooter)\b/i.test(norm(root))||wheels.length===2?'bike':'car';
+ const labels=[norm(root),...nodes.slice(0,60).map(norm)].join(' ');
+ const inferred=rotors.length||/\b(helicopter|rotorcraft)\b/.test(labels)?'heli':/\b(bike|motorcycle|scooter|moped)\b/.test(labels)||wheels.length===2?'bike':'car';
  const kind=options.type||inferred;if(!['car','bike','heli'].includes(kind))throw new TypeError('Vehicle type must be car, bike, or heli.');
  const validAxis=(v,d)=>{const a=Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.hypot(...v)>.0001?v:d;return new T.Vector3(...a).normalize()};
  const rollAxis=validAxis(options.wheelAxis,[1,0,0]),mainAxis=validAxis(options.rotorAxis,[0,1,0]),tailAxis=validAxis(options.tailRotorAxis,[0,0,1]);
@@ -183,9 +188,17 @@ function attachGLB(root,options={}){
  }
  const landmark=kind==='heli'?[]:wheels;
  const radius=Number.isFinite(options.wheelRadius)&&options.wheelRadius>0?options.wheelRadius:Math.max(.07,Math.min(.55,size.y*(kind==='bike'?.28:.2)));
+ const wheelRadii=Object.fromEntries(landmark.map(n=>{const dims=localBox(new T.Box3().setFromObject(n))?.getSize(new T.Vector3());const measured=dims&&Math.min(dims.y,dims.z)*.5;const value=Number.isFinite(options.wheelRadius)&&options.wheelRadius>0?options.wheelRadius:(Number.isFinite(measured)&&measured>.04&&measured<size.y*.60?measured:radius);return [n.uuid||n.name,value]}));
+ const wheelAngles=new Map();
  const forward=options.forward==='-Z'?-1:1, tracked=new Map(), proxies=[], materialRestore=[];
  const remember=n=>{if(!tracked.has(n))tracked.set(n,{q:n.quaternion.clone(),visible:n.visible,intensity:n.isLight?n.intensity:null});};
  for(const n of [...landmark,...rotors])remember(n);
+ const recognizedClips=kind==='heli'&&options.embeddedAnimation!==false?{idle:clipPool.find(c=>/idle|park|stand/i.test(c.name)),flight:clipPool.find(c=>/fly|flight|hover/i.test(c.name))}:{};
+ const player=(recognizedClips.idle||recognizedClips.flight)?new T.AnimationMixer(root):null;
+ const take=Object.fromEntries(Object.entries(recognizedClips).filter(([,c])=>c).map(([key,c])=>[key,{clip:c,action:player.clipAction(c),nodes:trackNodes(c)}]));
+ let activeTake=null;
+ function embeddedFlight(flying,dt){if(!player)return null;const next=(flying?take.flight:take.idle)||take.idle||take.flight;
+  if(activeTake!==next){const prev=activeTake;next.action.reset().setEffectiveWeight(1).play();if(prev){prev.action.crossFadeTo(next.action,.20,false);}activeTake=next;}player.update(dt);return next.nodes;}
  const lamps={};const lampPatterns={head:/\b(headlights?|headlamps?|head lights?|head lamps?|front lights?|front lamps?)\b/,tail:/\b(tail lights?|taillights?|rear lights?|rear lamps?|brake lights?|brakelights?|stop lamps?)\b/,left:/\b(left indicator|indicator left|left turn|turn left|blinker left|left blinker)\b/,right:/\b(right indicator|indicator right|right turn|turn right|blinker right|right blinker)\b/};
  for(const key of Object.keys(lampPatterns)){
   lamps[key]=match(key,lampPatterns[key]).flatMap(n=>{const out=[];n.traverse(x=>{if(x.isLight||x.isMesh)out.push(x)});return out});
@@ -212,8 +225,8 @@ function attachGLB(root,options={}){
  const frontWheel=new Set(Array.isArray(options.nodes?.frontWheels)?options.nodes.frontWheels.map(n=>typeof n==='string'?landmark.find(x=>x.name===n):n).filter(n=>landmark.includes(n)):landmark.filter(n=>inherited(n,/\b(front|fr|fl|lf|rf)\b/)));
  const moveToward=(from,to,step)=>from+Math.max(-step,Math.min(step,to-from));
  function setLamps(list,on,brightness,color){for(const n of list){if(n.isLight){const initial=tracked.get(n)?.intensity||1;n.intensity=on?initial*brightness:0;continue}if(proxies.includes(n)){n.visible=on;continue}for(const m of Array.isArray(n.material)?n.material:[n.material])if(m?.emissive?.setHex){m.emissive.setHex(on?color:0);m.emissiveIntensity=on?brightness:0;}}}
- const report={type:kind,wheels:landmark.length,rotors:rotors.length,detection:{wheelSource:options.nodes?.wheels?'manual':spatialWheelCount?'spatial':namedWheelCount?'name':'none',rotorSource:options.nodes?.rotors?'manual':rotors.length?'name':'none',wheelNodes:landmark.map(n=>n.name||n.uuid||'(unnamed)'),rotorNodes:rotors.map(n=>n.name||n.uuid||'(unnamed)')},lights:Object.fromEntries(Object.entries(lamps).map(([k,n])=>[k,n.length])),proxyLights:proxies.length,wheelRadius:radius,steerableWheels:frontWheel.size,warnings:[]};
- if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push('Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
+ const report={type:kind,wheels:landmark.length,rotors:rotors.length,detection:{wheelSource:options.nodes?.wheels?'manual':spatialWheelCount?'spatial':namedWheelCount?'name':'none',rotorSource:options.nodes?.rotors?'manual':rotors.length?'name':'none',wheelNodes:landmark.map(n=>n.name||n.uuid||'(unnamed)'),rotorNodes:rotors.map(n=>n.name||n.uuid||'(unnamed)')},lights:Object.fromEntries(Object.entries(lamps).map(([k,n])=>[k,n.length])),proxyLights:proxies.length,wheelRadius:radius,measuredWheelRadii:{...wheelRadii},steerableWheels:frontWheel.size,embeddedClips:Object.fromEntries(Object.entries(take).map(([k,t])=>[k,t.clip.name])),rigStatus:kind!=='heli'&&landmark.length===0&&nodes.filter(n=>n.isMesh).length===1?'single-mesh-no-wheel-rig':'part-based',warnings:[]};
+ if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push(report.rigStatus==='single-mesh-no-wheel-rig'?'This single-mesh model has no separately detected wheel nodes. Vehicle motion still works, but wheel spin needs a split or rigged asset.':'Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
  if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
  if(Object.values(lamps).some(list=>!list.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
  const state=()=>({type:kind,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
@@ -235,16 +248,16 @@ function attachGLB(root,options={}){
   pitch=ease(pitch,helicopter?-Math.max(-.12,Math.min(.12,speed*.027)):Math.max(-.065,Math.min(.09,-acceleration*.014)),8,dt);
   roll=ease(roll,-turn*(helicopter?.15:kind==='bike'?.31:.06),6,dt);
   root.rotation.x=pose0.x+pitch;root.rotation.z=pose0.z+roll;root.position.y=pose0.height+lift;
-  wheelPhase=(wheelPhase+speed*dt/radius*forward)%(2*Math.PI);
-  for(const n of landmark){n.quaternion.copy(tracked.get(n).q);if(frontWheel.has(n))n.rotateOnAxis(steerAxis,steerState*.45*forward);n.rotateOnAxis(rollAxis,wheelPhase);}
+  for(const n of landmark){const angle=((wheelAngles.get(n)||0)+speed*dt/(wheelRadii[n.uuid||n.name]||radius)*forward)%(2*Math.PI);wheelAngles.set(n,angle);n.quaternion.copy(tracked.get(n).q);if(frontWheel.has(n))n.rotateOnAxis(steerAxis,steerState*.45*forward);n.rotateOnAxis(rollAxis,angle);}
   spin=ease(spin,helicopter&&(command.engine||lift>.1)?28:0,2.4,dt);
-  for(const n of rotors){const tail=inherited(n,/\btail\b/);n.rotateOnAxis(tail?tailAxis:mainAxis,spin*dt*(tail?3.1:1));}
+  const drivenByClip=embeddedFlight(helicopter&&(command.engine||lift>.1),dt);
+  for(const n of rotors){if(drivenByClip?.has(n.name))continue;const tail=inherited(n,/\btail\b/);n.rotateOnAxis(tail?tailAxis:mainAxis,spin*dt*(tail?3.1:1));}
   rpm=ease(rpm,command.engine?850+2450*Math.min(1,Math.abs(speed)/max):0,5,dt);
   const blink=Math.floor(ms/340)%2===0;
   setLamps(lamps.head,command.lights,1,0xffe6b2);setLamps(lamps.tail,command.lights||brake>.08,brake>.08?2:1,0xff3623);setLamps(lamps.left,command.left&&blink,1,0xffa423);setLamps(lamps.right,command.right&&blink,1,0xffa423);
  }
  const record={root,step};imports.add(record);
- function detach(){if(disposed)return false;disposed=true;imports.delete(record);for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}return true;}
+ function detach(){if(disposed)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}return true;}
  return {set,state,detach,report};
 }
 window.SheruVehicles={attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
