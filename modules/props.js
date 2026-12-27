@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–05. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–06. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -149,6 +149,30 @@
     }
     // 6. Charcoal curb inlays at the motor-court edge.
     for (let i=0;i<5;i++) piece('threshold',box,0x5b544d,-2.43,.04,.1+i*.49,.065,.012,.33);
+    // Batch 06: six static, close-up set details.
+    // 1. Narrow walnut console beside the entrance, clear of the runner.
+    piece('cedar',box,0x855d3d,-4.82,.84,-7.75,1.18,.10,.43);
+    for (const dx of [-.47,.47]) for (const dz of [-.15,.15])
+      piece('bronze',box,0x3f332b,-4.82+dx,.40,-7.75+dz,.057,.80,.057);
+    // 2. Porcelain catchall with a dark inset on the console.
+    piece('ceramic',pot,0xe4d5ac,-4.98,.922,-7.67,.28,.064,.28);
+    piece('threshold',box,0x5b544d,-4.98,.956,-7.67,.18,.009,.15);
+    // 3. Separate brass key plate below the mansion door pull.
+    piece('brass trim',box,0xb38a51,.69,.78,-7.816,.078,.115,.026);
+    piece('bronze',box,0x3f332b,.69,.78,-7.801,.018,.046,.008);
+    // 4. Stone pedestal bowl for the courtyard approach.
+    piece('limestone',box,0xc6b697,4.4,.065,-3.65,.42,.13,.42);
+    piece('limestone',box,0xc6b697,4.4,.385,-3.65,.21,.55,.21);
+    piece('ceramic',pot,0xe4d5ac,4.4,.755,-3.65,.48,.23,.48);
+    piece('threshold',box,0x5b544d,4.4,.874,-3.65,.31,.01,.23);
+    // 5. Woven terrace stool; slats suggest the weave without a texture.
+    piece('cedar',box,0x855d3d,12.45,.29,-5.3,.43,.56,.38);
+    for(let i=0;i<7;i++) piece('linen',box,0xe4d5ac,12.27+i*.06,.588,-5.3,.043,.046,.39);
+    // 6. Limestone nosing with a dark seam at the mansion landing.
+    for(const x of [-1.58,1.58]) {
+      piece('limestone',box,0xc6b697,x,.073,-7.54,.68,.057,.14);
+      piece('threshold',box,0x5b544d,x,.106,-7.49,.61,.008,.024);
+    }
     for (const [key,b] of batches) {
       const mat = new THREE.MeshStandardMaterial({color:b.color, roughness:key==='brass trim'? .38 : key==='threshold'? .42 : .88, metalness:key==='brass trim'? .52 : 0, emissive:b.glow, emissiveIntensity:.48});
       const mesh = new THREE.InstancedMesh(b.geo,mat,b.matrices.length);
