@@ -3,6 +3,7 @@
  */
 (function () {
   'use strict';
+  const shelfURL = new URL('./materials.js', document.currentScript?.src || new URL('./modules/props.js', document.baseURI));
   const textureCaches = new WeakMap();
   function install(THREE, scene, layout = {}) {
     const name = 'SheruProps';
@@ -812,6 +813,13 @@
       root.add(mesh);
     }
     scene.add(root);
+    const mobile = layout.quality === 'mobile' || matchMedia('(pointer: coarse)').matches;
+    import(shelfURL.href).then(({applyShelfMaterial})=>Promise.all(
+      [['cedar','wood'],['linen','fabric']].map(([name,id])=>{
+        const mesh=root.getObjectByName(name);
+        return mesh ? applyShelfMaterial(THREE,mesh.material,id,{mobile}) : null;
+      })
+    )).catch(error=>console.warn('Sheru props: original material retained on load failure.',error));
     return root;
   }
   window.SheruProps = {install};

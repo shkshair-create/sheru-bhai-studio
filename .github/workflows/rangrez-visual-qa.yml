@@ -1,0 +1,98 @@
+name: Rangrez PBR visual QA
+on:
+  push:
+    branches: [rangrez/pbr-materials-b01]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install local rendering tools
+        run: |
+          npm install --prefix /tmp/rangrez --no-audit --no-fund three@0.160.0 esbuild@0.25.0 playwright@1.51.1 pngjs@7.0.0
+          /tmp/rangrez/node_modules/.bin/playwright install --with-deps chromium
+          printf "export * from 'three';\n" > /tmp/rangrez/three-entry.js
+          /tmp/rangrez/node_modules/.bin/esbuild /tmp/rangrez/three-entry.js --bundle --format=iife --global-name=THREE --outfile=/tmp/rangrez/three-local.js
+      - name: Render actual consumer materials and assert texture contribution
+        run: |
+          mkdir -p qa-output
+          python3 -m http.server 8097 --bind 127.0.0.1 >/tmp/rangrez-http.log 2>&1 &
+          cat >/tmp/rangrez/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const {PNG}=require('pngjs');
+          const fs=require('node:fs');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const result=[];
+            try {
+              for(const [label,width,height,mobile] of [['desktop',1280,800,false],['mobile',390,844,true]]){
+                const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+                const page=await context.newPage();
+                const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+                await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',route=>route.fulfill({path:'/tmp/rangrez/three-local.js',contentType:'application/javascript'}));
+                await page.goto('http://127.0.0.1:8097/',{waitUntil:'domcontentloaded'});
+                await page.waitForFunction(()=>{
+                  if(typeof S==='undefined'||typeof masonry==='undefined')return false;
+                  const props=S.getObjectByName('SheruProps');
+                  return masonry.map?.image?.currentSrc?.includes('Rock030') && props?.getObjectByName('cedar')?.material.map?.image?.currentSrc?.includes('wood_floor') && props?.getObjectByName('linen')?.material.map?.image?.currentSrc?.includes('Fabric001');
+                },null,{timeout:45000});
+                assert.deepEqual(errors,[]);
+                await page.screenshot({path:'qa-output/'+label+'-studio.png'});
+                await page.evaluate(()=>{
+                  const props=S.getObjectByName('SheruProps');
+                  const entries={stone:masonry,wood:props.getObjectByName('cedar').material,fabric:props.getObjectByName('linen').material};
+                  const stage=new THREE.Scene(); stage.background=new THREE.Color(0x111827);
+                  const viewer=new THREE.PerspectiveCamera(38,1,.1,30); viewer.position.set(0,0,4.1);
+                  const key=new THREE.DirectionalLight(0xffebcc,3.4); key.position.set(-2,3,5);
+                  stage.add(key,new THREE.HemisphereLight(0xffffff,0x8493ac,1.4));
+                  const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+                  renderer.setSize(350,350);renderer.setPixelRatio(1);renderer.domElement.id='qa-canvas';
+                  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+                  const card=document.createElement('div');card.style.cssText='position:fixed;inset:0;background:#111827;z-index:2147483647;display:grid;place-content:center';
+                  card.append(renderer.domElement);document.body.append(card);
+                  const sample=new THREE.Mesh(new THREE.BoxGeometry(1.75,1.75,.55),entries.stone);
+                  sample.rotation.set(-.19,.24,0);stage.add(sample);
+                  window.rangrezDraw=(id,textured)=>{
+                    const material=entries[id].clone();
+                    if(!textured){for(const key of ['map','normalMap','roughnessMap','aoMap','metalnessMap','bumpMap'])material[key]=null;}
+                    const old=sample.material;sample.material=material;renderer.render(stage,viewer);
+                    if(!Object.values(entries).includes(old))old.dispose();
+                    return {src:entries[id].map.image.currentSrc,normal:!!entries[id].normalMap};
+                  };
+                });
+                for(const id of ['stone','wood','fabric']){
+                  const attached=await page.evaluate(id=>window.rangrezDraw(id,true),id);
+                  assert.equal(attached.normal,!mobile);
+                  const actual=await page.locator('#qa-canvas').screenshot({path:'qa-output/'+label+'-'+id+'.png'});
+                  await page.evaluate(id=>window.rangrezDraw(id,false),id);
+                  const control=await page.locator('#qa-canvas').screenshot();
+                  const a=PNG.sync.read(actual),b=PNG.sync.read(control);
+                  let n=0,lit=0,changed=0;
+                  for(let y=120;y<230;y++)for(let x=120;x<230;x++){
+                    const i=(y*a.width+x)*4;
+                    n++; if(Math.max(a.data[i],a.data[i+1],a.data[i+2])>30)lit++;
+                    if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>24)changed++;
+                  }
+                  const record={label,id,src:attached.src,normal:attached.normal,nonBlack:lit/n,textureDelta:changed/n};
+                  result.push(record);console.log(JSON.stringify(record));
+                  assert.ok(lit/n>.85 && changed/n>.15,JSON.stringify(record));
+                }
+                await context.close();
+              }
+            } finally {fs.writeFileSync('qa-output/result.json',JSON.stringify({commit:process.env.GITHUB_SHA,result},null,2));await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          node /tmp/rangrez/check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rangrez-pbr-visual-qa
+          path: qa-output/
+          retention-days: 5
+          if-no-files-found: warn

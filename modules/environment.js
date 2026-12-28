@@ -490,6 +490,13 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
 
+// Upgrade the masonry in place so existing meshes keep their material reference.
+{
+  const shelfURL = new URL('./materials.js', document.currentScript?.src || new URL('./modules/environment.js',document.baseURI));
+  const mobile = matchMedia('(pointer: coarse)').matches;
+  import(shelfURL.href).then(({applyShelfMaterial})=>applyShelfMaterial(T,masonry,'stone',{mobile})).catch(error=>console.warn('Sheru environment: original masonry retained.',error));
+}
+
 // Environment batch 31: crafted joinery and planted courtyard edges.
 (()=>{
  const root=new T.Group();root.name='Batch 31 courtyard';S.add(root);
