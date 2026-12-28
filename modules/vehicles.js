@@ -151,11 +151,13 @@ function attachGLB(root,options={}){
  if([...imports].some(x=>x.root===root))throw new Error('Vehicle is already registered.');
  const nodes=[];root.traverse(n=>{if(n!==root)nodes.push(n)});
  const appearance=options.appearance||{}, appearanceOriginal=[];
+ const supportsClearcoatNormal=m=>Boolean(m?.isMeshPhysicalMaterial&&m.clearcoatNormalMap);
+ const clearcoatNormalFinishes=nodes.flatMap(n=>n.isMesh?[].concat(n.material||[]).flatMap((m,slot)=>supportsClearcoatNormal(m)?[{mesh:n.name||'',slot,material:m.name||''}]:[]):[]);
  function applyAppearance(){for(const n of nodes){if(!n.isMesh)continue;const original=n.material,cs=n.castShadow,rs=n.receiveShadow;
  if(typeof appearance.castShadow==='boolean')n.castShadow=appearance.castShadow;
  if(typeof appearance.receiveShadow==='boolean')n.receiveShadow=appearance.receiveShadow;
  const edit=m=>{if(!m?.isMeshStandardMaterial)return m;const c=m.clone();if(appearance.environment?.isTexture)c.envMap=appearance.environment;
- if(Number.isFinite(appearance.clearcoatNormalStrength)&&c.isMeshPhysicalMaterial&&c.clearcoatNormalMap)c.clearcoatNormalScale.multiplyScalar(Math.max(0,Math.min(1,appearance.clearcoatNormalStrength)));
+ if(Number.isFinite(appearance.clearcoatNormalStrength)&&supportsClearcoatNormal(c))c.clearcoatNormalScale.multiplyScalar(Math.max(0,Math.min(1,appearance.clearcoatNormalStrength)));
  if(Number.isFinite(appearance.clearcoatStrength)&&c.isMeshPhysicalMaterial)c.clearcoat=Math.max(0,Math.min(1,appearance.clearcoatStrength));
  if(Number.isFinite(appearance.clearcoatRoughness)&&c.isMeshPhysicalMaterial)c.clearcoatRoughness=Math.max(0,Math.min(1,appearance.clearcoatRoughness));
  if(Number.isFinite(appearance.specularIntensity)&&c.isMeshPhysicalMaterial)c.specularIntensity=Math.max(0,Math.min(1,appearance.specularIntensity));
@@ -167,6 +169,8 @@ function attachGLB(root,options={}){
  function appearanceState(){const meshes=nodes.filter(n=>n.isMesh),materials=[...new Set(meshes.flatMap(n=>[].concat(n.material||[])))];return {
   meshes:meshes.length, pbrMaterials:materials.filter(m=>m.isMeshStandardMaterial).length,
   normalMapped:materials.filter(m=>m.normalMap).length,
+  clearcoatNormalMapped:materials.filter(supportsClearcoatNormal).length,
+  clearcoatNormalFinishes:clearcoatNormalFinishes.map(f=>({...f})),
   environmentMapped:materials.filter(m=>m.envMap).length,
   shadowCasters:meshes.filter(n=>n.castShadow).length,
   shadowReceivers:meshes.filter(n=>n.receiveShadow).length
