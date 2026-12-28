@@ -394,6 +394,12 @@ export function createAudioLane() {
     atelierBrushAcrossCanvas(position={}) { voice('noise',2780*(0.94+Math.random()*0.12),950,0.37*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     atelierChalkRub(position={}) { voice('noise',4150*(0.94+Math.random()*0.12),1600,0.27*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     atelierMaskingTapePeel(position={}) { voice('noise',3710*(0.94+Math.random()*0.12),820,0.42*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    sewingDenimFold(position={}) { voice('noise',1590*(0.94+Math.random()*0.12),460,0.32*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    sewingThreadSpoolRoll(position={}) { voice('noise',1950*(0.94+Math.random()*0.12),530,0.31*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    sewingPatternPaperCrumple(position={}) { voice('noise',3410*(0.94+Math.random()*0.12),1120,0.38*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    sewingFabricShear(position={}) { voice('noise',5100*(0.94+Math.random()*0.12),1600,0.15*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    sewingVelcroPeel(position={}) { voice('noise',4090*(0.94+Math.random()*0.12),690,0.3*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
+    sewingIronSteamBurst(position={}) { voice('noise',4420*(0.94+Math.random()*0.12),2200,0.53*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
