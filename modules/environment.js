@@ -475,3 +475,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  add('Garden bed foliage layers',sph,leaf29,[-1,1].flatMap(n=>Array.from({length:10},(_,j)=>[n*(5.96+(j%3)*.13),.13+(j%4)*.032,3.55+j*.17,.109,.142,.094])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+
+// Environment batch 30: facade joints and grounded garden details.
+(()=>{
+ const root=new T.Group();root.name='Batch 30 estate';S.add(root);
+ const stone=M(0xa4957f,.94), dark=M(0x665e52,.92), brass=M(0x806741,.62,.33), foliage=M(0x687946,.98);
+ const add=(name,geo,mat,rows)=>{const m=new T.InstancedMesh(geo,mat,rows.length),p=new T.Object3D();m.name=name;m.receiveShadow=true;rows.forEach(([x,y,z,w,h,d],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.updateMatrix();m.setMatrixAt(i,p.matrix)});m.computeBoundingSphere();root.add(m)};
+ add('Facade plinth ends',box,stone,[-1,1].flatMap(n=>[6.13,10.79].map(x=>[n*x,.34,-8.31,.32,.10,.13])));
+ add('Parapet stone joints',box,dark,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*(4.78+i*.94),5.137,-8.272,.022,.049,.042])));
+ add('Portico fascia fasteners',sph,brass,[-1,1].flatMap(n=>[2.63,2.94,3.72,4.04].map(x=>[n*x,2.67,-5.04,.024,.024,.014])));
+ add('Garden path end setts',box,stone,[-1,1].flatMap(n=>Array.from({length:4},(_,i)=>[n*(4.14+i*.18),.034,5.95,.165,.065,.13])));
+ add('Fountain gravel apron',sph,dark,Array.from({length:18},(_,i)=>[8.1+i*.21,.033,12.79+.06*Math.sin(i*2),.065,.028,.059]));
+ add('Low garden grass clumps',sph,foliage,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*(6.94+.09*Math.sin(i*3)),.11,3.48+i*.31,.074,.13+(i%3)*.033,.070])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
