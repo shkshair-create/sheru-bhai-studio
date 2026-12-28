@@ -376,6 +376,12 @@ export function createAudioLane() {
     marketWaxPaperTwist(position={}) { voice('noise',3720*(0.94+Math.random()*0.12),1240,0.23*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     marketCanvasAwningFlap(position={}) { voice('noise',1600*(0.94+Math.random()*0.12),495,0.38*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     marketDryBeansPour(position={}) { voice('noise',4540*(0.94+Math.random()*0.12),1700,0.52*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    laundryLinenUnfold(position={}) { voice('noise',1840*(0.94+Math.random()*0.12),490,0.36*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    laundryBristleScrub(position={}) { voice('noise',2900*(0.94+Math.random()*0.12),830,0.32*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    laundryWickerSetdown(position={}) { voice('noise',970*(0.94+Math.random()*0.12),190,0.16*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    laundryTowelTwist(position={}) { voice('noise',1400*(0.94+Math.random()*0.12),580,0.31*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    laundryTapRinse(position={}) { voice('noise',4000*(0.94+Math.random()*0.12),1700,0.54*(0.92+Math.random()*0.16),0.135,0,false,{position}); },
+    laundrySheetSnap(position={}) { voice('noise',3600*(0.94+Math.random()*0.12),710,0.15*(0.92+Math.random()*0.16),0.17,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
