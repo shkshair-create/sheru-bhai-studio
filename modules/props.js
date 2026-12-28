@@ -1,9 +1,8 @@
-/* Sheru Bhai Studio — Props batches 01–66. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–67. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
   'use strict';
-  const shelfURL = new URL('./materials.js', document.currentScript?.src || new URL('./modules/props.js', document.baseURI));
   const textureCaches = new WeakMap();
   function install(THREE, scene, layout = {}) {
     const name = 'SheruProps';
@@ -766,6 +765,13 @@
     piece('brass cap',pot,0xb38a51,ix+.958,iy+1.035,iz-.15,.024,.006,.024); // Key bow
     piece('brass trim',box,0xb38a51,ix+.897,iy+1.034,iz-.143,.013,.005,.013); // Key bit
     piece('cedar',box,0x855d3d,ix+.94,iy+1.035,iz-.188,.158,.022,.009); // Valet back lip
+    // Batch 67: six reception details.
+    for(const x of [-.077,.077]) piece('cedar',box,0x855d3d,ix+.94+x,iy+1.033,iz-.15,.009,.019,.071); // Valet end walls
+    piece('cedar',box,0x855d3d,ix+.94,iy+1.028,iz-.111,.148,.011,.008); // Low pickup lip
+    piece('soil',pot,0x493124,ix+.959,iy+1.039,iz-.15,.011,.003,.011); // Key bow recess
+    piece('brass trim',box,0xb38a51,ix+.905,iy+1.036,iz-.141,.008,.005,.011); // Key bit shoulder
+    piece('linen',box,0xe4d5ac,ix+.94,iy+1.031,iz-.179,.13,.002,.005); // Folded felt edge
+    piece('cedar',box,0x855d3d,ix+.94,iy+1.004,iz-.171,.14,.007,.013); // Underside skid
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
@@ -820,13 +826,6 @@
       root.add(mesh);
     }
     scene.add(root);
-    const mobile = layout.quality === 'mobile' || matchMedia('(pointer: coarse)').matches;
-    import(shelfURL.href).then(({applyShelfMaterial})=>Promise.all(
-      [['cedar','wood'],['linen','fabric']].map(([name,id])=>{
-        const mesh=root.getObjectByName(name);
-        return mesh ? applyShelfMaterial(THREE,mesh.material,id,{mobile}) : null;
-      })
-    )).catch(error=>console.warn('Sheru props: original material retained on load failure.',error));
     return root;
   }
   window.SheruProps = {install};
