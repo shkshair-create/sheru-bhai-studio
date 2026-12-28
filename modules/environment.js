@@ -713,7 +713,8 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
 (()=>{
  const root=new T.Group();root.name='Batch 47 courtyard';S.add(root);
  const pebble=new T.IcosahedronGeometry(1,0), blade=new T.ConeGeometry(1,2,4), clay=M(0x79654e,.98), silt=M(0x9a8568,.96), foliage=M(0x65714d,.98), straw=M(0x917b56,.99);
- function row('Meadow raised dry hummocks',sph,clay,9,i=>[9.82+i*.11,.027,13.89+.09*Math.sin(i),.12,.027,.11]);
+ function row(name,geo,mat,n,shape){const a=new T.InstancedMesh(geo,mat,n),p=new T.Object3D();a.name=name;a.receiveShadow=true;for(let i=0;i<n;i++){const [x,y,z,w,h,d,rz=0]=shape(i);p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.set(0,i*.71,rz);p.updateMatrix();a.setMatrixAt(i,p.matrix)}a.computeBoundingSphere();root.add(a)}
+ row('Meadow raised dry hummocks',sph,clay,9,i=>[9.82+i*.11,.027,13.89+.09*Math.sin(i),.12,.027,.11]);
  row('Meadow moist hollow edges',sph,clay,11,i=>[9.82+i*.10,.016,13.73+.07*Math.sin(i),.09,.009,.05]);
  row('Meadow washed pale sand seams',sph,silt,12,i=>[9.80+i*.089,.019,13.81+.034*Math.sin(i*2.1),.054,.011,.024]);
  row('Meadow isolated rough pebbles',pebble,silt,14,i=>[9.88+i*.065,.027,13.98+.10*Math.sin(i*2.6),.022,.017,.018]);
