@@ -240,7 +240,7 @@ function attachGLB(root,options={}){
  }
  const original={p:root.position.clone(),q:root.quaternion.clone()};
  const pose0={x:root.rotation.x,y:root.rotation.y,z:root.rotation.z,height:root.position.y,px:root.position.x,pz:root.position.z};
- let paused=false,heading=pose0.y,driftYaw=0,lateral=0,wheelie=0,beamLevel=0,drifting=false;
+ let takeSeconds=0,takeFrames=0,paused=false,heading=pose0.y,driftYaw=0,lateral=0,wheelie=0,beamLevel=0,drifting=false;
  const wheelRole=(role)=>new RegExp("^(?:wheel|tire|tyre|rim|whl) "+role+"$");
  const rearWheel=kind==='bike'?landmark.find(n=>(inherited(n,/\b(rear|back|rr|rl)\b/)||inherited(n,wheelRole("r")))):null;
  const rearZ=rearWheel?root.worldToLocal(rearWheel.getWorldPosition(new T.Vector3())).z*forward:(localBounds?.min.z||-.65)*forward;
@@ -278,7 +278,7 @@ function attachGLB(root,options={}){
  if(kind!=='heli'&&landmark.length<(kind==='bike'?2:4))report.warnings.push(report.rigStatus==='single-mesh-no-wheel-rig'?'This single-mesh model has no separately detected wheel nodes. Vehicle motion still works, but wheel spin needs a split or rigged asset.':'Some wheel nodes were not recognized; pass nodes.wheels and wheelAxis for this asset.');
  if(kind==='heli'&&!rotors.length)report.warnings.push('No rotor nodes recognized; pass nodes.rotors and rotorAxis for this asset.');
  if((kind==='heli'?['head','tail','navPort','navStarboard']:['head','tail','left','right']).some(key=>!lamps[key]?.length))report.warnings.push('Some lamp channels are unmapped; pass named lamp nodes for this asset.');
- const state=()=>({type:kind,paused,drifting,driftYaw,lateralSpeed:lateral,tireScrub:Math.min(1,Math.abs(lateral)/1.4),wheelieAngle:wheelie,beamIntensity:beamLevel,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max*.62+Math.abs(lateral)*.54),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
+ const state=()=>({type:kind,paused,takeSeconds,takeFrames,drifting,driftYaw,lateralSpeed:lateral,tireScrub:Math.min(1,Math.abs(lateral)/1.4),wheelieAngle:wheelie,beamIntensity:beamLevel,speed,rpm:Math.round(rpm),braking:brake>.08,suspension:{pitch,roll},steering:steerState,gear:Math.abs(speed)>.06?(speed<0?'reverse':'forward'):'neutral',lift,sound:{engineGain:Math.min(1,rpm/3300),enginePitch:rpm>20?.72+.61*Math.min(1,rpm/3300):0,tireGain:kind==='heli'?0:Math.min(1,Math.abs(speed)/max*.62+Math.abs(lateral)*.54),brakeGain:kind==='heli'?0:brake,rotorGain:kind==='heli'?Math.min(1,spin/28):0}});
  const set=v=>{if(disposed||!v||typeof v!=='object')return false;for(const k of ['engine','brake','lights','left','right','drift','wheelie','night','highBeam'])if(typeof v[k]==='boolean')command[k]=v[k];for(const k of ['throttle','steer'])if(Number.isFinite(v[k]))command[k]=Math.max(-1,Math.min(1,v[k]));for(const k of ['wheelieStrength','beamStrength'])if(Number.isFinite(v[k]))command[k]=Math.max(0,Math.min(1,v[k]));if(Number.isFinite(v.driftStrength))command.driftStrength=Math.max(0,Math.min(1,v.driftStrength));if(Number.isFinite(v.altitude))command.altitude=Math.max(0,Math.min(20,v.altitude));return true;};
  function step(dt,ms){
   if(paused||disposed)return;
@@ -316,11 +316,12 @@ function attachGLB(root,options={}){
   for(const n of bars){n.quaternion.copy(tracked.get(n).q);n.rotateOnAxis(steerAxis,steerState*.45*forward);}
   for(const n of rotors){if(drivenByClip?.has(n.name))continue;const plan=axisPlans.get(n);n.rotateOnAxis(plan.vector,spin*dt*(plan.tail?3.1:1));}
   rpm=ease(rpm,command.engine?850+2450*Math.min(1,Math.abs(speed)/max):0,5,dt);
-  const blink=Math.floor(ms/340)%2===0;
+  takeSeconds+=dt;takeFrames++;
+  const blink=Math.floor(takeSeconds/.34)%2===0;
   setLamps(lamps.head,command.lights,1,0xffe6b2);setLamps(lamps.tail,command.lights||brake>.08,brake>.08?2:1,0xff3623);setLamps(lamps.left,command.left&&blink,1,0xffa423);setLamps(lamps.right,command.right&&blink,1,0xffa423);setLamps(lamps.navPort||[],command.lights,1,0xff2626);setLamps(lamps.navStarboard||[],command.lights,1,0x37ff79);
  }
  function reset(){if(disposed)return false;
-  Object.assign(command,defaults);speed=rpm=brake=pitch=roll=lift=spin=steerState=wheelPhase=0;paused=false;heading=pose0.y;driftYaw=lateral=wheelie=beamLevel=0;drifting=false;beamPower(0);
+  Object.assign(command,defaults);speed=rpm=brake=pitch=roll=lift=spin=steerState=wheelPhase=0;takeSeconds=takeFrames=0;paused=false;heading=pose0.y;driftYaw=lateral=wheelie=beamLevel=0;drifting=false;beamPower(0);
   if(player){player.stopAllAction();activeTake=null;}wheelAngles.clear();
   for(const [n,o] of tracked){n.quaternion.copy(o.q);n.visible=o.visible;}
   root.position.set(pose0.px,pose0.height,pose0.pz);root.rotation.set(pose0.x,pose0.y,pose0.z,root.rotation.order);
