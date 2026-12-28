@@ -352,6 +352,12 @@ export function createAudioLane() {
     projectorSwitch(position={}) { voice('triangle',930,400,0.075,0.075,0,false,{position}); },
     ticketScannerBeep(position={}) { voice('sine',1380,1380,0.093,0.095,0,false,{position}); },
     backstageCueBuzzer(position={}) { voice('square',288,282,0.19,0.034,0,false,{position}); },
+    wetGravelScuff(position={}) { voice('noise',2550*(0.94+Math.random()*0.12),835,0.18*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    raincoatSleeveBrush(position={}) { voice('noise',1850*(0.94+Math.random()*0.12),510,0.26*(0.92+Math.random()*0.16),0.105,0,false,{position}); },
+    puddleToeSplash(position={}) { voice('noise',3160*(0.94+Math.random()*0.12),480,0.21*(0.92+Math.random()*0.16),0.17,0,false,{position}); },
+    soakedMatPress(position={}) { voice('noise',485*(0.94+Math.random()*0.12),135,0.22*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    drainGrateRunoff(position={}) { voice('noise',1920*(0.94+Math.random()*0.12),1110,0.62*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    umbrellaShakeSpray(position={}) { voice('noise',4250*(0.94+Math.random()*0.12),1050,0.29*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
