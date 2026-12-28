@@ -391,7 +391,7 @@ function attachGLB(root,options={}){
    const lensT=splitLens?curve(Math.max(0,Math.min(1,(u-lensStart)/(lensEnd-lensStart))),lensEasing):lensEasing===easing?t:curve(u,lensEasing);
    const lensEdge=splitLens?(u<=lensStart?a:u>=lensEnd?b:null):null;
    const aimEdge=splitAim?(u<=aimStart?a:u>=aimEnd?b:null):null;
-   const edge=easing==='smootherstep'||arc?(u===0?a:u===1?b:null):null;
+   const edge=easing==='smootherstep'||easing==='cosine'||arc?(u===0?a:u===1?b:null):null;
    return {position:edge?{...edge.position}:cameraPoint(pathTime(t)),target:aimEdge?{...aimEdge.target}:edge?{...edge.target}:point(a.target,b.target,aimT),fov:lensEdge?lensEdge.fov:edge?edge.fov:lensValue(lensT),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
   };
  }
