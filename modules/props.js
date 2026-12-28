@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–65. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–66. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -758,6 +758,13 @@
     piece('linen',box,0xe4d5ac,ix+.9,iy+1.025,iz+.113,.091,.004,.061); // Backing note
     piece('cedar',box,0x855d3d,ix+.88,iy+1.004,iz+.122,.15,.006,.015); // Tray underside runner
     piece('cedar',box,0x855d3d,ix+.88,iy+1.003,iz+.073,.15,.006,.015); // Companion runner
+    // Batch 66: six reception details.
+    piece('cedar',box,0x855d3d,ix+.94,iy+1.017,iz-.15,.168,.019,.091); // Key valet base
+    piece('linen',box,0xe4d5ac,ix+.94,iy+1.028,iz-.15,.143,.006,.067); // Felt lining
+    piece('brass trim',box,0xb38a51,ix+.924,iy+1.034,iz-.15,.064,.005,.009); // Key shank
+    piece('brass cap',pot,0xb38a51,ix+.958,iy+1.035,iz-.15,.024,.006,.024); // Key bow
+    piece('brass trim',box,0xb38a51,ix+.897,iy+1.034,iz-.143,.013,.005,.013); // Key bit
+    piece('cedar',box,0x855d3d,ix+.94,iy+1.035,iz-.188,.158,.022,.009); // Valet back lip
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
