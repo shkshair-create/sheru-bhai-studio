@@ -400,6 +400,12 @@ export function createAudioLane() {
     sewingFabricShear(position={}) { voice('noise',5100*(0.94+Math.random()*0.12),1600,0.15*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     sewingVelcroPeel(position={}) { voice('noise',4090*(0.94+Math.random()*0.12),690,0.3*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
     sewingIronSteamBurst(position={}) { voice('noise',4420*(0.94+Math.random()*0.12),2200,0.53*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    bikeWorkshopRagWipe(position={}) { voice('noise',2200*(0.94+Math.random()*0.12),660,0.36*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    bikeWorkshopChainBrush(position={}) { voice('noise',3600*(0.94+Math.random()*0.12),1400,0.32*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    bikeWorkshopTireBeadUnseat(position={}) { voice('noise',1750*(0.94+Math.random()*0.12),230,0.105*(0.92+Math.random()*0.16),0.18,0,false,{position}); },
+    bikeWorkshopFloorPumpStroke(position={}) { voice('noise',3170*(0.94+Math.random()*0.12),890,0.44*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    bikeWorkshopValveCapTwist(position={}) { voice('noise',2430*(0.94+Math.random()*0.12),1040,0.19*(0.92+Math.random()*0.16),0.1,0,false,{position}); },
+    bikeWorkshopGravelTireRoll(position={}) { voice('noise',1950*(0.94+Math.random()*0.12),520,0.57*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
