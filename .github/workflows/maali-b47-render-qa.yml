@@ -13,11 +13,21 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: main
           path: baseline
           persist-credentials: false
+      - name: Apply only the PR environment diff to current main
+        run: |
+          main_sha=$(git -C baseline rev-parse HEAD)
+          git fetch --no-tags ./baseline HEAD
+          git diff --binary "$(git merge-base HEAD "$main_sha")" HEAD -- modules/environment.js > "$RUNNER_TEMP/environment.patch"
+          git -C baseline apply --check "$RUNNER_TEMP/environment.patch"
+          cp -a baseline integrated
+          git -C integrated apply "$RUNNER_TEMP/environment.patch"
+          git -C integrated diff --name-only
       - name: Install browser
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" playwright@1.51.1 pngjs@7.0.0 three@0.160.0
@@ -42,7 +52,7 @@ jobs:
               await base.goto('http://127.0.0.1:8765/baseline/',{waitUntil:'load'});
               console.log('MAIN baseline',await base.locator('canvas[data-engine]').count(),await base.getByRole('button',{name:'Blue hour',exact:true}).count());
               await base.close();
-              await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+              await page.goto('http://127.0.0.1:8765/integrated/',{waitUntil:'domcontentloaded'});
               const canvas = page.locator('canvas[data-engine]').first();
               async function capture(label) {
                 await canvas.waitFor({timeout:30000});
