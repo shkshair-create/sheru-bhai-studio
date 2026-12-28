@@ -1,0 +1,69 @@
+name: Batch 29 Web Audio smoke test
+on:
+  push:
+    branches: ['audio/batch-29']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Verify keyboard unlock and one source per cue
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { chromium } from 'playwright';
+          const cues = ["socketClick","toolboxSetdown","sandpaperPass","workbenchVise","measuringTapeRetract","spannerRing"];
+          const result = { commit: process.env.GITHUB_SHA, passed: false };
+          let browser;
+          try {
+            browser = await chromium.launch({args:['--autoplay-policy=user-gesture-required']});
+            const page = await browser.newPage();
+            await page.route('http://localhost/**', async route => {
+              const path = new URL(route.request().url()).pathname;
+              if (path === '/audio.js') return route.fulfill({contentType:'text/javascript',body:readFileSync('modules/audio.js','utf8')});
+              return route.fulfill({contentType:'text/html',body:`<button id="run">Test audio</button><script type="module">
+                import {createAudioLane} from './audio.js';
+                const audio=createAudioLane();
+                const button=document.querySelector('#run');
+                button.onkeydown=async event=>{
+                  if(event.key!=='Enter'||!event.isTrusted)return;
+                  let total=0;
+                  for(const cls of [OscillatorNode,AudioBufferSourceNode]){
+                    const p=cls.prototype,original=p.start;
+                    p.start=function(...args){const value=original.apply(this,args);total++;return value;};
+                  }
+                  try{
+                    const unlocked=await audio.unlock(), starts={};
+                    if(unlocked)for(const cue of CUES){const before=total;audio[cue]();starts[cue]=total-before;}
+                    window.report={unlocked,starts,trusted:event.isTrusted};
+                  }catch(error){window.report={error:String(error)};}
+                };
+                button.dataset.ready='yes';
+              </script>`.replace('CUES',JSON.stringify(cues))});
+            });
+            await page.goto('http://localhost/');
+            await page.locator('[data-ready=yes]').press('Enter');
+            await page.waitForFunction(()=>window.report,undefined,{timeout:10000});
+            Object.assign(result,await page.evaluate(()=>window.report));
+            result.passed=result.unlocked===true&&result.trusted===true&&cues.every(c=>result.starts[c]===1);
+          } catch(error){result.error=String(error);}
+          finally {await browser?.close(); writeFileSync('audio-batch-29-report.json',JSON.stringify(result,null,2));}
+          if(!result.passed)process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-batch-29-report
+          path: audio-batch-29-report.json
+          if-no-files-found: error
