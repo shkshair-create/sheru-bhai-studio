@@ -55,6 +55,36 @@ jobs:
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
           node chase-qa.cjs
+      - name: Decode and check the actual WebM
+        run: |
+          set -euo pipefail
+          video=qa/Sheru-chase-720p.webm
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height:format=duration -of json "$video" > qa/probe.json
+          ffmpeg -hide_banner -i "$video" -vf 'blackdetect=d=0.05:pix_th=0.06:pic_th=0.98' -an -f null - 2> qa/blackdetect.log
+          for t in 08 10 12 14 15 19; do
+            ffmpeg -v error -ss "$((10#$t))" -i "$video" -frames:v 1 -vf scale=240:135 "qa/ffmpeg-$t.jpg"
+          done
+          ffmpeg -v error -framerate 1 -pattern_type glob -i 'qa/ffmpeg-*.jpg' -vf tile=2x3 -frames:v 1 -q:v 7 qa/contact-sheet.jpg
+          ffmpeg -v error -ss 8 -i "$video" -t 8 -map 0:v:0 -f framemd5 qa/chase-frames.md5
+          echo "CHASE_CONTACT_SHEET $(base64 -w0 qa/contact-sheet.jpg)"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('qa')
+          probe = json.loads((p/'probe.json').read_text())
+          stream = probe['streams'][0]
+          duration = float(probe['format']['duration'])
+          black = [line.strip() for line in (p/'blackdetect.log').read_text().splitlines() if 'black_start:' in line]
+          hashes = [line.rsplit(',',1)[-1].strip() for line in (p/'chase-frames.md5').read_text().splitlines() if line and not line.startswith('#')]
+          trace = json.loads((p/'trace.json').read_text())
+          chase = [row for row in trace if 8 <= row['output'] < 16]
+          moving = len(chase) == 8 and all(len(r['cars']) == 2 for r in chase) and all(len({tuple(row['cars'][i]) for row in chase}) == 8 for i in range(2))
+          finale = any(row['output'] >= 19 and 'Helicopter' in row['shot'] for row in trace)
+          print(f"CHASE_DECODE {stream['width']}x{stream['height']} duration={duration:.3f} black={len(black)} unique_chase_frames={len(set(hashes))}/{len(hashes)} moving_trace={moving} helicopter_cue={finale}")
+          assert (stream['width'],stream['height']) == (1280,720) and abs(duration-20) < .05
+          assert not black, black
+          assert len(set(hashes)) >= 100 and moving and finale
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
