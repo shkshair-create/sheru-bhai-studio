@@ -370,6 +370,12 @@ export function createAudioLane() {
     campTarpDrag(position={}) { voice('noise',2250*(0.94+Math.random()*0.12),655,0.56*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     campStoveGasHiss(position={}) { voice('noise',4100*(0.94+Math.random()*0.12),3050,0.59*(0.92+Math.random()*0.16),0.105,0,false,{position}); },
     campfireEmberSnap(position={}) { voice('noise',5320*(0.94+Math.random()*0.12),1120,0.07*(0.92+Math.random()*0.16),0.18,0,false,{position}); },
+    marketJuteSackShift(position={}) { voice('noise',1020*(0.94+Math.random()*0.12),360,0.32*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    marketWickerFlex(position={}) { voice('noise',1860*(0.94+Math.random()*0.12),550,0.2*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    marketProduceCrateDrag(position={}) { voice('noise',860*(0.94+Math.random()*0.12),190,0.48*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    marketWaxPaperTwist(position={}) { voice('noise',3720*(0.94+Math.random()*0.12),1240,0.23*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    marketCanvasAwningFlap(position={}) { voice('noise',1600*(0.94+Math.random()*0.12),495,0.38*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    marketDryBeansPour(position={}) { voice('noise',4540*(0.94+Math.random()*0.12),1700,0.52*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
