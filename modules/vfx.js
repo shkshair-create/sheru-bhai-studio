@@ -66,8 +66,12 @@ function practical(ctx, cue, p, r) {
   const {x,y,type,seed=1,angle=0,plateFrames,plateFps=24,plateWidth,plateHeight} = cue;
   ctx.save();
   try {
+    if (cue.occlusionPath) ctx.clip(cue.occlusionPath);
+    if (type==='muzzle-flash' && cue.sourceVisible !== true) return;
+    ctx.globalAlpha *= Number.isFinite(cue.exposure) ? unit(cue.exposure) : 1;
     ctx.translate(x,y);
     ctx.rotate(Number.isFinite(angle) ? angle : 0);
+    r *= Number.isFinite(cue.depthScale) ? Math.max(.05, Math.min(2,cue.depthScale)) : 1;
     const seconds = p * (cue.duration ?? practicalDuration[type]);
     if (Array.isArray(plateFrames) && Number.isFinite(plateFps) && plateFps > 0 && plateFrames.length) {
       const frame = plateFrames[Math.min(plateFrames.length-1,Math.floor(seconds*plateFps))];
@@ -87,16 +91,17 @@ function practical(ctx, cue, p, r) {
       ctx.fillStyle=g; ctx.fillRect(-sz,-sz,sz*2,sz*2); ctx.restore();
     };
     const fade=(1-p)**1.4;
+    const flicker=(i,t)=>.76+.24*Math.sin(t*39+i*2.13)*Math.sin(t*61+i*.73);
     if (type==='smoke' || type==='explosion') {
       const burst=type==='explosion';
       for(let i=0;i<23;i++) {
         const h=unit((p-q(i,0)*.27)/.73);
         if(!h) continue;
         const a=q(i,1)*TAU, d=r*(.12+.78*h)*(burst ? 1 : .48);
-        const gray=43+Math.floor(q(i,2)*58);
+        const gray=43+Math.floor(q(i,2)*39+h*28);
         puff(Math.cos(a)*d+r*.25*h,-r*h*.8+Math.sin(a)*d,
           r*(.13+.31*h)*(.6+q(i,3)),1,.73+q(i,4)*.4,
-          [gray,gray-3,gray-7].join(','),.52*Math.sin(Math.PI*h)*Math.min(1,fade*2));
+          [gray,gray-3,gray-7].join(','),.56*Math.sin(Math.PI*h)*(1-h)**.65*Math.min(1,fade*2));
       }
       if(burst && p<.46) for(let i=0;i<15;i++) {
         const a=q(i,6)*TAU, d=r*(.07+p)*q(i,7);
@@ -109,30 +114,42 @@ function practical(ctx, cue, p, r) {
         const a=Math.sin(Math.PI*age)*Math.min(1,p*15,(1-p)*9);
         const dx=(q(i,2)-.5)*r*(1-age*.66)+Math.sin(age*6+i)*r*.13;
         puff(dx,-age*r*1.34,r*(.08+.13*q(i,3)),.7,1.8,
-          age<.37?'255,207,106':'239,97,31',a*.73);
+          age<.37?'255,207,106':'239,97,31',a*.73*flicker(i,p));
       }
     } else if (type==='sparks' || type==='debris') {
       const sparks=type==='sparks';
       for(let i=0;i<(sparks?34:18);i++) {
         const a=-Math.PI*q(i,0), speed=r*(.4+q(i,1)*1.55);
-        const px=t=>Math.cos(a)*speed*t, py=t=>Math.sin(a)*speed*t+r*t*t*.87;
+        const birth=q(i,5)*.10, life=.22+q(i,6)*.78;
+        const age=p-birth;
+        if (age<0 || age>=life) continue;
+        const cool=unit(age/life), light=(1-cool)**1.7;
+        const drift=t=>1-Math.exp(-t*1.8);
+        const px=t=>Math.cos(a)*speed*drift(t), py=t=>Math.sin(a)*speed*drift(t)+r*t*t*.87;
         if(sparks) {
-          const back=Math.max(0,p-.04-q(i,2)*.05);
-          ctx.strokeStyle='rgba(255,'+Math.floor(154+q(i,3)*86)+',86,'+fade*.87+')';
+          const back=Math.max(0,age-.02-q(i,2)*.075);
+          ctx.strokeStyle='rgba(255,'+Math.floor(237-149*cool)+','+Math.floor(209-180*cool)+','+light*.9+')';
           ctx.lineWidth=.5+q(i,4)*1.45;
-          ctx.beginPath();ctx.moveTo(px(back),py(back));ctx.lineTo(px(p),py(p));ctx.stroke();
+          ctx.beginPath();ctx.moveTo(px(back),py(back));ctx.lineTo(px(age),py(age));ctx.stroke();
         } else {
           const w=r*(.014+q(i,2)*.065);
-          ctx.save();ctx.translate(px(p),py(p));ctx.rotate(i+p*(q(i,3)-.5)*16);
-          ctx.fillStyle='rgba(75,62,50,'+Math.min(1,fade*3)+')';
+          ctx.save();ctx.translate(px(age),py(age));ctx.rotate(i+p*(q(i,3)-.5)*16);
+          ctx.fillStyle='rgba(75,62,50,'+Math.min(1,light*3)+')';
           ctx.beginPath();ctx.moveTo(-w,-w*.36);ctx.lineTo(w,-w*.65);ctx.lineTo(w*.34,w);ctx.lineTo(-w*.67,w*.52);ctx.closePath();ctx.fill();ctx.restore();
         }
       }
     } else if(type==='muzzle-flash') {
-      const a=(1-p)**3;
+      const a=(1-p)**5;
       for(let i=0;i<8;i++) puff(r*(.14+q(i,0)*.55),r*(q(i,1)-.5)*.22,
         r*(.10+q(i,2)*.16),1.75,.35+q(i,3)*.36,i%2?'255,225,163':'255,151,64',a*.71);
       puff(r*.13,0,r*.21,1.7,.63,'255,249,221',a*.93);
+      ctx.fillStyle='rgba(255,250,229,'+a*.72+')';
+      ctx.beginPath();ctx.moveTo(0,0);
+      for(let i=0;i<15;i++){
+        const u=i/14, sign=i%2?1:-1;
+        ctx.lineTo(r*(.05+u*(.34+q(i,8)*.33)),sign*r*(.025+q(i,9)*.11)*(1-u));
+      }
+      ctx.closePath();ctx.fill();
     }
   } finally { ctx.restore(); }
 }
