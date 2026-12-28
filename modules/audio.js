@@ -274,6 +274,12 @@ export function createAudioLane() {
     mailSlot(position={}) { voice('triangle',520,140,0.18,0.1,0,false,{position}); },
     pondBubble(position={}) { voice('sine',290,540,0.12,0.08,0,false,{position}); },
     shedHinge(position={}) { voice('triangle',205,405,0.37,0.075,0,false,{position}); },
+    gardenShears(position={}) { voice('noise',2800,650,0.15,0.1,0,false,{position}); },
+    hoseCoupling(position={}) { voice('triangle',540,150,0.19,0.09,0,false,{position}); },
+    brickSetdown(position={}) { voice('sine',155,53,0.16,0.14,0,false,{position}); },
+    dryTwig(position={}) { voice('noise',1700,390,0.1,0.11,0,false,{position}); },
+    birdbathDrip(position={}) { voice('sine',860,480,0.12,0.084,0,false,{position}); },
+    gardenLatch(position={}) { voice('triangle',640,220,0.15,0.08,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
