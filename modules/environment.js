@@ -447,3 +447,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  meshRows('Sedum path cushions',sph,leaf27,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*(4.5+(i%3)*.17),.10,5.96+Math.floor(i/3)*.19,.13,.11+(i%3)*.024,.10])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+
+// Environment batch 28: joinery and landscaped approach details.
+(()=>{
+ const root=new T.Group();root.name='Batch 28 approach';S.add(root);
+ const stone=M(0xac9c83,.94), iron=M(0x49433b,.7,.25), clay=M(0x785641,.96), green=M(0x587043,.97), bronze=M(0x8f7651,.53,.42);
+ function add(name,geo,mat,rows){const im=new T.InstancedMesh(geo,mat,rows.length),p=new T.Object3D();im.name=name;im.receiveShadow=true;rows.forEach(([x,y,z,w,h,d],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.updateMatrix();im.setMatrixAt(i,p.matrix)});im.computeBoundingSphere();root.add(im)};
+ add('Masonry lintel end blocks',box,stone,[-10,-8,-6,6,8,10].flatMap(x=>[-1,1].map(n=>[x+n*.81,4.64,-8.22,.16,.15,.18])));
+ add('Roof flashing seams',box,iron,[-1,1].flatMap(n=>Array.from({length:7},(_,i)=>[n*(4.92+i*.98),5.36,-8.78,.025,.037,.18])));
+ add('Foyer pull handle mounts',box,bronze,[-1,1].flatMap(n=>[.91,1.19].map(y=>[n*1.09,y,-7.675,.072,.06,.042])));
+ add('Terracotta gravel pockets',box,clay,[-1,1].flatMap(n=>Array.from({length:5},(_,i)=>[n*5.88,.077,3.70+i*.29,.25,.046,.26])));
+ add('Path kerb return stones',box,stone,[-1,1].flatMap(n=>Array.from({length:5},(_,i)=>[n*(4.28+i*.18),.06,6.18,.171,.119,.17])));
+ add('Garden thyme cushions',sph,green,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*(5.03+(i%3)*.13),.095,6.37+Math.floor(i/3)*.17,.10,.10+(i%2)*.023,.11])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
