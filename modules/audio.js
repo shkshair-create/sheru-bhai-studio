@@ -310,6 +310,12 @@ export function createAudioLane() {
     workbenchVise(position={}) { voice('triangle',280,150,0.3,0.08,0,false,{position}); },
     measuringTapeRetract(position={}) { voice('noise',2980,760,0.23,0.11,0,false,{position}); },
     spannerRing(position={}) { voice('sine',1320,1270,0.42,0.077,0,false,{position}); },
+    tripodClamp(position={}) { voice('triangle',740,280,0.12,0.09,0,false,{position}); },
+    filmCanister(position={}) { voice('sine',1210,790,0.22,0.085,0,false,{position}); },
+    boomPoleSlide(position={}) { voice('noise',960,460,0.31,0.1,0,false,{position}); },
+    slateClap(position={}) { voice('noise',2800,570,0.08,0.12,0,false,{position}); },
+    lensCapSnap(position={}) { voice('triangle',1430,460,0.085,0.095,0,false,{position}); },
+    lightStandFoot(position={}) { voice('sine',147,55,0.2,0.13,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
