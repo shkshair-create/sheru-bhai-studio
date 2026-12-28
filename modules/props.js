@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–27. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–28. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -460,6 +460,16 @@
     piece('brass cap',pot,0xb38a51,tx25-.185,ty25+.858,tz25,.044,.037,.044); // Lid finial
     piece('brass trim',box,0xb38a51,tx25+.14,ty25+.648,tz25+.132,.11,.009,.014); // Serving spoon
     piece('limestone',box,0xc6b697,tx25,ty25+.018,tz25+.46,.42,.036,.22); // Front stepping stone
+    // Batch 28: six courtyard reading-nook props.
+    const [rx,ry,rz] = layout.reading || [-5.2,0,2.9];
+    piece('cedar',box,0x855d3d,rx,ry+.43,rz,.78,.075,.48); // Seat frame
+    for(const x of [-.30,.30]) piece('bronze',box,0x3f332b,rx+x,ry+.20,rz,.063,.40,.36);
+    piece('linen',box,0xe4d5ac,rx,ry+.495,rz,.71,.064,.41); // Seat cushion
+    piece('cedar',box,0x855d3d,rx,ry+.71,rz-.22,.74,.42,.066); // Backrest
+    piece('threshold',box,0x5b544d,rx+.67,ry+.43,rz,.31,.062,.31); // Side table
+    piece('bronze',box,0x3f332b,rx+.67,ry+.20,rz,.095,.40,.095);
+    piece('velvet',box,0x791f30,rx+.67,ry+.478,rz,.18,.031,.115); // Bound book
+    piece('ceramic',pot,0xe4d5ac,rx-.66,ry+.13,rz,.25,.26,.25); // Glazed planter
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
