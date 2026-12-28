@@ -472,6 +472,12 @@ export function createAudioLane() {
     beachFlipFlopStep(position={}) { voice('noise',1670*(0.94+Math.random()*0.12),360,0.14*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     beachFoamWashRetreat(position={}) { voice('noise',2830*(0.94+Math.random()*0.12),1400,0.72*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     beachUmbrellaFabricFlutter(position={}) { voice('noise',1550*(0.94+Math.random()*0.12),470,0.38*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    underpassDrainDribble(position={}) { voice('noise',2650*(0.94+Math.random()*0.12),1120,0.66*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    underpassTireSprayPass(position={}) { voice('noise',3380*(0.94+Math.random()*0.12),1230,0.7*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    underpassLoosePaperSkitter(position={}) { voice('noise',4280*(0.94+Math.random()*0.12),1340,0.35*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    underpassConcreteHeel(position={}) { voice('noise',1600*(0.94+Math.random()*0.12),280,0.15*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    underpassRailRattle(position={}) { voice('noise',2970*(0.94+Math.random()*0.12),530,0.36*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    underpassTrafficWash(position={}) { voice('noise',930*(0.94+Math.random()*0.12),260,0.82*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
