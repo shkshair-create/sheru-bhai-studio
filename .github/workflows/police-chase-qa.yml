@@ -71,6 +71,11 @@ jobs:
           ffmpeg -v error -framerate 1 -pattern_type glob -i 'qa/ffmpeg-*.jpg' -vf tile=2x3 -frames:v 1 -q:v 7 qa/contact-sheet.jpg
           ffmpeg -v error -ss 8 -i "$video" -t 8 -map 0:v:0 -f framemd5 qa/chase-frames.md5
           echo "POLICE_CONTACT_SHEET $(base64 -w0 qa/contact-sheet.jpg)"
+          for t in 8.10 8.35; do
+            ffmpeg -v error -ss "$t" -i "$video" -frames:v 1 -vf crop=520:220:120:270 "qa/flash-$t.png"
+          done
+          ffmpeg -v error -framerate 1 -pattern_type glob -i 'qa/flash-*.png' -vf tile=1x2 -frames:v 1 qa/flash-contact.png
+          echo "POLICE_FLASH $(base64 -w0 qa/flash-contact.png)"
           python3 - <<'PY'
           import json
           from pathlib import Path
