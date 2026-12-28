@@ -406,3 +406,24 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  // Apply the HDR exposure adjustment only to the photographic Sky preset.
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_'))S.backgroundIntensity=estateBlue?.81:.93};
 })();
+
+// Environment batch 26: masonry joints, garden utility and night accents.
+(()=>{
+ const root=new T.Group();root.name='Batch 26 grounds';S.add(root);
+ const stone=M(0x9d8d75,.93), grit=M(0x7a7164,.98), iron=M(0x504c42,.79,.24), green=M(0x52663e,.97);
+ const lamp=new T.MeshStandardMaterial({color:0xd6c09a,emissive:0xd59855,emissiveIntensity:.12,roughness:.71});
+ function group(name,geo,mat,rows){const o=new T.InstancedMesh(geo,mat,rows.length),p=new T.Object3D();o.name=name;o.receiveShadow=true;rows.forEach(([x,y,z,w,h,d],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.updateMatrix();o.setMatrixAt(i,p.matrix)});o.computeBoundingSphere();root.add(o)}
+ // Vertical expansion joints are picked out on the front belt course.
+ group('Facade expansion joints',box,grit,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*(4.64+i*.96),2.53,-8.294,.014,.127,.018])));
+ // Offset threshold treads provide a second stone layer beside the entrance.
+ group('Portico side treads',box,stone,[-1,1].flatMap(n=>[[n*2.69,.048,-5.22,.83,.09,.34],[n*2.69,.027,-4.98,.93,.045,.18]]));
+ // Flush inspection covers sit beside the driveway rather than across it.
+ group('Courtyard service covers',box,iron,[[-3.18,.039,.94,.36,.025,.43],[3.17,.039,5.39,.36,.025,.43]]);
+ // Rough stone blocks break up the long return at the fountain terrace.
+ group('Fountain terrace quoins',box,stone,[7.44,11.34].flatMap(x=>[[x,.043,11.73,.23,.075,.25],[x,.107,11.73,.19,.06,.21]]));
+ // Broken foliage groups soften the garden edge while keeping the path clear.
+ group('Garden border sedges',sph,green,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*(6.72+.09*Math.sin(i*2)),.12,3.12+i*.36,.093,.16+(i%3)*.035,.081])));
+ // Low warm marker lenses near the path do not add dynamic lights.
+ group('Warm garden marker lenses',box,lamp,[-1,1].flatMap(n=>[2.4,4.5,6.2].map(z=>[n*4.04,.126,z,.108,.063,.088])));
+ const prior=S.onBeforeRender;S.onBeforeRender=function(...args){prior?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';lamp.emissiveIntensity=estateBlue?.96:.12};
+})();
