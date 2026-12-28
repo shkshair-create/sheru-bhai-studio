@@ -353,6 +353,9 @@ function attachGLB(root,options={}){
   const arc=options.arcOffset===undefined?0:options.arcOffset;if(!Number.isFinite(arc))return null;
   const pace=options.arcPacing===undefined?'parametric':options.arcPacing;if(!['parametric','distance'].includes(pace))return null;
   const easing=options.easing===undefined?'smoothstep':options.easing;
+  const aimStart=options.aimStart===undefined?0:options.aimStart,aimEnd=options.aimEnd===undefined?1:options.aimEnd;
+  if(!Number.isFinite(aimStart)||!Number.isFinite(aimEnd)||aimStart<0||aimEnd>1||aimStart>=aimEnd)return null;
+  const splitAim=aimStart!==0||aimEnd!==1;
   if(!['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'].includes(easing))return null;
   const curve=u=>easing==='smootherstep'?u*u*u*(10+u*(-15+6*u)):easing==='linear'?u:easing==='ease-in'?u*u:easing==='ease-out'?u*(2-u):easing==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
   if(timed&&(!Number.isFinite(duration)||duration<=0))return null;
@@ -374,8 +377,10 @@ function attachGLB(root,options={}){
   };
   return progress=>{if(disposed||!Number.isFinite(progress))return null;
    const u=Math.max(0,Math.min(1,timed?progress/duration:progress)),t=curve(u);
+   const aimT=splitAim?curve(Math.max(0,Math.min(1,(u-aimStart)/(aimEnd-aimStart)))):t;
+   const aimEdge=splitAim?(u<=aimStart?a:u>=aimEnd?b:null):null;
    const edge=easing==='smootherstep'||arc?(u===0?a:u===1?b:null):null;
-   return {position:edge?{...edge.position}:cameraPoint(pathTime(t)),target:edge?{...edge.target}:point(a.target,b.target,t),fov:edge?edge.fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
+   return {position:edge?{...edge.position}:cameraPoint(pathTime(t)),target:aimEdge?{...aimEdge.target}:edge?{...edge.target}:point(a.target,b.target,aimT),fov:edge?edge.fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
   };
  }
  function handoffSequence(cues,segments){
