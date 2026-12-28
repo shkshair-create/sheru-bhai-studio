@@ -554,3 +554,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Weathered stone end spalls',sph,face,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*(7.17+.035*Math.sin(i)),.021,3.72+i*.057,.022,.014,.017])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 36: service walk stone and drainage.
+(()=>{
+ const root=new T.Group();root.name='Batch 36 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const gravel=M(0x807363,.99), sand=M(0x9f927d,.96), iron=M(0x47433d,.82,.23);
+ row('Service walk stone flags',box,sand,Array.from({length:9},(_,i)=>[7.57+.08*Math.sin(i),.031,9.95-i*.38,.45,.049,.35]));
+ row('Service walk gravel joints',box,gravel,Array.from({length:8},(_,i)=>[7.57,.016,9.76-i*.38,.38,.028,.024]));
+ row('Service drain slab collars',box,gravel,[[7.91,.034,9.06,.24,.052,.43]]);
+ row('Service drain iron channel',box,iron,[[7.91,.066,9.06,.15,.017,.35]]);
+ row('Service drain grate crossbars',box,sand,Array.from({length:7},(_,i)=>[7.91,.078,8.91+i*.05,.136,.010,.013]));
+ row('Service walk loose gravel',sph,gravel,Array.from({length:17},(_,i)=>[7.88+.045*Math.sin(i*2.22),.017,6.77+i*.17,.023+(i%3)*.004,.012,.018]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
