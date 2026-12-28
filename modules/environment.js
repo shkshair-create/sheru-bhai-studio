@@ -681,3 +681,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Rill bank sparse grass blades',angular,reeds,Array.from({length:20},(_,i)=>[center(i/20)+.17+.047*Math.sin(i*2.11),.051,12.44+i*.043,.011,.058+(i%4)*.007,.014,i*.47]));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 45: garden floodplain microtopography.
+(()=>{
+ const root=new T.Group();root.name='Batch 45 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const cut=new T.IcosahedronGeometry(1,0), silt=M(0x867359,.94), wet=M(0x615644,.82), litter=M(0x655039,1), green=M(0x65714d,.98);
+ row('Floodplain silt ridges',sph,silt,Array.from({length:11},(_,i)=>[9.25+.13*Math.sin(i*.47),.027,13.34+i*.042,.092,.019,.039,i*.19]));
+ row('Floodplain damp sand pockets',sph,wet,Array.from({length:12},(_,i)=>[9.22+.22*Math.sin(i*2.19),.017,13.33+i*.048,.067,.009,.048,i*.67]));
+ row('Floodplain exposed bank aggregate',cut,silt,Array.from({length:17},(_,i)=>[9.52+.045*Math.sin(i*2.1),.031,13.35+i*.034,.021+(i%4)*.008,.018,.017,i*.77]));
+ row('Floodplain stranded stem fragments',cut,litter,Array.from({length:11},(_,i)=>[9.34+.14*Math.sin(i*1.88),.027,13.41+i*.056,.063,.008,.012,i*.51]));
+ row('Floodplain pioneer grass tufts',cut,green,Array.from({length:15},(_,i)=>[9.60+.06*Math.sin(i*2.18),.062,13.38+i*.038,.019,.073+(i%3)*.011,.016,i*.83]));
+ row('Floodplain mixed ground-cover margins',sph,green,Array.from({length:10},(_,i)=>[9.60+.074*Math.sin(i*1.8),.036,13.46+i*.053,.066,.022,.051,i*.63]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
