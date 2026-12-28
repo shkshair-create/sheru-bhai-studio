@@ -250,6 +250,12 @@ export function createAudioLane() {
     canvasFlap(position={}) { voice('noise',640,190,0.32,0.11,0,false,{position}); },
     ceramicClink(position={}) { voice('triangle',1720,1280,0.14,0.08,0,false,{position}); },
     ropeTension(position={}) { voice('triangle',240,120,0.26,0.07,0,false,{position}); },
+    matchStrike(position={}) { voice('noise',3700,810,0.24,0.13,0,false,{position}); },
+    drawerShut(position={}) { voice('triangle',185,66,0.19,0.13,0,false,{position}); },
+    coinSpin(position={}) { voice('sine',1900,1100,0.44,0.08,0,false,{position}); },
+    shoeScuff(position={}) { voice('noise',960,310,0.22,0.12,0,false,{position}); },
+    distantCrow(position={}) { voice('triangle',720,410,0.38,0.075,0,false,{position}); },
+    windowRattle(position={}) { voice('triangle',345,220,0.24,0.068,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
