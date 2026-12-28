@@ -489,3 +489,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  add('Low garden grass clumps',sph,foliage,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*(6.94+.09*Math.sin(i*3)),.11,3.48+i*.31,.074,.13+(i%3)*.033,.070])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+
+// Environment batch 31: crafted joinery and planted courtyard edges.
+(()=>{
+ const root=new T.Group();root.name='Batch 31 courtyard';S.add(root);
+ const sandstone=M(0xb29d80,.94), dark=M(0x554d43,.88), brass=M(0x8c704d,.47,.46), leaf31=M(0x617248,.99);
+ function instances(name,geo,mat,rows){const o=new T.InstancedMesh(geo,mat,rows.length),p=new T.Object3D();o.name=name;o.receiveShadow=true;rows.forEach(([x,y,z,w,h,d],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.updateMatrix();o.setMatrixAt(i,p.matrix)});o.computeBoundingSphere();root.add(o)};
+ instances('Roof cornice brackets',box,sandstone,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*(4.7+i*.78),4.89,-8.31,.17,.16,.24])));
+ instances('Door panel beading',box,dark,[-1,1].flatMap(n=>[.64,1.43].map(y=>[n*1.19,y,-7.62,.17,.031,.033])));
+ instances('Bronze balcony fixings',sph,brass,[-1,1].flatMap(n=>[.44,1.33,2.22,3.11,4].map(x=>[n*x,3.31,-5.19,.031,.027,.016])));
+ instances('Courtyard mowing strips',box,sandstone,[-1,1].flatMap(n=>Array.from({length:12},(_,i)=>[n*6.70,.032,3.10+i*.27,.071,.044,.255])));
+ instances('Fountain maintenance pavers',box,dark,Array.from({length:7},(_,i)=>[8.67+i*.45,.037,13.02,.424,.067,.23]));
+ instances('Low thyme border',sph,leaf31,[-1,1].flatMap(n=>Array.from({length:10},(_,i)=>[n*(6.61+.068*Math.sin(i*2)),.105,3.22+i*.31,.095,.10+(i%3)*.022,.094])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
