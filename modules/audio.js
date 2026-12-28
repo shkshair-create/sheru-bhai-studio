@@ -328,6 +328,12 @@ export function createAudioLane() {
     pencilTap(position={}) { voice('square',1140,690,0.055,0.024,0,false,{position}); },
     cardCatalogClick(position={}) { voice('square',360,240,0.08,0.032,0,false,{position}); },
     readingLampSwitch(position={}) { voice('triangle',870,340,0.075,0.08,0,false,{position}); },
+    shopDoorBell(position={}) { voice('sine',1250,1100,0.46,0.12,0,false,{position}); },
+    registerLatch(position={}) { voice('square',520,210,0.08,0.035,0,false,{position}); },
+    coinTrayPing(position={}) { voice('sine',1750,1500,0.26,0.105,0,false,{position}); },
+    paperBagCrinkle(position={}) { voice('sawtooth',620,140,0.17,0.035,0,false,{position}); },
+    glassBottleSet(position={}) { voice('triangle',880,310,0.18,0.09,0,false,{position}); },
+    shopShutterRattle(position={}) { voice('sawtooth',290,70,0.38,0.043,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
