@@ -27,3 +27,23 @@ export async function loadMaterial(THREE, id, {maps={}, repeat=[1,1], flipY=true
   const material = new THREE.MeshStandardMaterial(params);
   return {material, dispose(){material.dispose(); for (const {value:[,texture]} of results) texture.dispose();}};
 }
+
+// Bind shelf maps without replacing the existing material or its scene references.
+const shelfMaps = {
+  stone: {baseColor:'Rock030_1K-JPG_Color.jpg',normal:'Rock030_1K-JPG_NormalGL.jpg',roughness:'Rock030_1K-JPG_Roughness.jpg',ao:'Rock030_1K-JPG_AmbientOcclusion.jpg'},
+  wood: {baseColor:'wood_floor_diff_1k.jpg',normal:'wood_floor_nor_gl_1k.jpg',roughness:'wood_floor_rough_1k.jpg'},
+  fabric: {baseColor:'Fabric001_1K-JPG_Color.jpg',normal:'Fabric001_1K-JPG_NormalGL.jpg',roughness:'Fabric001_1K-JPG_Roughness.jpg'}
+};
+export async function applyShelfMaterial(THREE, target, id, {mobile=false, repeat=[1,1]}={}) {
+  if (!Object.hasOwn(shelfMaps,id)) throw new Error('Unsupported shelf binding: '+id);
+  const maps={...shelfMaps[id]};
+  if (mobile) { delete maps.ao; delete maps.normal; }
+  const {material,dispose}=await loadMaterial(THREE,id,{maps,repeat});
+  for (const slot of Object.values(slots)) target[slot]=material[slot] ?? null;
+  target.bumpMap=null;
+  target.roughness=material.roughness;
+  target.metalness=material.metalness;
+  target.needsUpdate=true;
+  target.addEventListener('dispose',dispose);
+  return target;
+}
