@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–28. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–29. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -470,6 +470,13 @@
     piece('bronze',box,0x3f332b,rx+.67,ry+.20,rz,.095,.40,.095);
     piece('velvet',box,0x791f30,rx+.67,ry+.478,rz,.18,.031,.115); // Bound book
     piece('ceramic',pot,0xe4d5ac,rx-.66,ry+.13,rz,.25,.26,.25); // Glazed planter
+    // Batch 29: six reading-nook finishing details.
+    for (const x of [-.39,.39]) piece('cedar',box,0x855d3d,rx+x,ry+.66,rz,.066,.067,.42); // Armrest pair
+    piece('linen',box,0xe4d5ac,rx,ry+.526,rz+.205,.69,.009,.014); // Cushion seam
+    piece('brass trim',box,0xb38a51,rx+.67,ry+.421,rz+.157,.28,.024,.015); // Table inlay
+    piece('linen',box,0xe4d5ac,rx+.67,ry+.478,rz+.057,.16,.019,.01); // Book page edges
+    piece('brass trim',box,0xb38a51,rx+.71,ry+.496,rz+.049,.018,.006,.027); // Bookmark tab
+    piece('terra',pot,0xb36448,rx-.66,ry+.013,rz,.31,.026,.31); // Planter saucer
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
