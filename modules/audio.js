@@ -262,6 +262,12 @@ export function createAudioLane() {
     bicycleBell(position={}) { voice('sine',1630,1550,0.35,0.081,0,false,{position}); },
     looseFloorboard(position={}) { voice('triangle',310,110,0.35,0.09,0,false,{position}); },
     porchChime(position={}) { voice('sine',1280,1220,0.58,0.07,0,false,{position}); },
+    glovePull(position={}) { voice('noise',820,300,0.19,0.094,0,false,{position}); },
+    woodenCrate(position={}) { voice('triangle',168,68,0.27,0.12,0,false,{position}); },
+    stoneSkip(position={}) { voice('sine',680,350,0.11,0.09,0,false,{position}); },
+    fountainValve(position={}) { voice('noise',1930,420,0.35,0.11,0,false,{position}); },
+    brassDoorbell(position={}) { voice('triangle',780,773,0.49,0.075,0,false,{position}); },
+    bambooChime(position={}) { voice('sine',510,494,0.32,0.09,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
