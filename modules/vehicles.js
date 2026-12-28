@@ -361,8 +361,10 @@ function attachGLB(root,options={}){
   const splitLens=lensStart!==0||lensEnd!==1;
   const lensMode=options.lensInterpolation===undefined?'fov':options.lensInterpolation;
   if(!['fov','focal-length'].includes(lensMode))return null;
-  if(!['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'].includes(easing))return null;
-  const curve=u=>easing==='smootherstep'?u*u*u*(10+u*(-15+6*u)):easing==='linear'?u:easing==='ease-in'?u*u:easing==='ease-out'?u*(2-u):easing==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
+  const lensEasing=options.lensEasing===undefined?easing:options.lensEasing;
+  const curves=['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'];
+  if(!curves.includes(easing)||!curves.includes(lensEasing))return null;
+  const curve=(u,mode=easing)=>mode==='smootherstep'?u*u*u*(10+u*(-15+6*u)):mode==='linear'?u:mode==='ease-in'?u*u:mode==='ease-out'?u*(2-u):mode==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
   if(timed&&(!Number.isFinite(duration)||duration<=0))return null;
   const a=handoffShot(from),b=handoffShot(to);if(!a||!b)return null;
   const blend=(x,y,t)=>x+(y-x)*t;
@@ -386,7 +388,7 @@ function attachGLB(root,options={}){
   return progress=>{if(disposed||!Number.isFinite(progress))return null;
    const u=Math.max(0,Math.min(1,timed?progress/duration:progress)),t=curve(u);
    const aimT=splitAim?curve(Math.max(0,Math.min(1,(u-aimStart)/(aimEnd-aimStart)))):t;
-   const lensT=splitLens?curve(Math.max(0,Math.min(1,(u-lensStart)/(lensEnd-lensStart)))):t;
+   const lensT=splitLens?curve(Math.max(0,Math.min(1,(u-lensStart)/(lensEnd-lensStart))),lensEasing):lensEasing===easing?t:curve(u,lensEasing);
    const lensEdge=splitLens?(u<=lensStart?a:u>=lensEnd?b:null):null;
    const aimEdge=splitAim?(u<=aimStart?a:u>=aimEnd?b:null):null;
    const edge=easing==='smootherstep'||arc?(u===0?a:u===1?b:null):null;
