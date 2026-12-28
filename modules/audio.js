@@ -346,6 +346,12 @@ export function createAudioLane() {
     harborFenderThump(position={}) { voice('sine',130,48,0.21,0.11,0,false,{position}); },
     oarWaterDip(position={}) { voice('sawtooth',330,72,0.25,0.03,0,false,{position}); },
     gangwayClank(position={}) { voice('square',460,190,0.16,0.035,0,false,{position}); },
+    theaterSeatFold(position={}) { voice('triangle',270,86,0.18,0.1,0,false,{position}); },
+    velvetCurtainPull(position={}) { voice('sawtooth',390,105,0.35,0.027,0,false,{position}); },
+    stageTrapLatch(position={}) { voice('square',460,185,0.08,0.041,0,false,{position}); },
+    projectorSwitch(position={}) { voice('triangle',930,400,0.075,0.075,0,false,{position}); },
+    ticketScannerBeep(position={}) { voice('sine',1380,1380,0.093,0.095,0,false,{position}); },
+    backstageCueBuzzer(position={}) { voice('square',288,282,0.19,0.034,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
