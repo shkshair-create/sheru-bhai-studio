@@ -502,6 +502,12 @@ export function createAudioLane() {
     gymWeightPlateSetdown(position={}) { voice('noise',2650*(0.94+Math.random()*0.12),390,0.14*(0.92+Math.random()*0.16),0.15,0,false,{position:{pan:0.52,distance:3,...position},ambient:false}); },
     gymVentBackground(position={}) { voice('noise',760*(0.94+Math.random()*0.12),310,0.87*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
     gymFarTreadmillWash(position={}) { voice('noise',1040*(0.94+Math.random()*0.12),460,0.86*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
+    atticWoodRafterCreak(position={}) { voice('noise',1230*(0.94+Math.random()*0.12),260,0.48*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.44,distance:3,...position},ambient:false}); },
+    atticCardboardDrag(position={}) { voice('noise',1910*(0.94+Math.random()*0.12),560,0.41*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.39,distance:2,...position},ambient:false}); },
+    atticDustClothSweep(position={}) { voice('noise',3730*(0.94+Math.random()*0.12),1150,0.36*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.31,distance:1,...position},ambient:false}); },
+    atticTrunkLatchClick(position={}) { voice('noise',4410*(0.94+Math.random()*0.12),610,0.093*(0.92+Math.random()*0.16),0.145,0,false,{position:{pan:0.46,distance:2,...position},ambient:false}); },
+    atticRoofRainWash(position={}) { voice('noise',3050*(0.94+Math.random()*0.12),1340,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.66,distance:5,...position},ambient:true}); },
+    atticWindowDraft(position={}) { voice('noise',1140*(0.94+Math.random()*0.12),480,0.83*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:0.65,distance:4,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
