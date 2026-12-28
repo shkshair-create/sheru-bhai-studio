@@ -351,6 +351,7 @@ function attachGLB(root,options={}){
  function handoffTransition(from,to,options={}){if(!options||typeof options!=='object')return null;
   const duration=options.durationSeconds, timed=duration!==undefined;
   const arc=options.arcOffset===undefined?0:options.arcOffset;if(!Number.isFinite(arc))return null;
+  const pace=options.arcPacing===undefined?'parametric':options.arcPacing;if(!['parametric','distance'].includes(pace))return null;
   const easing=options.easing===undefined?'smoothstep':options.easing;
   if(!['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'].includes(easing))return null;
   const curve=u=>easing==='smootherstep'?u*u*u*(10+u*(-15+6*u)):easing==='linear'?u:easing==='ease-in'?u*u:easing==='ease-out'?u*(2-u):easing==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
@@ -360,10 +361,21 @@ function attachGLB(root,options={}){
   const point=(x,y,t)=>({x:blend(x.x,y.x,t),y:blend(x.y,y.y,t),z:blend(x.z,y.z,t)});
   const dx=b.position.x-a.position.x,dz=b.position.z-a.position.z,length=Math.hypot(dx,dz);
   const cameraPoint=t=>{const p=point(a.position,b.position,t);if(arc&&length>1e-8){const offset=4*t*(1-t)*arc;p.x-=dz/length*offset;p.z+=dx/length*offset;}return p;};
+  const distances=[0], resolution=64;
+  if(pace==='distance'&&arc&&length>1e-8){
+   const dy=b.position.y-a.position.y,scale=Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz),Math.abs(arc));
+   const chord=Math.hypot(dx/scale,dy/scale,dz/scale),bend=arc/scale;
+   for(let i=0;i<resolution;i++)distances.push(distances[i]+Math.hypot(chord,4*bend*(1-2*(i+.5)/resolution)));
+  }
+  const pathTime=t=>{if(distances.length===1||t<=0||t>=1)return t;
+   const want=t*distances[resolution];let lo=0,hi=resolution;
+   while(hi-lo>1){const mid=(lo+hi)>>1;if(distances[mid]<want)lo=mid;else hi=mid;}
+   return (lo+(want-distances[lo])/(distances[hi]-distances[lo]))/resolution;
+  };
   return progress=>{if(disposed||!Number.isFinite(progress))return null;
    const u=Math.max(0,Math.min(1,timed?progress/duration:progress)),t=curve(u);
    const edge=easing==='smootherstep'||arc?(u===0?a:u===1?b:null):null;
-   return {position:edge?{...edge.position}:cameraPoint(t),target:edge?{...edge.target}:point(a.target,b.target,t),fov:edge?edge.fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
+   return {position:edge?{...edge.position}:cameraPoint(pathTime(t)),target:edge?{...edge.target}:point(a.target,b.target,t),fov:edge?edge.fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
   };
  }
  function handoffSequence(cues,segments){
