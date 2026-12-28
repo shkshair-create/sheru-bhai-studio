@@ -339,9 +339,18 @@ function attachGLB(root,options={}){
  function pause(on=true){if(disposed||typeof on!=='boolean')return false;paused=on;return true;}
  const controls=()=>({...command});
  function shot(){const yaw=root.rotation.y,x=root.position.x,y=root.position.y,z=root.position.z;const point=(side,up,along)=>({x:x+Math.cos(yaw)*side+Math.sin(yaw)*along*forward,y:y+up,z:z-Math.sin(yaw)*side+Math.cos(yaw)*along*forward});const span=Math.max(1,size.z),height=Math.max(.4,size.y);return {position:{x,y,z},heading:yaw,overhead:point(0,span*1.6,0),low:point(span*.62,height*.12,span*.75),rearQuarter:point(span*.76,height*.65,-span),frontQuarter:point(-span*.76,height*.65,span),orbit:(angle=0)=>point(Math.sin(angle)*span,height*.7,-Math.cos(angle)*span),dimensions:{width:size.x,height:size.y,length:size.z},chase:point(0,height*.85,-span*1.25),side:point(span*.85,height*.55,0),front:point(0,height*.55,span*1.25),target:point(0,height*.33,0)};}
+ function handoffShot(options={}){if(disposed||!options||typeof options!=='object')return null;
+  const {cue='board',side='left',anchor='placement'}=options;
+  if(!['board','dismount'].includes(cue)||!['left','right'].includes(side)||!['placement','live'].includes(anchor))return null;
+  const placed=anchor==='placement', yaw=placed?pose0.y:root.rotation.y;
+  const x=placed?pose0.px:root.position.x,y=placed?pose0.height:root.position.y,z=placed?pose0.pz:root.position.z;
+  const lateral=side==='left'?1:-1, span=Math.max(1,size.z),width=Math.max(.45,size.x),height=Math.max(.45,size.y);
+  const point=(across,up,along)=>({x:x+Math.cos(yaw)*across+Math.sin(yaw)*along*forward,y:y+up,z:z-Math.sin(yaw)*across+Math.cos(yaw)*along*forward});
+  return {cue,side,anchor,position:point(lateral*Math.max(width,span*.7),height*(cue==='board'?1.05:1.18),span*(cue==='board'?-.64:.52)),target:point(lateral*width*(cue==='board'?.18:.45),height*.58,0),fov:cue==='board'?42:46};
+ }
  const record={root,step,reset};imports.add(record);
  function detach(options={}){if(disposed||options?.restorePose&&options?.restorePlacement)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}for(const light of beams){root.remove(light,light.target);light.dispose?.();}for(const [n,old,next,cs,rs] of appearanceOriginal){n.material=old;n.castShadow=cs;n.receiveShadow=rs;for(const m of [].concat(next))if(m&&!([].concat(old)).includes(m))m.dispose();}if(options?.restorePose){root.position.copy(original.p);root.quaternion.copy(original.q);}else if(options?.restorePlacement){root.position.set(pose0.px,pose0.height,pose0.pz);root.rotation.set(pose0.x,pose0.y,pose0.z,root.rotation.order);}return true;}
- return {set,state,reset,place,pause,controls,shot,appearanceState,detach,report};
+ return {set,state,reset,place,pause,controls,shot,handoffShot,appearanceState,detach,report};
 }
 window.SheruVehicles={attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
