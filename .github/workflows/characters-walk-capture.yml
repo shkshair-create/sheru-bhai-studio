@@ -4,7 +4,7 @@ on:
     branches: [characters-walk-lab]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   capture:
     runs-on: ubuntu-24.04
@@ -84,3 +84,16 @@ jobs:
         with:
           name: character-walk-capture
           path: walk-artifacts/
+      - name: Commit QA clip to walk lab only
+        if: github.ref == 'refs/heads/characters-walk-lab'
+        run: |
+          clip=walk-artifacts/two-stride-full-body-side.mp4
+          test -s "$clip"
+          test "$(stat -c%s "$clip")" -lt 100000000
+          mkdir -p qa
+          cp "$clip" qa/two-stride-full-body-side.mp4
+          git add -f -- qa/two-stride-full-body-side.mp4
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Save Round 19 QA side clip'
+            git push origin HEAD:refs/heads/characters-walk-lab
+          fi
