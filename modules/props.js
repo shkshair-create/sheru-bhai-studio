@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–21. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–22. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -397,6 +397,13 @@
     piece('brass cap',pot,0xb38a51,jx,jy+.723,jz,.08,.061,.08); // Cover knob
     piece('brass trim',box,0xb38a51,jx,jy+.30,jz+.21,.049,.042,.13); // Draw tap
     piece('ceramic',pot,0xe4d5ac,jx,jy+.055,jz+.34,.26,.10,.26); // Drip bowl
+    // Batch 22: six garden watering station refinements.
+    piece('limestone',box,0xc6b697,jx,jy+.015,jz+.35,.36,.03,.30); // Bowl pad
+    piece('brass cap',pot,0xb38a51,jx,jy+.56,jz,.396,.028,.396); // Jar collar
+    piece('brass trim',box,0xb38a51,jx,jy+.342,jz+.237,.12,.021,.034); // Tap handle
+    piece('threshold',box,0x5b544d,jx,jy+.107,jz+.34,.15,.006,.13); // Bowl interior
+    piece('cedar',box,0x855d3d,jx+.36,jy+.245,jz,.12,.49,.18); // Towel peg post
+    piece('linen',box,0xe4d5ac,jx+.36,jy+.413,jz+.096,.105,.13,.025); // Hand towel
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
