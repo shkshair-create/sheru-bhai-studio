@@ -580,3 +580,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Raised path edge end stones',box,stone,[[7.31,.058,6.68,.132,.093,.32],[7.31,.058,10.22,.132,.093,.31]]);
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 38: terrace movement joints and door hardware.
+(()=>{
+ const root=new T.Group();root.name='Batch 38 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const stone=M(0x9b8d78,.91), seal=M(0x524b40,.98), iron=M(0x4a4439,.62,.31), bronze=M(0x776148,.51,.4);
+ row('Terrace slab control joints',box,seal,[ -2.56,-1.28,1.28,2.56].map(x=>[x,.028,-5.76,.014,.008,.65]));
+ row('Terrace step end stone patches',box,stone,[-1,1].flatMap(n=>[.08,.16].map(y=>[n*2.91,y,-5.34,.19,.038,.079])));
+ row('Door threshold wear inserts',box,stone,[-.68,-.34,0,.34,.68].map(x=>[x,.029,-7.53,.30,.015,.084]));
+ row('Door pull backplates',box,iron,[-.17,.17].map(x=>[x,1.02,-7.608,.048,.183,.016]));
+ row('Door pull grips',box,bronze,[-.17,.17].map(x=>[x,1.02,-7.563,.025,.139,.033]));
+ row('Door pull mounts',sph,bronze,[-.17,.17].flatMap(x=>[.963,1.077].map(y=>[x,y,-7.584,.022,.018,.032])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
