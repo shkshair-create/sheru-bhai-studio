@@ -496,6 +496,12 @@ export function createAudioLane() {
     courtyardClayPotScrape(position={}) { voice('noise',2990*(0.94+Math.random()*0.12),740,0.28*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.32,distance:2,...position},ambient:false}); },
     courtyardCanopyWind(position={}) { voice('noise',1580*(0.94+Math.random()*0.12),550,0.9*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.67,distance:4,...position},ambient:true}); },
     courtyardWaterChannelWash(position={}) { voice('noise',2200*(0.94+Math.random()*0.12),1010,0.91*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.68,distance:4,...position},ambient:true}); },
+    gymRubberSolePivot(position={}) { voice('noise',2350*(0.94+Math.random()*0.12),620,0.2*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.33,distance:1,...position},ambient:false}); },
+    gymBenchVinylShift(position={}) { voice('noise',1250*(0.94+Math.random()*0.12),350,0.24*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.4,distance:2,...position},ambient:false}); },
+    gymMatUnroll(position={}) { voice('noise',2450*(0.94+Math.random()*0.12),810,0.52*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.48,distance:2,...position},ambient:false}); },
+    gymWeightPlateSetdown(position={}) { voice('noise',2650*(0.94+Math.random()*0.12),390,0.14*(0.92+Math.random()*0.16),0.15,0,false,{position:{pan:0.52,distance:3,...position},ambient:false}); },
+    gymVentBackground(position={}) { voice('noise',760*(0.94+Math.random()*0.12),310,0.87*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
+    gymFarTreadmillWash(position={}) { voice('noise',1040*(0.94+Math.random()*0.12),460,0.86*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
