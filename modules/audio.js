@@ -286,6 +286,12 @@ export function createAudioLane() {
     thermosCap(position={}) { voice('triangle',690,245,0.14,0.081,0,false,{position}); },
     platformBell(position={}) { voice('sine',1040,1020,0.54,0.08,0,false,{position}); },
     awningFlutter(position={}) { voice('noise',930,410,0.49,0.11,0,false,{position}); },
+    chalkStroke(position={}) { voice('noise',2100,710,0.24,0.095,0,false,{position}); },
+    chalkTap(position={}) { voice('triangle',840,345,0.082,0.088,0,false,{position}); },
+    deskDrawer(position={}) { voice('noise',510,235,0.32,0.1,0,false,{position}); },
+    pencilDrop(position={}) { voice('triangle',1130,320,0.12,0.085,0,false,{position}); },
+    schoolBell(position={}) { voice('sine',880,850,0.79,0.085,0,false,{position}); },
+    notebookClose(position={}) { voice('noise',690,210,0.19,0.12,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
