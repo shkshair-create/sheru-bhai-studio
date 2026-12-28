@@ -1,0 +1,64 @@
+name: Character walk software WebGL
+on:
+  push:
+    branches: [characters-walk-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install headless test tools
+        run: |
+          npm install --no-save playwright@1.51.1 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+      - name: Capture both cameras and check pixels
+        run: |
+          mkdir -p walk-artifacts
+          python3 -m http.server 8765 --bind 127.0.0.1 >walk-artifacts/server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { PNG } from 'pngjs';
+          import fs from 'node:fs';
+          const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page = await browser.newPage({viewport:{width:900,height:850},deviceScaleFactor:1,recordVideo:{dir:'walk-artifacts',size:{width:900,height:850}}});
+          const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+          const report={errors,cameras:{}};
+          function pixels(bytes){const {data,width,height}=PNG.sync.read(bytes);let bright=0, different=0;const ref=data.subarray(0,3);for(let i=0;i<data.length;i+=4){if(Math.max(data[i],data[i+1],data[i+2])>12)bright++;if(Math.abs(data[i]-ref[0])+Math.abs(data[i+1]-ref[1])+Math.abs(data[i+2]-ref[2])>36)different++;}return {bright:bright/(width*height),different:different/(width*height)};}
+          try{
+            await page.goto('http://127.0.0.1:8765/walk-test.html');
+            await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Triangles drawn:'),{},{timeout:30000});
+            const canvas=page.locator('#screen canvas');
+            const staticImage=await canvas.screenshot({path:'walk-artifacts/static.png'});
+            report.static=pixels(staticImage);
+            await page.getByRole('button',{name:'Play / pause'}).click();
+            for(const side of ['Front','Side']){
+              await page.getByRole('button',{name:side,exact:true}).click();
+              const samples=[]; let prev=null, changed=0;
+              for(let i=0;i<10;i++){
+                await page.waitForTimeout(140);
+                const bytes=await canvas.screenshot({path:'walk-artifacts/'+side+'-'+i+'.png'});
+                const current=PNG.sync.read(bytes).data;
+                if(prev){let moved=0;for(let j=0;j<current.length;j+=4)if(Math.abs(current[j]-prev[j])+Math.abs(current[j+1]-prev[j+1])+Math.abs(current[j+2]-prev[j+2])>30)moved++;if(moved>current.length/4*.004)changed++;}
+                prev=current;samples.push(pixels(bytes));
+              }
+              report.cameras[side]={changed,samples,status:await page.locator('#status').innerText()};
+            }
+            const visible=x=>x.bright>.2&&x.different>.01;
+            report.pixelMotionPass=visible(report.static)&&Object.values(report.cameras).every(x=>x.changed>=4&&x.samples.every(visible));
+            report.footContactReview='Review the video and frames for heel strike, toe roll and sliding; ankle/toe telemetry is not a visual contact verdict.';
+            if(!report.pixelMotionPass||errors.length)throw Error('Non-black moving model check failed');
+          }catch(e){report.failure=e.message;await page.screenshot({path:'walk-artifacts/failure.png'}).catch(()=>{});process.exitCode=1;}
+          finally{fs.writeFileSync('walk-artifacts/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));await page.close();await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: character-walk-capture
+          path: walk-artifacts/
