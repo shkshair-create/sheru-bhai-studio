@@ -244,6 +244,12 @@ export function createAudioLane() {
     woodenWheel(position={}) { voice('triangle',116,78,0.32,0.1,0,false,{position}); },
     waterSplash(position={}) { voice('noise',1550,390,0.31,0.12,0,false,{position}); },
     windGust(position={}) { voice('noise',430,1100,1.1,0.12,0,false,{position}); },
+    lanternIgnite(position={}) { voice('noise',2100,390,0.19,0.1,0,false,{position}); },
+    stoneDebris(position={}) { voice('noise',930,290,0.38,0.12,0,false,{position}); },
+    metalGateRing(position={}) { voice('sine',990,972,0.48,0.072,0,false,{position}); },
+    canvasFlap(position={}) { voice('noise',640,190,0.32,0.11,0,false,{position}); },
+    ceramicClink(position={}) { voice('triangle',1720,1280,0.14,0.08,0,false,{position}); },
+    ropeTension(position={}) { voice('triangle',240,120,0.26,0.07,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
