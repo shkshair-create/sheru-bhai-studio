@@ -359,11 +359,16 @@ function attachGLB(root,options={}){
   const lensStart=options.lensStart===undefined?0:options.lensStart,lensEnd=options.lensEnd===undefined?1:options.lensEnd;
   if(!Number.isFinite(lensStart)||!Number.isFinite(lensEnd)||lensStart<0||lensEnd>1||lensStart>=lensEnd)return null;
   const splitLens=lensStart!==0||lensEnd!==1;
+  const lensMode=options.lensInterpolation===undefined?'fov':options.lensInterpolation;
+  if(!['fov','focal-length'].includes(lensMode))return null;
   if(!['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'].includes(easing))return null;
   const curve=u=>easing==='smootherstep'?u*u*u*(10+u*(-15+6*u)):easing==='linear'?u:easing==='ease-in'?u*u:easing==='ease-out'?u*(2-u):easing==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
   if(timed&&(!Number.isFinite(duration)||duration<=0))return null;
   const a=handoffShot(from),b=handoffShot(to);if(!a||!b)return null;
   const blend=(x,y,t)=>x+(y-x)*t;
+  const focal=lensMode==='focal-length',rad=Math.PI/360;
+  const fa=focal?1/Math.tan(a.fov*rad):0,fb=focal?1/Math.tan(b.fov*rad):0;
+  const lensValue=t=>!focal?blend(a.fov,b.fov,t):t<=0?a.fov:t>=1?b.fov:Math.atan(1/blend(fa,fb,t))/rad;
   const point=(x,y,t)=>({x:blend(x.x,y.x,t),y:blend(x.y,y.y,t),z:blend(x.z,y.z,t)});
   const dx=b.position.x-a.position.x,dz=b.position.z-a.position.z,length=Math.hypot(dx,dz);
   const cameraPoint=t=>{const p=point(a.position,b.position,t);if(arc&&length>1e-8){const offset=4*t*(1-t)*arc;p.x-=dz/length*offset;p.z+=dx/length*offset;}return p;};
@@ -385,7 +390,7 @@ function attachGLB(root,options={}){
    const lensEdge=splitLens?(u<=lensStart?a:u>=lensEnd?b:null):null;
    const aimEdge=splitAim?(u<=aimStart?a:u>=aimEnd?b:null):null;
    const edge=easing==='smootherstep'||arc?(u===0?a:u===1?b:null):null;
-   return {position:edge?{...edge.position}:cameraPoint(pathTime(t)),target:aimEdge?{...aimEdge.target}:edge?{...edge.target}:point(a.target,b.target,aimT),fov:lensEdge?lensEdge.fov:edge?edge.fov:blend(a.fov,b.fov,lensT),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
+   return {position:edge?{...edge.position}:cameraPoint(pathTime(t)),target:aimEdge?{...aimEdge.target}:edge?{...edge.target}:point(a.target,b.target,aimT),fov:lensEdge?lensEdge.fov:edge?edge.fov:lensValue(lensT),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
   };
  }
  function handoffSequence(cues,segments){
