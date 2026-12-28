@@ -515,3 +515,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Dry leaf litter under thyme',sph,M(0x6c4d31,1),[-1,1].flatMap(n=>Array.from({length:16},(_,i)=>[n*(6.58+.19*Math.sin(i*2.4)),.018,3.20+i*.18,.042,.009,.020,i*2.4])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 33: rainwater hardware and fountain stonework.
+(()=>{
+ const root=new T.Group();root.name='Batch 33 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const iron=M(0x494740,.78,.23), stone=M(0x9a8b76,.94), soil=M(0x514635,.99);
+ row('Wing rainwater downpipes',box,iron,[-1,1].map(n=>[n*10.92,2.49,-8.26,.079,4.25,.078]));
+ row('Downpipe wall collars',box,iron,[-1,1].flatMap(n=>[.75,1.80,2.85,3.90].map(y=>[n*10.92,y,-8.259,.121,.039,.115])));
+ row('Downpipe stone splash blocks',box,stone,[-1,1].map(n=>[n*10.92,.051,-8.05,.26,.076,.52]));
+ row('Fountain path inset edge blocks',box,stone,Array.from({length:11},(_,i)=>[8.22+i*.34,.039,13.37,.31,.052,.123]));
+ row('Fountain pathway open joints',box,soil,Array.from({length:10},(_,i)=>[8.39+i*.34,.020,13.371,.029,.023,.116]));
+ row('Ground cover at splash blocks',sph,M(0x566048,.99),[-1,1].flatMap(n=>Array.from({length:7},(_,i)=>[n*(10.67+.066*i),.056,-7.72+.085*Math.sin(i*1.47),.045,.053+(i%3)*.015,.042])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
