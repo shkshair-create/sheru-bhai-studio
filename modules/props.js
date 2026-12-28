@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–34. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–35. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -540,6 +540,14 @@
     for(const x of [-.09,.09]) for(const z of [-.062,.062]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+1.009,iz+z,.025,.018,.025); // Tray feet
     piece('brass trim',box,0xb38a51,ex-3.63,ey+.218,ez+.247,.45,.012,.019); // Gate block reveal
     for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.026,fz+.88,.13,.052,.078); // Stage markers
+    // Batch 35: six finishes for tighter story framing.
+    for (const x of [-.1,.1]) piece('brass trim',box,0xb38a51,fx-.66+x,fy+.756,fz+.067,.07,.012,.018); // Plinth edge tabs
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.999,fz-.11,.146,.017,.146); // Vase lip
+    piece('threshold',box,0x5b544d,ix+.35,iy+1.043,iz+.068,.17,.008,.029); // Tray liner
+    piece('brass trim',box,0xb38a51,ix+.35,iy+1.041,iz-.084,.118,.019,.006); // Holder nameplate
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.135,ez+.244,.24,.082,.018); // Gate inset tablet
+    piece('brass trim',box,0xb38a51,fx,fy+.053,fz+.88,.09,.008,.048); // Center stage marker cap
+    
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
