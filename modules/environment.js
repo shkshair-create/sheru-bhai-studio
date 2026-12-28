@@ -313,3 +313,23 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  // Balance the photographic plate separately from fill and reflections.
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';const photoHDR=S.background?.name?.startsWith('qwantani_');S.backgroundIntensity=photoHDR?(estateBlue?.82:.94):1;if(photoHDR)R.toneMappingExposure=estateBlue?1.02:.94};
 })();
+
+// Environment batch 21: fine architectural detail and optical balance.
+(()=>{
+ const root=new T.Group();root.name='Batch 21 architectural details';S.add(root);
+ const stone=M(0xb7a78e,.91), iron=M(0x36332d,.54,.45), bronze=M(0x745736,.46,.55), oak=M(0x5d3926,.87);
+ const batches=new Map();const put=(name,mat,x,y,z,w,h,d,rz=0)=>{if(!batches.has(name))batches.set(name,{mat,poses:[]});batches.get(name).poses.push([x,y,z,w,h,d,rz])};
+ // Ashlar pilasters give the facade wings a measurable depth and rhythm.
+ for(const x of [-11,-9,-7,7,9,11])for(let j=0;j<7;j++)put('Ashlar pilasters',stone,x,.54+j*.613,-8.46,.18,.602,.18);
+ // Raised oak panels frame the existing foyer view rather than blocking it.
+ for(const n of [-1,1])for(const y of [.39,.88,1.37,1.86])put('Oak portal panels',oak,n*1.19,y,-7.70,.145,.40,.075);
+ // Flat-bar lattice behind the existing balcony balusters.
+ for(let i=-9;i<=9;i++)for(const a of [-.63,.63])put('Balcony iron lattice',iron,i*.43,3.10,-5.22,.022,.38,.026,a);
+ // Stair/terrace guard returns with separate posts and top rails.
+ for(const n of [-1,1]){for(const z of [-5.7,-6.65,-7.62])put('Terrace guard returns',bronze,n*4.29,3.13,z,.054,.69,.054);put('Terrace guard returns',bronze,n*4.29,3.45,-6.65,.075,.05,1.99)}
+ // Short wedge-like joints along the outer fountain coping catch grazing light.
+ for(let j=0;j<24;j++){const a=j*Math.PI/12;put('Fountain coping joints',stone,10+2.25*Math.cos(a),.156,9+2.25*Math.sin(a),.10,.045,.115)}
+ const pose=new T.Object3D();for(const [name,{mat,poses}] of batches){const o=new T.InstancedMesh(box,mat,poses.length);o.name=name;o.receiveShadow=true;poses.forEach(([x,y,z,w,h,d,r],i)=>{pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.z=r;pose.updateMatrix();o.setMatrixAt(i,pose.matrix)});o.computeBoundingSphere();root.add(o)}
+ // Photograph alignment is background-only; preserve reflection orientation and other sky presets.
+ const previous=S.onBeforeRender;S.onBeforeRender=function(...args){previous?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';const hdr=S.background?.name?.startsWith('qwantani_');S.backgroundBlurriness=hdr?(estateBlue?.021:.012):0};
+})();
