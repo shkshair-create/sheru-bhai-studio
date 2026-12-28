@@ -532,6 +532,12 @@ export function createAudioLane() {
     tramWheelFlangeScrape(position={}) { voice('noise',4400*(0.94+Math.random()*0.12),1350,0.56*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.46,distance:4,...position},ambient:false}); },
     tramCabinBlower(position={}) { voice('noise',790*(0.94+Math.random()*0.12),345,0.91*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
     tramDistantTrackWash(position={}) { voice('noise',1110*(0.94+Math.random()*0.12),445,0.95*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
+    amphitheaterStoneTread(position={}) { voice('noise',1900*(0.94+Math.random()*0.12),380,0.16*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.35,distance:2,...position},ambient:false}); },
+    amphitheaterProgramFold(position={}) { voice('noise',3900*(0.94+Math.random()*0.12),1110,0.27*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.29,distance:1,...position},ambient:false}); },
+    amphitheaterSeatHinge(position={}) { voice('noise',2750*(0.94+Math.random()*0.12),570,0.24*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.44,distance:2,...position},ambient:false}); },
+    amphitheaterRigFabricPull(position={}) { voice('noise',1530*(0.94+Math.random()*0.12),420,0.49*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.47,distance:3,...position},ambient:false}); },
+    amphitheaterFarAudienceWash(position={}) { voice('noise',920*(0.94+Math.random()*0.12),460,0.92*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.65,distance:5,...position},ambient:true}); },
+    amphitheaterTreeLineWind(position={}) { voice('noise',1740*(0.94+Math.random()*0.12),620,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
