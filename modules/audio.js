@@ -334,6 +334,12 @@ export function createAudioLane() {
     paperBagCrinkle(position={}) { voice('sawtooth',620,140,0.17,0.035,0,false,{position}); },
     glassBottleSet(position={}) { voice('triangle',880,310,0.18,0.09,0,false,{position}); },
     shopShutterRattle(position={}) { voice('sawtooth',290,70,0.38,0.043,0,false,{position}); },
+    galleyPanSet(position={}) { voice('triangle',550,155,0.19,0.12,0,false,{position}); },
+    ovenTimerPing(position={}) { voice('sine',1480,1470,0.41,0.13,0,false,{position}); },
+    cuttingBoardChop(position={}) { voice('square',220,81,0.065,0.043,0,false,{position}); },
+    ceramicPlateClink(position={}) { voice('sine',2040,1690,0.19,0.09,0,false,{position}); },
+    kettleRise(position={}) { voice('sine',780,1650,0.45,0.08,0,false,{position}); },
+    stoveDialTick(position={}) { voice('square',660,400,0.06,0.028,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
