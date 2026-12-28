@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–22. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–23. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -404,6 +404,14 @@
     piece('threshold',box,0x5b544d,jx,jy+.107,jz+.34,.15,.006,.13); // Bowl interior
     piece('cedar',box,0x855d3d,jx+.36,jy+.245,jz,.12,.49,.18); // Towel peg post
     piece('linen',box,0xe4d5ac,jx+.36,jy+.413,jz+.096,.105,.13,.025); // Hand towel
+    // Batch 23: six garden maintenance props.
+    const [mx,my,mz] = layout.gardenTools || [8.4,0,-6.3];
+    piece('cedar',box,0x855d3d,mx,my+.17,mz,.62,.34,.36); // Tool chest
+    piece('cedar',box,0x855d3d,mx,my+.363,mz,.66,.048,.40); // Chest lid
+    piece('brass trim',box,0xb38a51,mx,my+.29,mz+.188,.104,.09,.025); // Latch plate
+    piece('terra',pot,0xb36448,mx+.55,my+.12,mz,.28,.24,.28); // Spare pot
+    piece('linen',box,0xe4d5ac,mx-.17,my+.404,mz,.20,.034,.19); // Kneeling pad
+    piece('limestone',box,0xc6b697,mx,my+.022,mz+.42,.72,.044,.26); // Work step
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
