@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–72. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–73. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -807,6 +807,13 @@
     piece('threshold',box,0x5b544d,ix+.24,iy+1.05,iz-.215,.126,.028,.004); // Recessed name field
     for(const x of [-.074,.074]) piece('brass trim',box,0xb38a51,ix+.24+x,iy+1.05,iz-.214,.008,.008,.004); // Face fasteners
     piece('cedar',box,0x855d3d,ix+.24,iy+1.028,iz-.242,.13,.021,.032); // Rear support
+    // Batch 73: six desk nameplate details.
+    piece('brass trim',box,0xb38a51,ix+.24,iy+1.069,iz-.215,.133,.004,.004); // Face upper bead
+    piece('brass trim',box,0xb38a51,ix+.24,iy+1.029,iz-.215,.133,.004,.004); // Face lower bead
+    piece('linen',box,0xe4d5ac,ix+.24,iy+1.05,iz-.212,.11,.02,.002); // Replaceable card insert
+    piece('cedar',box,0x855d3d,ix+.24,iy+1.025,iz-.24,.11,.008,.009); // Back brace
+    for(const x of [-.07,.07]) piece('soil',pot,0x493124,ix+.24+x,iy+1.003,iz-.239,.014,.004,.014); // Rear desk pads
+    for(const x of [-.07,.07]) piece('soil',pot,0x493124,ix+.24+x,iy+1.003,iz-.198,.014,.004,.014); // Front desk pads
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
