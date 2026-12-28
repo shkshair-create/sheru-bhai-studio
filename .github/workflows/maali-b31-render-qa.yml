@@ -1,0 +1,58 @@
+name: Maali B31 render QA
+on:
+  push:
+    branches: [environment-batch-31]
+    paths: ['.github/workflows/maali-b31-render-qa.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.51.1 pngjs@7.0.0
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify Golden and Blue hour pixels
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node <<'NODE'
+          const { chromium } = require('playwright');
+          const { PNG } = require('pngjs');
+          (async () => {
+            const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try {
+              const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+              const errors = [];
+              page.on('pageerror', e => errors.push(e.message));
+              await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+              const canvas = page.locator('canvas[data-engine]').first();
+              async function capture(label) {
+                await canvas.waitFor({timeout:30000});
+                await page.waitForTimeout(4000);
+                const image = PNG.sync.read(await canvas.screenshot({timeout:30000}));
+                const viewport = page.viewportSize();
+                if(viewport.width!==390 || viewport.height!==844 || image.width<300 || image.height<500) throw Error('Wrong mobile dimensions');
+                let lit=0; const colors=new Set();
+                for(let i=0;i<image.data.length;i+=4){const [r,g,b]=image.data.subarray(i,i+3); if(Math.max(r,g,b)>30)lit++; colors.add((r>>4)*256+(g>>4)*16+(b>>4));}
+                const fraction=lit/(image.width*image.height);
+                console.log(label, image.width, image.height, 'non-dark fraction',fraction,'color bins',colors.size);
+                if(fraction<0.3 || colors.size<16) throw Error(label+' blank or nearly uniform');
+                return image;
+              }
+              await page.getByRole('button',{name:'Blue hour',exact:true}).waitFor();
+              const golden=await capture('Golden hour');
+              await page.getByRole('button',{name:'Blue hour',exact:true}).click();
+              await page.getByRole('button',{name:'Golden hour',exact:true}).waitFor();
+              const blue=await capture('Blue hour');
+              if(blue.width!==golden.width || blue.height!==golden.height) throw Error('Canvas dimensions changed');
+              let delta=0; for(let i=0;i<blue.data.length;i++) delta+=Math.abs(golden.data[i]-blue.data[i]);
+              console.log('Mean channel difference',delta/blue.data.length);
+              if(delta/blue.data.length<2 || errors.length) throw Error('Preset change not rendered or runtime errors: '+errors.join('; '));
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
