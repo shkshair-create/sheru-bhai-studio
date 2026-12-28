@@ -316,6 +316,12 @@ export function createAudioLane() {
     slateClap(position={}) { voice('noise',2800,570,0.08,0.12,0,false,{position}); },
     lensCapSnap(position={}) { voice('triangle',1430,460,0.085,0.095,0,false,{position}); },
     lightStandFoot(position={}) { voice('sine',147,55,0.2,0.13,0,false,{position}); },
+    ticketTear(position={}) { voice('sawtooth',710,170,0.13,0.045,0,false,{position}); },
+    turnstileClick(position={}) { voice('square',450,240,0.07,0.035,0,false,{position}); },
+    platformChime(position={}) { voice('sine',650,910,0.4,0.13,0,false,{position}); },
+    luggageLatch(position={}) { voice('triangle',420,120,0.12,0.11,0,false,{position}); },
+    trainAirBrake(position={}) { voice('sawtooth',290,63,0.45,0.036,0,false,{position}); },
+    stationBell(position={}) { voice('sine',980,970,0.55,0.15,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
