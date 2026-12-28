@@ -427,3 +427,23 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  group('Warm garden marker lenses',box,lamp,[-1,1].flatMap(n=>[2.4,4.5,6.2].map(z=>[n*4.04,.126,z,.108,.063,.088])));
  const prior=S.onBeforeRender;S.onBeforeRender=function(...args){prior?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';lamp.emissiveIntensity=estateBlue?.96:.12};
 })();
+
+// Environment batch 27: service court and facade finishing details.
+(()=>{
+ const root=new T.Group();root.name='Batch 27 finishes';S.add(root);
+ const stone=M(0xa99b83,.94), slate=M(0x626166,.91), metal=M(0x6c604f,.64,.35), leaf27=M(0x69794b,.96);
+ function meshRows(name,geo,mat,rows){const m=new T.InstancedMesh(geo,mat,rows.length),p=new T.Object3D();m.name=name;m.receiveShadow=true;rows.forEach(([x,y,z,w,h,d,ry=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=ry;p.updateMatrix();m.setMatrixAt(i,p.matrix)});m.computeBoundingSphere();root.add(m)}
+ // Projected side wall drip edges turn the front facade detail around the corners.
+ meshRows('Side wall stringcourses',box,stone,[-1,1].flatMap(n=>[2.49,4.72].map(y=>[n*12.03,y,-11.5,.17,.12,5.72])));
+ // Dark slate joints at the immediate entrance add breakup without changing the path.
+ meshRows('Entrance slate bands',box,slate,[-1,1].map(n=>[n*1.15,.052,-6.85,.034,.022,1.22]));
+ // Raised bronze glass stops are visible near the edges of the door side panels.
+ meshRows('Door glazing stops',box,metal,[-1,1].flatMap(n=>[.49,1.14,1.79].map(y=>[n*1.23,y,-7.66,.047,.065,.042])));
+ // Individual slate setts form a small maintenance strip behind the fountain.
+ meshRows('Fountain service setts',box,slate,Array.from({length:12},(_,i)=>[8.36+i%6*.59,.027,12.06+Math.floor(i/6)*.37,.565,.052,.346,(i%3-1)*.015]));
+ // Dry river stones sit just outside the existing terracotta planters.
+ meshRows('Planter river stones',sph,stone,[-1,1].flatMap(n=>Array.from({length:7},(_,i)=>{const a=i*.898;return [n*4.95+.31*Math.cos(a),.045,-4.95+.31*Math.sin(a),.069+(i%3)*.014,.045,.055]})));
+ // Low sedum cushions soften the ends of the two rows of garden stepping stones.
+ meshRows('Sedum path cushions',sph,leaf27,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*(4.5+(i%3)*.17),.10,5.96+Math.floor(i/3)*.19,.13,.11+(i%3)*.024,.10])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
