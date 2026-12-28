@@ -358,6 +358,12 @@ export function createAudioLane() {
     soakedMatPress(position={}) { voice('noise',485*(0.94+Math.random()*0.12),135,0.22*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     drainGrateRunoff(position={}) { voice('noise',1920*(0.94+Math.random()*0.12),1110,0.62*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     umbrellaShakeSpray(position={}) { voice('noise',4250*(0.94+Math.random()*0.12),1050,0.29*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    dryReedBrush(position={}) { voice('noise',3000*(0.94+Math.random()*0.12),1560,0.29*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    leafLitterToe(position={}) { voice('noise',2430*(0.94+Math.random()*0.12),620,0.16*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    gravelSlopeSkid(position={}) { voice('noise',3400*(0.94+Math.random()*0.12),980,0.36*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    pineNeedleScuff(position={}) { voice('noise',1670*(0.94+Math.random()*0.12),530,0.24*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    looseBarkScrape(position={}) { voice('noise',1100*(0.94+Math.random()*0.12),350,0.31*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    dryTwigCrush(position={}) { voice('noise',3750*(0.94+Math.random()*0.12),840,0.105*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
