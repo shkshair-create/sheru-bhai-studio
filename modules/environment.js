@@ -694,3 +694,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Floodplain mixed ground-cover margins',sph,green,Array.from({length:10},(_,i)=>[9.60+.074*Math.sin(i*1.8),.036,13.46+i*.053,.066,.022,.051,i*.63]));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+
+// Environment batch 46: floodplain ground-cover transition.
+(()=>{
+ const root=new T.Group();root.name='Batch 46 courtyard';S.add(root);
+ const pebble=new T.IcosahedronGeometry(1,0), blade=new T.ConeGeometry(1,2,4), clay=M(0x79654e,.98), silt=M(0x9a8568,.96), foliage=M(0x65714d,.98), straw=M(0x917b56,.99);
+ function row(name,geo,mat,n,shape){const a=new T.InstancedMesh(geo,mat,n),p=new T.Object3D();a.name=name;a.receiveShadow=true;for(let i=0;i<n;i++){const [x,y,z,w,h,d,rz=0]=shape(i);p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.set(0,i*.71,rz);p.updateMatrix();a.setMatrixAt(i,p.matrix)}a.computeBoundingSphere();root.add(a)}
+ row('Floodplain exposed clay margins',sph,clay,13,i=>[9.11+.061*Math.sin(i*1.13),.016,13.73+i*.034,.067,.009,.044]);
+ row('Floodplain pale fine sediment tongues',sph,silt,10,i=>[9.24+.10*Math.sin(i*.61),.018,13.75+i*.043,.053,.010,.042]);
+ row('Floodplain angular coarse lag',pebble,clay,17,i=>[9.42+.059*Math.sin(i*2.25),.026,13.72+i*.029,.020+(i%4)*.006,.015,.018]);
+ row('Floodplain dry bent stems',blade,straw,19,i=>[9.61+.094*Math.sin(i*2.2),.052,13.76+i*.024,.009,.048+(i%4)*.007,.009,.16*Math.sin(i*2)]);
+ row('Floodplain mixed young grass blades',blade,foliage,24,i=>[9.66+.11*Math.sin(i*2.38),.056,13.7+i*.022,.009,.055+(i%5)*.006,.012,.21*Math.sin(i)]);
+ row('Floodplain low broadleaf patches',sph,foliage,15,i=>[9.79+.062*Math.sin(i*2.15),.038,13.71+i*.039,.043,.018,.027]);
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
