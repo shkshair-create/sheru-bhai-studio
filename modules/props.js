@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–29. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–30. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -477,6 +477,40 @@
     piece('linen',box,0xe4d5ac,rx+.67,ry+.478,rz+.057,.16,.019,.01); // Book page edges
     piece('brass trim',box,0xb38a51,rx+.71,ry+.496,rz+.049,.018,.006,.027); // Bookmark tab
     piece('terra',pot,0xb36448,rx-.66,ry+.013,rz,.31,.026,.31); // Planter saucer
+    // Batch 30: six hero set pieces; anchors can be moved for story blocking.
+    const [ex,ey,ez] = layout.heroGate || [0,0,12.8];
+    // 1. Gate arrival pillars with capstones and warm inset panes.
+    for (const x of [-3.04,3.04]) {
+      piece('limestone',box,0xc6b697,ex+x,ey+.84,ez,.43,1.68,.43);
+      piece('threshold',box,0x5b544d,ex+x,ey+1.73,ez,.55,.14,.55);
+      piece('amber',box,0xffcb84,ex+x,ey+1.3,ez+.225,.14,.24,.03,0,0xef8b30);
+    }
+    // 2. Brass estate crest on a dark stone approach marker.
+    piece('threshold',box,0x5b544d,ex+3.65,ey+.62,ez-.17,.48,1.24,.24);
+    for (const y of [.89,1.13]) piece('brass trim',box,0xb38a51,ex+3.65,ey+y,ez-.038,.35,.028,.022);
+    for (const x of [-.09,0,.09]) piece('brass trim',box,0xb38a51,ex+3.65+x,ey+1,ez-.038,.043,.1,.024);
+    const [ix,iy,iz] = layout.heroReception || [-6.1,0,-7.32];
+    // 3. Mansion reception console with panelled cedar front.
+    piece('cedar',box,0x855d3d,ix,iy+.49,iz,1.51,.89,.36);
+    piece('threshold',box,0x5b544d,ix,iy+.966,iz,1.65,.076,.46);
+    for (const x of [-.49,0,.49]) {
+      piece('cedar',box,0x855d3d,ix+x,iy+.55,iz+.19,.39,.54,.038);
+      piece('brass trim',box,0xb38a51,ix+x,iy+.65,iz+.216,.12,.026,.028);
+    }
+    // 4. Reception ledger with an inset page block and spine.
+    piece('velvet',box,0x791f30,ix-.25,iy+1.024,iz,.33,.034,.25);
+    piece('linen',box,0xe4d5ac,ix-.25,iy+1.047,iz,.29,.016,.22);
+    piece('brass trim',box,0xb38a51,ix-.409,iy+1.043,iz,.017,.042,.24);
+    const [fx,fy,fz] = layout.heroStage || [9.65,0,-6.9];
+    // 5. Low stage with dark fascia, brass strip and center step.
+    piece('cedar',box,0x855d3d,fx,fy+.12,fz,2.18,.24,1.14);
+    piece('threshold',box,0x5b544d,fx,fy+.115,fz+.584,2.19,.20,.035);
+    piece('brass trim',box,0xb38a51,fx,fy+.198,fz+.607,2.08,.017,.015);
+    piece('limestone',box,0xc6b697,fx,fy+.056,fz+.738,.64,.112,.26);
+    // 6. Stage backdrop with deep folds and a gilded crossbar.
+    for (const x of [-.94,.94]) piece('bronze',box,0x3f332b,fx+x,fy+1.18,fz-.5,.074,1.88,.074);
+    piece('brass trim',box,0xb38a51,fx,fy+2.11,fz-.5,2.06,.069,.072);
+    for (let i=0;i<13;i++) piece('velvet',box,0x791f30,fx-.86+i*.143,fy+1.175,fz-.515+(i%2)*.026,.151,1.85,.09);
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
