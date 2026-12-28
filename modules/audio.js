@@ -304,6 +304,12 @@ export function createAudioLane() {
     produceSetdown(position={}) { voice('sine',139,54,0.18,0.12,0,false,{position}); },
     shopBell(position={}) { voice('sine',1480,1400,0.49,0.08,0,false,{position}); },
     stallShutter(position={}) { voice('noise',550,230,0.61,0.12,0,false,{position}); },
+    socketClick(position={}) { voice('triangle',970,310,0.1,0.09,0,false,{position}); },
+    toolboxSetdown(position={}) { voice('sine',135,49,0.26,0.15,0,false,{position}); },
+    sandpaperPass(position={}) { voice('noise',2200,650,0.36,0.095,0,false,{position}); },
+    workbenchVise(position={}) { voice('triangle',280,150,0.3,0.08,0,false,{position}); },
+    measuringTapeRetract(position={}) { voice('noise',2980,760,0.23,0.11,0,false,{position}); },
+    spannerRing(position={}) { voice('sine',1320,1270,0.42,0.077,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
