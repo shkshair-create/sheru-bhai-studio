@@ -484,6 +484,12 @@ export function createAudioLane() {
     concourseDistantFootfall(position={}) { voice('noise',1250*(0.94+Math.random()*0.12),260,0.16*(0.92+Math.random()*0.16),0.145,0,false,{position:{pan:0.54,distance:5,...position},ambient:false}); },
     concourseDoorAirRush(position={}) { voice('noise',3720*(0.94+Math.random()*0.12),1260,0.56*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.45,distance:2,...position},ambient:false}); },
     concourseCrowdWash(position={}) { voice('noise',720*(0.94+Math.random()*0.12),450,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.66,distance:5,...position},ambient:true}); },
+    garageRollerDoorTravel(position={}) { voice('noise',1150*(0.94+Math.random()*0.12),290,0.76*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.45,distance:4,...position},ambient:false}); },
+    garageConcreteSoleScuff(position={}) { voice('noise',2450*(0.94+Math.random()*0.12),740,0.23*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:0.25,distance:1,...position},ambient:false}); },
+    garageRainGrateDrip(position={}) { voice('noise',3990*(0.94+Math.random()*0.12),1140,0.16*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.62,distance:3,...position},ambient:false}); },
+    garageCartCasterTurn(position={}) { voice('noise',2980*(0.94+Math.random()*0.12),620,0.33*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.48,distance:2,...position},ambient:false}); },
+    garageVentFanWash(position={}) { voice('noise',780*(0.94+Math.random()*0.12),325,0.94*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.65,distance:5,...position},ambient:true}); },
+    garageFarRoadWash(position={}) { voice('noise',980*(0.94+Math.random()*0.12),280,0.92*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
