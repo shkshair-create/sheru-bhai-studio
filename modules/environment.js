@@ -567,3 +567,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Service walk loose gravel',sph,gravel,Array.from({length:17},(_,i)=>[7.88+.045*Math.sin(i*2.22),.017,6.77+i*.17,.023+(i%3)*.004,.012,.018]));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 37: service path aging and planter details.
+(()=>{
+ const root=new T.Group();root.name='Batch 37 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const stone=M(0x968771,.94), soil=M(0x493b2d,1), moss=M(0x596345,1), bronze=M(0x675442,.73,.23);
+ row('Service path worn corner chips',sph,stone,Array.from({length:16},(_,i)=>[7.32+.04*Math.sin(i*1.8),.025,6.94+i*.193,.024,.016,.020]));
+ row('Service path moss at shaded edge',sph,moss,Array.from({length:13},(_,i)=>[7.76+.045*Math.sin(i*2),.026,6.84+i*.225,.033,.012,.021]));
+ row('Planter foot pads',box,stone,[-1,1].flatMap(n=>[-.18,.18].flatMap(x=>[-.16,.16].map(z=>[n*4.95+x,.031,-4.95+z,.099,.05,.087]))));
+ row('Planter leaf mulch fragments',sph,soil,[-1,1].flatMap(n=>Array.from({length:11},(_,i)=>[n*4.95+.43*Math.cos(i*.56),.022,-4.95+.39*Math.sin(i*.56),.033,.011,.017,i*.56])));
+ row('Drain grate recessed screw heads',sph,bronze,[8.9,9.22].flatMap(z=>[7.85,7.97].map(x=>[x,.078,z,.013,.008,.013])));
+ row('Raised path edge end stones',box,stone,[[7.31,.058,6.68,.132,.093,.32],[7.31,.058,10.22,.132,.093,.31]]);
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
