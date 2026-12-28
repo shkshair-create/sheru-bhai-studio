@@ -708,3 +708,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Floodplain low broadleaf patches',sph,foliage,15,i=>[9.79+.062*Math.sin(i*2.15),.038,13.71+i*.039,.043,.018,.027]);
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+
+// Environment batch 47: wet meadow to dry lawn transition.
+(()=>{
+ const root=new T.Group();root.name='Batch 47 courtyard';S.add(root);
+ const pebble=new T.IcosahedronGeometry(1,0), blade=new T.ConeGeometry(1,2,4), clay=M(0x79654e,.98), silt=M(0x9a8568,.96), foliage=M(0x65714d,.98), straw=M(0x917b56,.99);
+ function row('Meadow raised dry hummocks',sph,clay,9,i=>[9.82+i*.11,.027,13.89+.09*Math.sin(i),.12,.027,.11]);
+ row('Meadow moist hollow edges',sph,clay,11,i=>[9.82+i*.10,.016,13.73+.07*Math.sin(i),.09,.009,.05]);
+ row('Meadow washed pale sand seams',sph,silt,12,i=>[9.80+i*.089,.019,13.81+.034*Math.sin(i*2.1),.054,.011,.024]);
+ row('Meadow isolated rough pebbles',pebble,silt,14,i=>[9.88+i*.065,.027,13.98+.10*Math.sin(i*2.6),.022,.017,.018]);
+ row('Meadow inner green sedge blades',blade,foliage,25,i=>[9.81+i*.041,.064,13.75+.09*Math.sin(i*2.36),.009,.064+(i%5)*.006,.009,.16*Math.sin(i)]);
+ row('Meadow outer dry grass stems',blade,straw,19,i=>[9.88+i*.054,.052,14.02+.10*Math.sin(i*2.16),.008,.052+(i%4)*.006,.009,.21*Math.sin(i*2)]);
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
