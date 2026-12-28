@@ -350,34 +350,66 @@ function attachGLB(root,options={}){
  }
  function handoffTransition(from,to,options={}){if(!options||typeof options!=='object')return null;
   const duration=options.durationSeconds, timed=duration!==undefined;
+  const arc=options.arcOffset===undefined?0:options.arcOffset;if(!Number.isFinite(arc))return null;
+  const pace=options.arcPacing===undefined?'parametric':options.arcPacing;if(!['parametric','distance'].includes(pace))return null;
   const easing=options.easing===undefined?'smoothstep':options.easing;
-  if(!['smoothstep','linear','ease-in','ease-out','ease-in-out'].includes(easing))return null;
-  const curve=u=>easing==='linear'?u:easing==='ease-in'?u*u:easing==='ease-out'?u*(2-u):easing==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
+  const aimStart=options.aimStart===undefined?0:options.aimStart,aimEnd=options.aimEnd===undefined?1:options.aimEnd;
+  if(!Number.isFinite(aimStart)||!Number.isFinite(aimEnd)||aimStart<0||aimEnd>1||aimStart>=aimEnd)return null;
+  const splitAim=aimStart!==0||aimEnd!==1;
+  const lensStart=options.lensStart===undefined?0:options.lensStart,lensEnd=options.lensEnd===undefined?1:options.lensEnd;
+  if(!Number.isFinite(lensStart)||!Number.isFinite(lensEnd)||lensStart<0||lensEnd>1||lensStart>=lensEnd)return null;
+  const splitLens=lensStart!==0||lensEnd!==1;
+  const lensMode=options.lensInterpolation===undefined?'fov':options.lensInterpolation;
+  if(!['fov','focal-length'].includes(lensMode))return null;
+  if(!['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'].includes(easing))return null;
+  const curve=u=>easing==='smootherstep'?u*u*u*(10+u*(-15+6*u)):easing==='linear'?u:easing==='ease-in'?u*u:easing==='ease-out'?u*(2-u):easing==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
   if(timed&&(!Number.isFinite(duration)||duration<=0))return null;
   const a=handoffShot(from),b=handoffShot(to);if(!a||!b)return null;
   const blend=(x,y,t)=>x+(y-x)*t;
+  const focal=lensMode==='focal-length',rad=Math.PI/360;
+  const fa=focal?1/Math.tan(a.fov*rad):0,fb=focal?1/Math.tan(b.fov*rad):0;
+  const lensValue=t=>!focal?blend(a.fov,b.fov,t):t<=0?a.fov:t>=1?b.fov:Math.atan(1/blend(fa,fb,t))/rad;
   const point=(x,y,t)=>({x:blend(x.x,y.x,t),y:blend(x.y,y.y,t),z:blend(x.z,y.z,t)});
+  const dx=b.position.x-a.position.x,dz=b.position.z-a.position.z,length=Math.hypot(dx,dz);
+  const cameraPoint=t=>{const p=point(a.position,b.position,t);if(arc&&length>1e-8){const offset=4*t*(1-t)*arc;p.x-=dz/length*offset;p.z+=dx/length*offset;}return p;};
+  const distances=[0], resolution=64;
+  if(pace==='distance'&&arc&&length>1e-8){
+   const dy=b.position.y-a.position.y,scale=Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz),Math.abs(arc));
+   const chord=Math.hypot(dx/scale,dy/scale,dz/scale),bend=arc/scale;
+   for(let i=0;i<resolution;i++)distances.push(distances[i]+Math.hypot(chord,4*bend*(1-2*(i+.5)/resolution)));
+  }
+  const pathTime=t=>{if(distances.length===1||t<=0||t>=1)return t;
+   const want=t*distances[resolution];let lo=0,hi=resolution;
+   while(hi-lo>1){const mid=(lo+hi)>>1;if(distances[mid]<want)lo=mid;else hi=mid;}
+   return (lo+(want-distances[lo])/(distances[hi]-distances[lo]))/resolution;
+  };
   return progress=>{if(disposed||!Number.isFinite(progress))return null;
    const u=Math.max(0,Math.min(1,timed?progress/duration:progress)),t=curve(u);
-   return {position:point(a.position,b.position,t),target:point(a.target,b.target,t),fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
+   const aimT=splitAim?curve(Math.max(0,Math.min(1,(u-aimStart)/(aimEnd-aimStart)))):t;
+   const lensT=splitLens?curve(Math.max(0,Math.min(1,(u-lensStart)/(lensEnd-lensStart)))):t;
+   const lensEdge=splitLens?(u<=lensStart?a:u>=lensEnd?b:null):null;
+   const aimEdge=splitAim?(u<=aimStart?a:u>=aimEnd?b:null):null;
+   const edge=easing==='smootherstep'||arc?(u===0?a:u===1?b:null):null;
+   return {position:edge?{...edge.position}:cameraPoint(pathTime(t)),target:aimEdge?{...aimEdge.target}:edge?{...edge.target}:point(a.target,b.target,aimT),fov:lensEdge?lensEdge.fov:edge?edge.fov:lensValue(lensT),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
   };
  }
  function handoffSequence(cues,segments){
   if(disposed||!Array.isArray(cues)||!Array.isArray(segments)||cues.length<2||segments.length!==cues.length-1)return null;
   const shots=Array.from(cues,cue=>handoffShot(cue));if(shots.some(shot=>!shot))return null;
-  let total=0;const spans=[];
-  for(let i=0;i<segments.length;i++){const spec=segments[i],duration=spec?.durationSeconds;
-   if(!Number.isFinite(duration)||duration<=0)return null;
+  let total=0,hasHolds=false;const spans=[];
+  for(let i=0;i<segments.length;i++){const spec=segments[i],duration=spec?.durationSeconds,hold=spec?.holdSeconds===undefined?0:spec.holdSeconds;
+   if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(hold)||hold<0)return null;
    const sample=handoffTransition(cues[i],cues[i+1],spec),end=total+duration;
    if(!sample||!Number.isFinite(end)||end<=total)return null;
-   spans.push({start:total,end,duration,sample});total=end;
+   const holdEnd=end+hold;if(!Number.isFinite(holdEnd)||(hold>0&&holdEnd<=end))return null;
+   spans.push({start:total,end,holdEnd,duration,sample});total=holdEnd;hasHolds||=hold>0;
   }
   return seconds=>{if(disposed||!Number.isFinite(seconds))return null;
    const elapsed=Math.max(0,Math.min(total,seconds));
-   const index=spans.findIndex(span=>elapsed<=span.end),span=spans[index];
-   const boundary=elapsed===span.start?shots[index]:elapsed===span.end?shots[index+1]:null;
+   const index=spans.findIndex(span=>elapsed<=span.holdEnd),span=spans[index];
+   const boundary=elapsed===span.start?shots[index]:elapsed>=span.end?shots[index+1]:null;
    const frame=boundary?{position:{...boundary.position},target:{...boundary.target},fov:boundary.fov}:span.sample(elapsed-span.start);
-   return {position:frame.position,target:frame.target,fov:frame.fov,elapsedSeconds:elapsed,durationSeconds:total,segmentIndex:index,segmentProgress:elapsed===span.end?1:Math.max(0,Math.min(1,(elapsed-span.start)/span.duration)),complete:elapsed===total};
+   return {position:frame.position,target:frame.target,fov:frame.fov,elapsedSeconds:elapsed,durationSeconds:total,segmentIndex:index,segmentProgress:elapsed>=span.end?1:Math.max(0,Math.min(1,(elapsed-span.start)/span.duration)),complete:elapsed===total,...(hasHolds?{holding:elapsed>=span.end&&elapsed<span.holdEnd}:{})};
   };
  }
  const record={root,step,reset};imports.add(record);

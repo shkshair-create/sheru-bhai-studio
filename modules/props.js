@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–36. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–58. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -556,6 +556,160 @@
     piece('brass trim',box,0xb38a51,ix+.323,iy+1.066,iz+.013,.026,.005,.022); // Calling-card seal
     for (const x of [-.18,.18]) piece('brass trim',box,0xb38a51,ex-3.63+x,ey+.135,ez+.256,.028,.028,.012); // Gate rivets
     for (const x of [-.78,.78]) piece('brass trim',box,0xb38a51,fx+x,fy+.053,fz+.88,.08,.008,.04); // Side marker caps
+    // Batch 37: six reception and stage finishes.
+    piece('brass trim',box,0xb38a51,ix+.35,iy+1.045,iz+.095,.095,.01,.006); // Tray rail inlay
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.819,fz-.11,.17,.013,.17); // Vase heel ridge
+    piece('cedar',box,0x855d3d,ix+.35,iy+1.06,iz-.065,.204,.009,.037); // Card holder top bead
+    piece('brass trim',box,0xb38a51,fx-.66,fy+.254,fz+.063,.22,.011,.015); // Plinth toe strip
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.27,ez,.32,.011,.31); // Gate cap raised inset
+    for(const x of [-.39,.39]) piece('threshold',box,0x5b544d,fx+x,fy+.006,fz+.88,.16,.012,.045); // Stage seam tabs
+    // Batch 38: practical close-up details.
+    for (const x of [-.047,.047]) piece('brass cap',pot,0xb38a51,fx-.66+x,fy+.54,fz+.074,.008,.008,.008); // Badge fasteners
+    piece('soil',pot,0x493124,fx-.66,fy+.771,fz-.11,.145,.007,.145); // Vase felt pad
+    piece('linen',box,0xe4d5ac,ix+.35,iy+1.049,iz-.024,.115,.005,.035); // Folded tray cloth
+    for (const x of [-.08,.08]) piece('cedar',box,0x855d3d,ix+.35+x,iy+1.04,iz-.043,.014,.015,.028); // Card holder stops
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.218,ez-.251,.39,.009,.016); // Rear drip edge
+    for (const x of [-.78,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.005,fz+.88,.15,.01,.094); // Marker bedding
+    // Batch 39: practical close-up details.
+    piece('linen',box,0xe4d5ac,ix+.35,iy+1.053,iz-.038,.112,.004,.006); // Cloth folded hem
+    piece('brass trim',box,0xb38a51,ix+.431,iy+1.057,iz-.066,.011,.005,.029); // Holder corner repair plate
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.91,fz-.11,.194,.01,.194); // Vase neck transition
+    for(const x of [-.10,.10]) piece('soil',box,0x493124,fx-.66+x,fy+.242,fz-.01,.057,.016,.057); // Plinth leveling pads
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.269,ez+.20,.41,.009,.018); // Gate cap slope break
+    piece('threshold',box,0x5b544d,fx,fy+.005,fz+.88,.15,.01,.094); // Center marker bedding
+    // Batch 40: practical close-up details.
+    for(const x of [-.086,.086]) piece('brass cap',pot,0xb38a51,ix+.35+x,iy+1.056,iz+.085,.009,.004,.009); // Tray rail pin heads
+    piece('soil',pot,0x493124,fx-.66,fy+.998,fz-.11,.09,.016,.09); // Recessed vase throat shadow
+    piece('linen',box,0xe4d5ac,ix+.382,iy+1.056,iz-.02,.035,.004,.028); // Cloth turned corner
+    piece('cedar',box,0x855d3d,ix+.35,iy+1.038,iz-.084,.156,.018,.008); // Holder rear seam
+    for(const x of [-.114,.114]) piece('brass cap',pot,0xb38a51,ex-3.63+x,ey+.163,ez+.256,.01,.007,.01); // Tablet anchor heads
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.019,fz+.929,.13,.015,.012); // Marker mortar toes
+    // Batch 41: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.989,iz,.19,.01,.13); // Tray underside stiffener
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.795,fz-.11,.166,.008,.166); // Unglazed foot boundary
+    piece('linen',box,0xe4d5ac,ix+.347,iy+1.067,iz+.03,.067,.003,.033); // Card paper insert
+    for(const x of [-.10,.10]) piece('threshold',box,0x5b544d,fx-.66+x,fy+.259,fz+.065,.055,.012,.01); // Plinth base joints
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.254,ez+.268,.37,.008,.008); // Cap underside shadow joint
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.031,fz+.842,.105,.009,.012); // Marker rear shoulders
+    // Batch 42: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.985,iz+.053,.16,.008,.016); // Tray cross brace
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.813,fz-.11,.174,.007,.174); // Foot turning line
+    piece('linen',box,0xe4d5ac,ix+.35,iy+1.057,iz-.006,.089,.003,.016); // Cloth folded overlap
+    piece('threshold',box,0x5b544d,fx-.66,fy+.435,fz+.061,.213,.01,.013); // Plinth panel lower joint
+    for(const x of [-.234,.234]) piece('limestone',box,0xc6b697,ex-3.63+x,ey+.267,ez,.018,.008,.37); // Gate cap side arrises
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.018,fz+.83,.104,.01,.01); // Marker rear bedding joints
+    // Batch 43: practical close-up details.
+    for (const x of [-.061,.061]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.979,iz+.053,.009,.004,.009); // Brace pin plates
+    piece('soil',pot,0x493124,fx-.66,fy+.776,fz-.11,.125,.006,.125); // Felt pad shadow line
+    piece('linen',box,0xe4d5ac,ix+.376,iy+1.059,iz-.007,.032,.003,.015); // Layered cloth return
+    for (const x of [-.107,.107]) piece('threshold',box,0x5b544d,fx-.66+x,fy+.491,fz+.064,.008,.11,.006); // Plinth upright joints
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.269,ez-.208,.39,.007,.015); // Rear gate cap bevel ridge
+    for (const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x+.063,fy+.016,fz+.882,.01,.013,.043); // Marker side bedding
+    // Batch 44: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.979,iz-.055,.15,.008,.018); // Rear tray brace
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.924,fz-.11,.204,.007,.204); // Glaze transition ridge
+    piece('linen',box,0xe4d5ac,ix+.369,iy+1.068,iz+.047,.047,.002,.003); // Card edge ply
+    piece('threshold',box,0x5b544d,fx-.66,fy+.702,fz+.064,.21,.008,.01); // Plinth upper panel joint
+    for(const x of [-.23,.23]) piece('threshold',box,0x5b544d,ex-3.63+x,ey+.221,ez,.012,.008,.35); // Gate cap mortar shoulders
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x-.063,fy+.016,fz+.882,.01,.013,.043); // Marker opposite side bedding
+    // Batch 45: practical close-up details.
+    for(const x of [-.055,.055]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.974,iz-.055,.009,.005,.009); // Rear brace fasteners
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.875,fz-.11,.185,.006,.185); // Subtle wheel throwing line
+    piece('linen',box,0xe4d5ac,ix+.316,iy+1.055,iz-.023,.016,.003,.031); // Cloth selvage
+    piece('threshold',box,0x5b544d,fx-.66,fy+.484,fz+.068,.18,.04,.007); // Recessed plinth panel field
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.222,ez-.218,.37,.007,.011); // Gate cap back mortar seam
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.041,fz+.916,.103,.007,.015); // Marker front bevel strip
+    // Batch 46: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.988,iz,.018,.007,.102); // Tray brace center batten
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.982,fz-.11,.135,.006,.135); // Inner lip glaze break
+    piece('linen',box,0xe4d5ac,ix+.307,iy+1.054,iz-.023,.006,.003,.024); // Cloth selvedge turnover
+    piece('threshold',box,0x5b544d,fx-.66,fy+.245,fz+.065,.19,.008,.01); // Plinth bottom bed joint
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.261,ez+.249,.38,.008,.012); // Gate cap front chamfer facet
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.041,fz+.845,.103,.007,.013); // Marker rear arris
+    // Batch 47: practical close-up details.
+    piece('brass trim',box,0xb38a51,ix+.35,iy+.983,iz+.012,.021,.005,.015); // Tray batten splice plate
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.809,fz-.11,.151,.006,.151); // Vase foot recess edge
+    piece('linen',box,0xe4d5ac,ix+.366,iy+1.052,iz-.041,.027,.003,.009); // Cloth tucked underside
+    piece('threshold',box,0x5b544d,fx-.66,fy+.255,fz-.274,.208,.009,.009); // Rear plinth base seam
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.259,ez-.248,.38,.008,.012); // Gate cap rear chamfer facet
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.01,fz+.881,.08,.006,.061); // Stage marker seating bed
+    // Batch 48: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.982,iz+.015,.145,.006,.017); // Tray underside runner
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.967,fz-.11,.162,.006,.162); // Vase shoulder transition
+    piece('linen',box,0xe4d5ac,ix+.302,iy+1.053,iz-.031,.013,.004,.018); // Cloth pressed corner
+    piece('threshold',box,0x5b544d,fx-.83,fy+.268,fz-.11,.008,.008,.21); // Plinth side base joint
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.263,ez+.207,.35,.008,.015); // Gate cap front runoff edge
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.036,fz+.907,.10,.006,.01); // Marker face edge
+    // Batch 49: practical close-up details.
+    for(const x of [-.057,.057]) piece('cedar',box,0x855d3d,ix+.35+x,iy+.978,iz+.015,.011,.007,.024); // Tray runner end blocks
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.85,fz-.11,.176,.006,.176); // Vase lower glaze break
+    piece('linen',box,0xe4d5ac,ix+.337,iy+1.055,iz-.033,.037,.003,.007); // Cloth flat-felled edge
+    piece('threshold',box,0x5b544d,fx-.49,fy+.268,fz-.11,.008,.008,.21); // Opposite plinth bed seam
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.229,ez+.247,.35,.006,.011); // Gate cap underside drip groove shadow
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.036,fz+.852,.10,.006,.01); // Marker reverse edge
+    // Batch 50: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.992,iz-.075,.134,.007,.012); // Rear tray underside ledge
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.938,fz-.11,.193,.008,.193); // Shoulder glaze termination
+    piece('linen',box,0xe4d5ac,ix+.342,iy+1.054,iz-.036,.053,.003,.009); // Cloth underside fold
+    piece('threshold',box,0x5b544d,fx-.83,fy+.704,fz-.11,.008,.008,.188); // Plinth side upper joint
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.262,ez-.201,.35,.008,.012); // Gate cap rear runoff edge
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x+.053,fy+.035,fz+.88,.009,.006,.058); // Stage marker right eased edge
+    // Batch 51: practical close-up details.
+    for(const x of [-.056,.056]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.987,iz-.075,.008,.003,.008); // Rear ledge fixing heads
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.822,fz-.11,.16,.006,.16); // Vase foot tooling ridge
+    piece('linen',box,0xe4d5ac,ix+.339,iy+1.058,iz-.035,.045,.002,.004); // Cloth folded seam crest
+    piece('threshold',box,0x5b544d,fx-.49,fy+.704,fz-.11,.008,.008,.188); // Opposite plinth upper joint
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.231,ez-.246,.35,.006,.01); // Rear drip groove shadow
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x-.053,fy+.035,fz+.88,.009,.006,.058); // Stage marker left eased edge
+    // Batch 52: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.989,iz+.061,.13,.006,.014); // Tray front underside ledge
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.955,fz-.11,.177,.006,.177); // Neck throwing ridge
+    piece('linen',box,0xe4d5ac,ix+.392,iy+1.054,iz-.023,.012,.003,.024); // Turned cloth side hem
+    piece('threshold',box,0x5b544d,fx-.66,fy+.702,fz-.276,.2,.008,.009); // Plinth rear upper joint
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.265,ez+.17,.34,.006,.01); // Gate cap dressed front margin
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.018,fz+.918,.069,.007,.008); // Marker front bed seam
+    // Batch 53: practical close-up details.
+    for(const x of [-.052,.052]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.984,iz+.061,.008,.003,.008); // Front ledge fixing heads
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.802,fz-.11,.145,.005,.145); // Vase foot glaze boundary
+    piece('linen',box,0xe4d5ac,ix+.391,iy+1.056,iz-.014,.01,.003,.008); // Folded hem corner tuck
+    piece('threshold',box,0x5b544d,fx-.66,fy+.494,fz-.275,.16,.008,.008); // Rear plinth panel seam
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.265,ez-.17,.34,.006,.01); // Gate cap dressed rear margin
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.018,fz+.842,.069,.007,.008); // Marker rear bed seam
+    // Batch 54: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.986,iz+.029,.14,.009,.018); // Tray center rail
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.969,fz-.11,.15,.005,.15); // Neck polish boundary
+    piece('linen',box,0xe4d5ac,ix+.314,iy+1.056,iz-.018,.01,.003,.012); // Cloth corner tuck
+    piece('threshold',box,0x5b544d,fx-.66,fy+.398,fz-.275,.17,.008,.007); // Rear plinth lower dado
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.263,ez+.121,.32,.006,.011); // Gate cap tooling strip
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x+.039,fy+.014,fz+.883,.008,.007,.04); // Marker seating seam
+    // Batch 55: practical close-up details.
+    for(const x of [-.05,.05]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.981,iz+.029,.007,.003,.008); // Center rail fixing plates
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.832,fz-.11,.163,.005,.163); // Low vase turning ridge
+    piece('linen',box,0xe4d5ac,ix+.318,iy+1.057,iz-.019,.009,.002,.009); // Tucked cloth overlap
+    piece('threshold',box,0x5b544d,fx-.66,fy+.589,fz-.274,.17,.007,.007); // Rear plinth upper dado
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.263,ez-.121,.32,.006,.011); // Rear tooling strip
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x-.039,fy+.014,fz+.883,.008,.007,.04); // Opposite marker seating seam
+    // Batch 56: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.978,iz+.044,.11,.007,.017); // Tray rail saddle
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.977,fz-.11,.142,.005,.142); // Vase neck glaze line
+    piece('linen',box,0xe4d5ac,ix+.38,iy+1.056,iz-.029,.015,.003,.01); // Cloth folded end return
+    piece('threshold',box,0x5b544d,fx-.83,fy+.483,fz-.11,.007,.008,.15); // Left plinth panel join
+    piece('limestone',box,0xc6b697,ex-3.63-.18,ey+.264,ez,.011,.006,.23); // Gate cap left dressed strip
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.014,fz+.91,.08,.007,.007); // Marker front mortar recess
+    // Batch 57: practical close-up details.
+    for(const x of [-.04,.04]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.975,iz+.044,.007,.003,.008); // Saddle fixing heads
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.794,fz-.11,.144,.005,.144); // Foot sanding boundary
+    piece('linen',box,0xe4d5ac,ix+.381,iy+1.058,iz-.031,.012,.002,.007); // Fold overlap crest
+    piece('threshold',box,0x5b544d,fx-.49,fy+.483,fz-.11,.007,.008,.15); // Right plinth panel join
+    piece('limestone',box,0xc6b697,ex-3.63+.18,ey+.264,ez,.011,.006,.23); // Gate cap right dressed strip
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.014,fz+.85,.08,.007,.007); // Marker rear mortar recess
+    // Batch 58: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.979,iz-.036,.12,.007,.015); // Rear tray saddle
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.961,fz-.11,.16,.005,.16); // Neck trimming line
+    piece('linen',box,0xe4d5ac,ix+.337,iy+1.056,iz-.03,.031,.003,.006); // Pressed linen seam
+    piece('threshold',box,0x5b544d,fx-.83,fy+.405,fz-.11,.007,.008,.14); // Plinth left lower panel seam
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.265,ez+.153,.31,.005,.009); // Gate cap front tool pass
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x+.045,fy+.011,fz+.885,.007,.006,.037); // Marker right mortar return
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {

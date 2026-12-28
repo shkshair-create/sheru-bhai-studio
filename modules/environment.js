@@ -496,3 +496,94 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
   const mobile = matchMedia('(pointer: coarse)').matches;
   import(shelfURL.href).then(({applyShelfMaterial})=>applyShelfMaterial(T,masonry,'stone',{mobile})).catch(error=>console.warn('Sheru environment: original masonry retained.',error));
 }
+
+// Environment batch 31: crafted joinery and planted courtyard edges.
+(()=>{
+ const root=new T.Group();root.name='Batch 31 courtyard';S.add(root);
+ const sandstone=M(0xb29d80,.94), dark=M(0x554d43,.88), brass=M(0x8c704d,.47,.46), leaf31=M(0x617248,.99);
+ function instances(name,geo,mat,rows){const o=new T.InstancedMesh(geo,mat,rows.length),p=new T.Object3D();o.name=name;o.receiveShadow=true;rows.forEach(([x,y,z,w,h,d],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.updateMatrix();o.setMatrixAt(i,p.matrix)});o.computeBoundingSphere();root.add(o)};
+ instances('Roof cornice brackets',box,sandstone,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*(4.7+i*.78),4.89,-8.31,.17,.16,.24])));
+ instances('Door panel beading',box,dark,[-1,1].flatMap(n=>[.64,1.43].map(y=>[n*1.19,y,-7.62,.17,.031,.033])));
+ instances('Bronze balcony fixings',sph,brass,[-1,1].flatMap(n=>[.44,1.33,2.22,3.11,4].map(x=>[n*x,3.31,-5.19,.031,.027,.016])));
+ instances('Courtyard mowing strips',box,sandstone,[-1,1].flatMap(n=>Array.from({length:12},(_,i)=>[n*6.70,.032,3.10+i*.27,.071,.044,.255])));
+ instances('Fountain maintenance pavers',box,dark,Array.from({length:7},(_,i)=>[8.67+i*.45,.037,13.02,.424,.067,.23]));
+ instances('Low thyme border',sph,leaf31,[-1,1].flatMap(n=>Array.from({length:10},(_,i)=>[n*(6.61+.068*Math.sin(i*2)),.105,3.22+i*.31,.095,.10+(i%3)*.022,.094])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
+// Environment batch 32: courtyard weathering and practical fittings.
+(()=>{
+ const root=new T.Group();root.name='Batch 32 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ row('Recessed stone weep slots',box,M(0x51483b,.96),[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*(5.25+i*.98),.18,-8.358,.024,.058,.018])));
+ row('Stone sill drip edges',box,M(0x8f806c,.93),[-1,1].flatMap(n=>[1.02,2.58].flatMap(y=>[5.82,7.48,9.14,10.80].map(x=>[n*x,y,-8.229,.87,.027,.085]))));
+ row('Gate pier rough-cut plinths',box,M(0x9d907e,.98),[-1,1].map(n=>[n*2.86,.073,14,.49,.15,.49]));
+ row('Weathered gate hinge plates',box,M(0x423b33,.69,.29),[-1,1].flatMap(n=>[.48,1.52].map(y=>[n*2.70,y,14.236,.079,.124,.023])));
+ row('Fountain coping joint lines',box,M(0x746c60,.96),Array.from({length:9},(_,i)=>[8.65+i*.37,.074,13.13,.014,.008,.19]));
+ row('Dry leaf litter under thyme',sph,M(0x6c4d31,1),[-1,1].flatMap(n=>Array.from({length:16},(_,i)=>[n*(6.58+.19*Math.sin(i*2.4)),.018,3.20+i*.18,.042,.009,.020,i*2.4])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
+// Environment batch 33: rainwater hardware and fountain stonework.
+(()=>{
+ const root=new T.Group();root.name='Batch 33 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const iron=M(0x494740,.78,.23), stone=M(0x9a8b76,.94), soil=M(0x514635,.99);
+ row('Wing rainwater downpipes',box,iron,[-1,1].map(n=>[n*10.92,2.49,-8.26,.079,4.25,.078]));
+ row('Downpipe wall collars',box,iron,[-1,1].flatMap(n=>[.75,1.80,2.85,3.90].map(y=>[n*10.92,y,-8.259,.121,.039,.115])));
+ row('Downpipe stone splash blocks',box,stone,[-1,1].map(n=>[n*10.92,.051,-8.05,.26,.076,.52]));
+ row('Fountain path inset edge blocks',box,stone,Array.from({length:11},(_,i)=>[8.22+i*.34,.039,13.37,.31,.052,.123]));
+ row('Fountain pathway open joints',box,soil,Array.from({length:10},(_,i)=>[8.39+i*.34,.020,13.371,.029,.023,.116]));
+ row('Ground cover at splash blocks',sph,M(0x566048,.99),[-1,1].flatMap(n=>Array.from({length:7},(_,i)=>[n*(10.67+.066*i),.056,-7.72+.085*Math.sin(i*1.47),.045,.053+(i%3)*.015,.042])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
+// Environment batch 34: terrace drainage and masonry details.
+(()=>{
+ const root=new T.Group();root.name='Batch 34 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const gray=M(0x827968,.93), mortar=M(0x685e50,.98), metal=M(0x4b4740,.7,.29);
+ row('Terrace step riser seams',box,mortar,[-1,1].flatMap(n=>[.103,.187].flatMap(y=>[.68,1.26,1.84,2.42].map(x=>[n*x,y,-5.31,.013,.06,.012]))));
+ row('Terrace outer nosing returns',box,gray,[-1,1].map(n=>[n*2.93,.211,-5.33,.158,.032,.19]));
+ row('Courtyard inspection cover frames',box,gray,[-1,1].map(n=>[n*3.37,.029,-2.23,.34,.024,.30]));
+ row('Recessed inspection cover panels',box,metal,[-1,1].map(n=>[n*3.37,.041,-2.23,.28,.015,.24]));
+ row('Raised cover traction bars',box,gray,[-1,1].flatMap(n=>Array.from({length:5},(_,i)=>[n*3.37,.051,-2.31+i*.04,.22,.008,.009])));
+ row('Lawn verge worn stone chips',sph,gray,[-1,1].flatMap(n=>Array.from({length:12},(_,i)=>[n*(3.58+.055*Math.sin(i*2.1)),.019,-2.08+i*.17,.024+(i%3)*.008,.014,.018])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
+// Environment batch 35: garden retaining edge details.
+(()=>{
+ const root=new T.Group();root.name='Batch 35 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const cap=M(0xa69a85,.92), face=M(0x867965,.98), earth=M(0x574837,1), leaf=M(0x677351,1);
+ row('Garden edge dressed stone caps',box,cap,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*7.29,.113,4.1+i*.34,.25,.064,.325])));
+ row('Garden edge buried footing blocks',box,face,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*7.29,.048,4.12+i*.50,.207,.094,.48])));
+ row('Retaining edge tapered end caps',box,cap,[-1,1].flatMap(n=>[3.84,7.09].map(z=>[n*7.29,.084,z,.235,.052,.187])));
+ row('Dark soil shoulder behind stone',box,earth,[-1,1].map(n=>[n*7.47,.02,5.48,.119,.022,2.91]));
+ row('Sheltered low garden seedlings',sph,leaf,[-1,1].flatMap(n=>Array.from({length:11},(_,i)=>[n*(7.53+.041*Math.sin(i*2)),.065,4.14+i*.25,.031,.052,.038])));
+ row('Weathered stone end spalls',sph,face,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*(7.17+.035*Math.sin(i)),.021,3.72+i*.057,.022,.014,.017])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
+// Environment batch 36: service walk stone and drainage.
+(()=>{
+ const root=new T.Group();root.name='Batch 36 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const gravel=M(0x807363,.99), sand=M(0x9f927d,.96), iron=M(0x47433d,.82,.23);
+ row('Service walk stone flags',box,sand,Array.from({length:9},(_,i)=>[7.57+.08*Math.sin(i),.031,9.95-i*.38,.45,.049,.35]));
+ row('Service walk gravel joints',box,gravel,Array.from({length:8},(_,i)=>[7.57,.016,9.76-i*.38,.38,.028,.024]));
+ row('Service drain slab collars',box,gravel,[[7.91,.034,9.06,.24,.052,.43]]);
+ row('Service drain iron channel',box,iron,[[7.91,.066,9.06,.15,.017,.35]]);
+ row('Service drain grate crossbars',box,sand,Array.from({length:7},(_,i)=>[7.91,.078,8.91+i*.05,.136,.010,.013]));
+ row('Service walk loose gravel',sph,gravel,Array.from({length:17},(_,i)=>[7.88+.045*Math.sin(i*2.22),.017,6.77+i*.17,.023+(i%3)*.004,.012,.018]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
+// Environment batch 37: service path aging and planter details.
+(()=>{
+ const root=new T.Group();root.name='Batch 37 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const stone=M(0x968771,.94), soil=M(0x493b2d,1), moss=M(0x596345,1), bronze=M(0x675442,.73,.23);
+ row('Service path worn corner chips',sph,stone,Array.from({length:16},(_,i)=>[7.32+.04*Math.sin(i*1.8),.025,6.94+i*.193,.024,.016,.020]));
+ row('Service path moss at shaded edge',sph,moss,Array.from({length:13},(_,i)=>[7.76+.045*Math.sin(i*2),.026,6.84+i*.225,.033,.012,.021]));
+ row('Planter foot pads',box,stone,[-1,1].flatMap(n=>[-.18,.18].flatMap(x=>[-.16,.16].map(z=>[n*4.95+x,.031,-4.95+z,.099,.05,.087]))));
+ row('Planter leaf mulch fragments',sph,soil,[-1,1].flatMap(n=>Array.from({length:11},(_,i)=>[n*4.95+.43*Math.cos(i*.56),.022,-4.95+.39*Math.sin(i*.56),.033,.011,.017,i*.56])));
+ row('Drain grate recessed screw heads',sph,bronze,[8.9,9.22].flatMap(z=>[7.85,7.97].map(x=>[x,.078,z,.013,.008,.013])));
+ row('Raised path edge end stones',box,stone,[[7.31,.058,6.68,.132,.093,.32],[7.31,.058,10.22,.132,.093,.31]]);
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
