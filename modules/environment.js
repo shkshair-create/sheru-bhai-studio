@@ -461,3 +461,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  add('Garden thyme cushions',sph,green,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*(5.03+(i%3)*.13),.095,6.37+Math.floor(i/3)*.17,.10,.10+(i%2)*.023,.11])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+
+// Environment batch 29: tactile facade and garden accents.
+(()=>{
+ const root=new T.Group();root.name='Batch 29 estate accents';S.add(root);
+ const ash=M(0xa99a83,.95), mortar=M(0x685d53,.91), copper=M(0x735c46,.66,.34), leaf29=M(0x68734b,.98), pebble=M(0x8a8171,.96);
+ function add(name,geo,mat,rows){const m=new T.InstancedMesh(geo,mat,rows.length),p=new T.Object3D();m.name=name;m.receiveShadow=true;rows.forEach(([x,y,z,w,h,d],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.updateMatrix();m.setMatrixAt(i,p.matrix)});m.computeBoundingSphere();root.add(m)};
+ add('Masonry corner returns',box,ash,[-1,1].flatMap(n=>Array.from({length:7},(_,j)=>[n*11.96,.45+j*.61,-8.30,.31,.13,.15])));
+ add('Recessed facade joints',box,mortar,[-1,1].flatMap(n=>Array.from({length:8},(_,j)=>[n*(4.74+j*.96),.27,-8.257,.022,.29,.027])));
+ add('Copper doorway fasteners',tire,copper,[-1,1].flatMap(n=>[.38,.72,1.38,1.75].map(y=>[n*1.14,y,-7.642,.028,.036,.028])));
+ add('Fountain inspection strips',box,ash,Array.from({length:9},(_,j)=>[8.12+j*.44,.048,12.59,.422,.074,.19]));
+ add('Pebble edging clusters',sph,pebble,[-1,1].flatMap(n=>Array.from({length:12},(_,j)=>[n*(6.78+.09*Math.sin(j)),.036,3.12+j*.25,.069,.047,.062])));
+ add('Garden bed foliage layers',sph,leaf29,[-1,1].flatMap(n=>Array.from({length:10},(_,j)=>[n*(5.96+(j%3)*.13),.13+(j%4)*.032,3.55+j*.17,.109,.142,.094])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
