@@ -280,6 +280,12 @@ export function createAudioLane() {
     dryTwig(position={}) { voice('noise',1700,390,0.1,0.11,0,false,{position}); },
     birdbathDrip(position={}) { voice('sine',860,480,0.12,0.084,0,false,{position}); },
     gardenLatch(position={}) { voice('triangle',640,220,0.15,0.08,0,false,{position}); },
+    suitcaseRoll(position={}) { voice('noise',490,220,0.46,0.11,0,false,{position}); },
+    ticketTear(position={}) { voice('noise',2600,800,0.16,0.1,0,false,{position}); },
+    benchCreak(position={}) { voice('triangle',220,96,0.32,0.08,0,false,{position}); },
+    thermosCap(position={}) { voice('triangle',690,245,0.14,0.081,0,false,{position}); },
+    platformBell(position={}) { voice('sine',1040,1020,0.54,0.08,0,false,{position}); },
+    awningFlutter(position={}) { voice('noise',930,410,0.49,0.11,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
