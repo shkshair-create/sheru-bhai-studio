@@ -362,9 +362,9 @@ function attachGLB(root,options={}){
   const lensMode=options.lensInterpolation===undefined?'fov':options.lensInterpolation;
   if(!['fov','focal-length'].includes(lensMode))return null;
   const lensEasing=options.lensEasing===undefined?easing:options.lensEasing;
-  const curves=['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'];
+  const curves=['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep','cosine'];
   if(!curves.includes(easing)||!curves.includes(lensEasing))return null;
-  const curve=(u,mode=easing)=>mode==='smootherstep'?u*u*u*(10+u*(-15+6*u)):mode==='linear'?u:mode==='ease-in'?u*u:mode==='ease-out'?u*(2-u):mode==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
+  const curve=(u,mode=easing)=>mode==='cosine'?(1-Math.cos(Math.PI*u))/2:mode==='smootherstep'?u*u*u*(10+u*(-15+6*u)):mode==='linear'?u:mode==='ease-in'?u*u:mode==='ease-out'?u*(2-u):mode==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
   if(timed&&(!Number.isFinite(duration)||duration<=0))return null;
   const a=handoffShot(from),b=handoffShot(to);if(!a||!b)return null;
   const blend=(x,y,t)=>x+(y-x)*t;
