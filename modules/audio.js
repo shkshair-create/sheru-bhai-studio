@@ -430,6 +430,12 @@ export function createAudioLane() {
     cafeCoffeeGrindBurst(position={}) { voice('noise',1650*(0.94+Math.random()*0.12),590,0.53*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     cafeNapkinUnfold(position={}) { voice('noise',3790*(0.94+Math.random()*0.12),1150,0.27*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     cafeCupSetOnCork(position={}) { voice('noise',735*(0.94+Math.random()*0.12),160,0.12*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    stationeryEnvelopeFlapLift(position={}) { voice('noise',3030*(0.94+Math.random()*0.12),730,0.24*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    stationeryAdhesiveSealPress(position={}) { voice('noise',1200*(0.94+Math.random()*0.12),290,0.17*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    stationeryMarkerCapPull(position={}) { voice('noise',2900*(0.94+Math.random()*0.12),540,0.09*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    stationeryEraserAcrossPaper(position={}) { voice('noise',1490*(0.94+Math.random()*0.12),560,0.36*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    stationeryStaplerStrike(position={}) { voice('noise',3440*(0.94+Math.random()*0.12),360,0.1*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
+    stationeryCardstockShuffle(position={}) { voice('noise',4050*(0.94+Math.random()*0.12),1370,0.38*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
