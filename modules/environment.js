@@ -640,3 +640,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Facade panel anchor straps',box,iron,[-1,1].flatMap(n=>[5.12,10.39].map(x=>[n*x,.95,-8.322,.055,.085,.016])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 42: procedural garden strata and runoff.
+(()=>{
+ const root=new T.Group();root.name='Batch 42 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const cliff=new T.IcosahedronGeometry(1,0), earth=M(0x6a5840,.98), dark=M(0x6f6557,.96), pale=M(0x9b8b76,.91), moss=M(0x5b6546,.99);
+ const xs=Array.from({length:11},(_,i)=>8.18+i*.24), ridge=i=>11.34+.14*Math.sin(i*.64);
+ row('Angular layered garden outcrop',cliff,dark,xs.map((x,i)=>[x,.16,ridge(i),.19,.16+.06*Math.sin(i*.9),.24,i*.13]));
+ row('Exposed pale sedimentary bands',cliff,pale,xs.map((x,i)=>[x,.185+.028*Math.sin(i*.91),ridge(i)+.116,.158,.023,.126,i*.13]));
+ row('Offset rock fracture faces',cliff,pale,[1,3,6,8].map(i=>[xs[i]+.062,.22,ridge(i)+.16,.065,.073,.077,.41+i*.27]));
+ row('Runoff sediment fan',sph,earth,Array.from({length:16},(_,i)=>[9.31+Math.sin(i*2.12)*(.04+.014*i),.02,11.53+i*.045,.044+.005*(i%4),.012,.044,i*.71]));
+ row('Sorted runoff gravel',cliff,dark,Array.from({length:19},(_,i)=>[9.30+Math.sin(i*2.3)*(.07+i*.009),.034,11.55+i*.031,.018+(19-i)*.002,.018,.022,i*.51]));
+ row('Moss transition at shaded rock toes',sph,moss,xs.map((x,i)=>[x,.047,ridge(i)+.22,.087,.035+.011*(i%3),.072,i*.11]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
