@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–30. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–31. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -511,6 +511,13 @@
     for (const x of [-.94,.94]) piece('bronze',box,0x3f332b,fx+x,fy+1.18,fz-.5,.074,1.88,.074);
     piece('brass trim',box,0xb38a51,fx,fy+2.11,fz-.5,2.06,.069,.072);
     for (let i=0;i<13;i++) piece('velvet',box,0x791f30,fx-.86+i*.143,fy+1.175,fz-.515+(i%2)*.026,.151,1.85,.09);
+    // Batch 31: six story-facing hero prop finishes.
+    for(const x of [-3.04,3.04]) piece('threshold',box,0x5b544d,ex+x,ey+.09,ez,.52,.18,.52); // Pillar collars
+    for(const x of [3.438,3.862]) piece('brass trim',box,0xb38a51,ex+x,ey+1.01,ez-.036,.019,.28,.021); // Crest border
+    piece('bronze',box,0x3f332b,ix,iy+.102,iz+.196,1.44,.072,.046); // Kick rail
+    piece('brass trim',box,0xb38a51,ix-.108,iy+1.055,iz,.035,.015,.054); // Ledger clasp
+    for(const z of [.69,.78]) piece('bronze',box,0x3f332b,fx,fy+.114,fz+z,.57,.005,.022); // Tread strips
+    for(const x of [-.80,.80]) piece('brass trim',box,0xb38a51,fx+x,fy+1.05,fz-.423,.22,.051,.072); // Curtain tiebacks
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
