@@ -388,6 +388,12 @@ export function createAudioLane() {
     gardenMulchRakePull(position={}) { voice('noise',1720*(0.94+Math.random()*0.12),570,0.43*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     gardenGlovePull(position={}) { voice('noise',1020*(0.94+Math.random()*0.12),420,0.19*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     gardenLeafSnip(position={}) { voice('noise',4680*(0.94+Math.random()*0.12),870,0.084*(0.92+Math.random()*0.16),0.17,0,false,{position}); },
+    atelierTracingPaperLift(position={}) { voice('noise',3460*(0.94+Math.random()*0.12),1280,0.24*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    atelierGraphiteStroke(position={}) { voice('noise',2120*(0.94+Math.random()*0.12),640,0.34*(0.92+Math.random()*0.16),0.125,0,false,{position}); },
+    atelierCanvasStretch(position={}) { voice('noise',1420*(0.94+Math.random()*0.12),405,0.31*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    atelierBrushAcrossCanvas(position={}) { voice('noise',2780*(0.94+Math.random()*0.12),950,0.37*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    atelierChalkRub(position={}) { voice('noise',4150*(0.94+Math.random()*0.12),1600,0.27*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    atelierMaskingTapePeel(position={}) { voice('noise',3710*(0.94+Math.random()*0.12),820,0.42*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
