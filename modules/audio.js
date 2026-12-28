@@ -460,6 +460,12 @@ export function createAudioLane() {
     greenhouseShadeClothSlide(position={}) { voice('noise',1550*(0.94+Math.random()*0.12),455,0.43*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     greenhousePlantLabelInsert(position={}) { voice('noise',2200*(0.94+Math.random()*0.12),540,0.13*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     greenhouseTerracottaSet(position={}) { voice('noise',1240*(0.94+Math.random()*0.12),195,0.14*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
+    woodshopPlanerPass(position={}) { voice('noise',2400*(0.94+Math.random()*0.12),680,0.47*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    woodshopChiselTap(position={}) { voice('noise',3950*(0.94+Math.random()*0.12),650,0.098*(0.92+Math.random()*0.16),0.17,0,false,{position}); },
+    woodshopDowelSeat(position={}) { voice('noise',1250*(0.94+Math.random()*0.12),250,0.13*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    woodshopSawdustBrush(position={}) { voice('noise',2890*(0.94+Math.random()*0.12),1270,0.41*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    woodshopBoardAcrossBench(position={}) { voice('noise',1050*(0.94+Math.random()*0.12),310,0.45*(0.92+Math.random()*0.16),0.125,0,false,{position}); },
+    woodshopGlueBottleSqueeze(position={}) { voice('noise',1770*(0.94+Math.random()*0.12),520,0.26*(0.92+Math.random()*0.16),0.1,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
