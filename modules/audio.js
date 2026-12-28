@@ -454,6 +454,12 @@ export function createAudioLane() {
     shoeShopTissueLift(position={}) { voice('noise',4500*(0.94+Math.random()*0.12),1570,0.25*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     shoeShopRubberSoleBend(position={}) { voice('noise',1790*(0.94+Math.random()*0.12),450,0.3*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     shoeShopBoxLidSlide(position={}) { voice('noise',2680*(0.94+Math.random()*0.12),790,0.39*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    greenhousePropagationTrayFlex(position={}) { voice('noise',2570*(0.94+Math.random()*0.12),620,0.24*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    greenhouseMisterSpritz(position={}) { voice('noise',5500*(0.94+Math.random()*0.12),1790,0.19*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    greenhousePerliteScoop(position={}) { voice('noise',3590*(0.94+Math.random()*0.12),1210,0.34*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    greenhouseShadeClothSlide(position={}) { voice('noise',1550*(0.94+Math.random()*0.12),455,0.43*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    greenhousePlantLabelInsert(position={}) { voice('noise',2200*(0.94+Math.random()*0.12),540,0.13*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    greenhouseTerracottaSet(position={}) { voice('noise',1240*(0.94+Math.random()*0.12),195,0.14*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
