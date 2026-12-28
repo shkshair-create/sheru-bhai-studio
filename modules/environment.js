@@ -654,3 +654,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Moss transition at shaded rock toes',sph,moss,xs.map((x,i)=>[x,.047,ridge(i)+.22,.087,.035+.011*(i%3),.072,i*.11]));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 43: dry garden slope and meadow transition.
+(()=>{
+ const root=new T.Group();root.name='Batch 43 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const angular=new T.IcosahedronGeometry(1,0), soil=M(0x685743,.98), rock=M(0x8b7d67,.96), green43=M(0x566347,.99), straw=M(0x93815b,.99);
+ row('Dry bank broken surface shoulders',angular,soil,Array.from({length:12},(_,i)=>[8.14+i*.22,.041,11.06+.11*Math.sin(i*.63),.18,.069,.139,i*.37]));
+ row('Fractured toe scree',angular,rock,Array.from({length:17},(_,i)=>[8.24+i*.133,.032,11.54+.12*Math.sin(i*1.37),.030+(i%5)*.011,.029,.042,i*.87]));
+ row('Shallow runoff channel',sph,soil,Array.from({length:16},(_,i)=>[9.31+.065*Math.sin(i*.38),.018,12.25+i*.045,.067,.012,.068]));
+ row('Fine grit at runoff outlet',angular,rock,Array.from({length:20},(_,i)=>[9.31+(.024+.008*i)*Math.sin(i*2.39),.023,12.89+(i%6)*.031,.014+(i%3)*.004,.009,.014,i*.81]));
+ row('Dry meadow boundary stems',sph,straw,Array.from({length:16},(_,i)=>[8.19+i*.149,.055,11.84+.082*Math.sin(i*2.1),.023,.062+(i%4)*.012,.022,i*.47]));
+ row('Sedge clumps along the damp edge',sph,green43,Array.from({length:13},(_,i)=>[8.25+i*.17,.071,12.11+.13*Math.sin(i*.6),.066,.078+(i%3)*.016,.064,i*.57]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
