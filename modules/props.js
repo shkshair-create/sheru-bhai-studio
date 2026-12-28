@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–23. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–24. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -412,6 +412,23 @@
     piece('terra',pot,0xb36448,mx+.55,my+.12,mz,.28,.24,.28); // Spare pot
     piece('linen',box,0xe4d5ac,mx-.17,my+.404,mz,.20,.034,.19); // Kneeling pad
     piece('limestone',box,0xc6b697,mx,my+.022,mz+.42,.72,.044,.26); // Work step
+    // Batch 24: six garden workbench details.
+    // 1. Divided cedar seed organizer on the chest.
+    piece('cedar',box,0x855d3d,mx+.15,my+.397,mz,.27,.02,.22);
+    for (const z of [-.102,0,.102]) piece('cedar',box,0x855d3d,mx+.15,my+.427,mz+z,.27,.044,.016);
+    for (const x of [.023,.277]) piece('cedar',box,0x855d3d,mx+x,my+.427,mz,.016,.044,.22);
+    // 2. Cedar plant labels standing inside the pot.
+    for (const x of [.49,.59]) piece('cedar',box,0x855d3d,mx+x,my+.303,mz,.042,.16,.013);
+    // 3. Brass trowel beside the organizer.
+    piece('brass trim',box,0xb38a51,mx-.185,my+.396,mz-.094,.083,.012,.094);
+    piece('cedar',box,0x855d3d,mx-.185,my+.396,mz+.012,.028,.018,.125);
+    // 4. Coir mat at the work step.
+    piece('cedar',box,0x855d3d,mx,my+.012,mz+.70,.56,.024,.23);
+    for (const z of [.625,.68,.735,.79]) piece('linen',box,0xe4d5ac,mx,my+.025,mz+z,.52,.004,.012);
+    // 5. Terracotta saucer under the spare pot.
+    piece('terra',pot,0xb36448,mx+.55,my+.018,mz,.34,.036,.34);
+    // 6. Limestone riser for an extra pot.
+    piece('limestone',box,0xc6b697,mx+.87,my+.066,mz,.26,.132,.27);
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
