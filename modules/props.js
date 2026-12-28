@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–73. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–74. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -814,6 +814,13 @@
     piece('cedar',box,0x855d3d,ix+.24,iy+1.025,iz-.24,.11,.008,.009); // Back brace
     for(const x of [-.07,.07]) piece('soil',pot,0x493124,ix+.24+x,iy+1.003,iz-.239,.014,.004,.014); // Rear desk pads
     for(const x of [-.07,.07]) piece('soil',pot,0x493124,ix+.24+x,iy+1.003,iz-.198,.014,.004,.014); // Front desk pads
+    // Batch 74: six desk nameplate details.
+    piece('cedar',box,0x855d3d,ix+.15,iy+1.016,iz+.23,.15,.019,.1); // Appointment slip holder base
+    piece('cedar',box,0x855d3d,ix+.15,iy+1.035,iz+.274,.143,.026,.01); // Rear paper stop
+    piece('linen',box,0xe4d5ac,ix+.15,iy+1.03,iz+.23,.111,.009,.068); // Appointment slip stack
+    piece('linen',box,0xe4d5ac,ix+.156,iy+1.036,iz+.221,.106,.003,.064); // Offset top slip
+    piece('brass trim',box,0xb38a51,ix+.15,iy+1.043,iz+.257,.064,.008,.017); // Paper keeper arm
+    piece('brass cap',pot,0xb38a51,ix+.15,iy+1.043,iz+.272,.025,.014,.025); // Keeper pivot housing
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
