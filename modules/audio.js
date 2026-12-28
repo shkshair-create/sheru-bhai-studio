@@ -382,6 +382,12 @@ export function createAudioLane() {
     laundryTowelTwist(position={}) { voice('noise',1400*(0.94+Math.random()*0.12),580,0.31*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     laundryTapRinse(position={}) { voice('noise',4000*(0.94+Math.random()*0.12),1700,0.54*(0.92+Math.random()*0.16),0.135,0,false,{position}); },
     laundrySheetSnap(position={}) { voice('noise',3600*(0.94+Math.random()*0.12),710,0.15*(0.92+Math.random()*0.16),0.17,0,false,{position}); },
+    gardenSeedPacketShake(position={}) { voice('noise',3880*(0.94+Math.random()*0.12),1390,0.26*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    gardenPottingSoilPour(position={}) { voice('noise',2330*(0.94+Math.random()*0.12),625,0.54*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    gardenHoseSprayPass(position={}) { voice('noise',4800*(0.94+Math.random()*0.12),2090,0.66*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    gardenMulchRakePull(position={}) { voice('noise',1720*(0.94+Math.random()*0.12),570,0.43*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    gardenGlovePull(position={}) { voice('noise',1020*(0.94+Math.random()*0.12),420,0.19*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    gardenLeafSnip(position={}) { voice('noise',4680*(0.94+Math.random()*0.12),870,0.084*(0.92+Math.random()*0.16),0.17,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
