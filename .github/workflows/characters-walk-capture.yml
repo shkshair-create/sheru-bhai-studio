@@ -73,6 +73,10 @@ jobs:
         if: always()
         run: |
           test "$(find walk-artifacts/two-strides -name '*.png' | wc -l)" -eq 49
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
           ffmpeg -hide_banner -loglevel error -y -framerate 21 -i walk-artifacts/two-strides/%03d.png -frames:v 49 -vf 'pad=ceil(iw/2)*2:ceil(ih/2)*2' -c:v libx264 -pix_fmt yuv420p -movflags +faststart walk-artifacts/two-stride-full-body-side.mp4
           ffmpeg -hide_banner -loglevel error -y -i walk-artifacts/two-stride-full-body-side.mp4 -vf "select='not(mod(n,4))',scale=230:-1,tile=5x3" -frames:v 1 walk-artifacts/two-stride-sheet.png
       - uses: actions/upload-artifact@v4
