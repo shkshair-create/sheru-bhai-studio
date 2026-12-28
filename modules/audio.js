@@ -268,6 +268,12 @@ export function createAudioLane() {
     fountainValve(position={}) { voice('noise',1930,420,0.35,0.11,0,false,{position}); },
     brassDoorbell(position={}) { voice('triangle',780,773,0.49,0.075,0,false,{position}); },
     bambooChime(position={}) { voice('sine',510,494,0.32,0.09,0,false,{position}); },
+    coatButton(position={}) { voice('noise',1800,720,0.073,0.09,0,false,{position}); },
+    teacupSetdown(position={}) { voice('sine',1190,1020,0.16,0.09,0,false,{position}); },
+    wickerFlex(position={}) { voice('noise',650,260,0.31,0.1,0,false,{position}); },
+    mailSlot(position={}) { voice('triangle',520,140,0.18,0.1,0,false,{position}); },
+    pondBubble(position={}) { voice('sine',290,540,0.12,0.08,0,false,{position}); },
+    shedHinge(position={}) { voice('triangle',205,405,0.37,0.075,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
