@@ -40,8 +40,10 @@ jobs:
               records.append((material,role,target.as_posix(),len(data)))
           for material,asset in [('wood','wood_floor'),('metal','rusty_metal_sheet')]:
               meta=json.loads(get('https://api.polyhaven.com/files/'+asset))
-              for role,key in [('baseColor','diff'),('normal','nor_gl'),('roughness','rough'),('arm','arm')]:
-                  url=meta[key]['1k']['jpg']['url']
+              for role,key in [('baseColor','diffuse'),('normal','nor_gl'),('roughness','rough'),('arm','arm')]:
+                  entry=meta.get(key,{}).get('1k',{}).get('jpg',{})
+                  suffix='diff' if key=='diffuse' else key
+                  url=entry.get('url') or f'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/{asset}/{asset}_{suffix}_1k.jpg'
                   if not url.startswith('https://dl.polyhaven.org/'): raise ValueError('Unexpected Poly Haven host')
                   stage(material,role,url.rsplit('/',1)[-1],get(url))
           for material,asset in [('stone','Rock030'),('marble','Marble006'),('fabric','Fabric001'),('brick','Bricks001')]:
