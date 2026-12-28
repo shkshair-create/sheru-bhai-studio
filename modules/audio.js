@@ -526,6 +526,12 @@ export function createAudioLane() {
     ferryDeckSpray(position={}) { voice('noise',4200*(0.94+Math.random()*0.12),1700,0.53*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.5,distance:3,...position},ambient:false}); },
     ferryCabinVent(position={}) { voice('noise',790*(0.94+Math.random()*0.12),320,0.85*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
     ferryWakeWash(position={}) { voice('noise',2200*(0.94+Math.random()*0.12),870,0.98*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.66,distance:6,...position},ambient:true}); },
+    tramDoorSealRelease(position={}) { voice('noise',2650*(0.94+Math.random()*0.12),820,0.39*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.45,distance:2,...position},ambient:false}); },
+    tramHandrailGrip(position={}) { voice('noise',1640*(0.94+Math.random()*0.12),470,0.18*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.31,distance:1,...position},ambient:false}); },
+    tramSeatFabricScuff(position={}) { voice('noise',2160*(0.94+Math.random()*0.12),670,0.27*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.36,distance:1,...position},ambient:false}); },
+    tramWheelFlangeScrape(position={}) { voice('noise',4400*(0.94+Math.random()*0.12),1350,0.56*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.46,distance:4,...position},ambient:false}); },
+    tramCabinBlower(position={}) { voice('noise',790*(0.94+Math.random()*0.12),345,0.91*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
+    tramDistantTrackWash(position={}) { voice('noise',1110*(0.94+Math.random()*0.12),445,0.95*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
