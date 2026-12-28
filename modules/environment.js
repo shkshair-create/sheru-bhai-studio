@@ -333,3 +333,22 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  // Photograph alignment is background-only; preserve reflection orientation and other sky presets.
  const previous=S.onBeforeRender;S.onBeforeRender=function(...args){previous?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';const hdr=S.background?.name?.startsWith('qwantani_');S.backgroundBlurriness=hdr?(estateBlue?.021:.012):0};
 })();
+
+// Environment batch 22: entrance stonework, garden boundaries and HDR detail.
+(()=>{
+ const root=new T.Group();root.name='Batch 22 estate details';S.add(root);
+ const pale=M(0xc0b19a,.91), basalt=M(0x70695d,.94), gravel=M(0x827767,.97), brass=M(0x80643d,.52,.48);
+ const add=(name,material,rows)=>{const m=new T.InstancedMesh(box,material,rows.length),p=new T.Object3D();m.name=name;m.receiveShadow=true;rows.forEach(([x,y,z,w,h,d,turn=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=turn;p.updateMatrix();m.setMatrixAt(i,p.matrix)});m.computeBoundingSphere();root.add(m)};
+ // Three separate stone profiles under each veranda column.
+ add('Veranda plinth profiles',pale,[-4,-2.7,2.7,4].flatMap(x=>[[x,.045,-5.6,.59,.08,.59],[x,.154,-5.6,.51,.045,.51],[x,2.58,-5.6,.43,.065,.43]]));
+ // Metal drip flashing accents roof edges without flattening the silhouette.
+ add('Roof drip flashing',basalt,[-8,8].flatMap(x=>[[x,5.31,-8.81,7.42,.047,.13],[x,5.31,-13.29,7.42,.047,.13]]));
+ // A recessed brass kick strip and paired pull handles beside the foyer.
+ add('Foyer brasswork',brass,[-1,1].flatMap(n=>[[n*.97,.44,-7.78,.10,.26,.065],[n*1.07,.13,-7.74,.19,.035,.10]]));
+ // Low staggered edging keeps the garden bed distinct from the grass.
+ add('Garden stone edging',pale,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*6.48,.077,3.24+i*.32,.13,.145,.298,(i%3-1)*.042])));
+ // Permeable gravel shoulders beside each stepping-stone path.
+ add('Gravel shoulders',gravel,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*(4.85+.24*Math.sin(i*.6)),.021,1.2+i*.56,.13,.028,.53,(i%3-1)*.075])));
+ // Keep the nighttime plate a touch softer than sunset; only affect the HDR backgrounds.
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_')){S.backgroundIntensity=estateBlue?.79:.91;S.backgroundBlurriness=estateBlue?.024:.010}};
+})();
