@@ -238,6 +238,12 @@ export function createAudioLane() {
     stableBell(position={}) {
       for(const hz of [620,935,1438])voice('sine',hz,hz*.997,.65,.048,0,false,{position});
     },
+    leatherCreak(position={}) { voice('noise',380,750,0.25,0.1,0,false,{position}); },
+    lanternTap(position={}) { voice('sine',820,710,0.22,0.09,0,false,{position}); },
+    chainRattle(position={}) { voice('triangle',960,440,0.24,0.07,0,false,{position}); },
+    woodenWheel(position={}) { voice('triangle',116,78,0.32,0.1,0,false,{position}); },
+    waterSplash(position={}) { voice('noise',1550,390,0.31,0.12,0,false,{position}); },
+    windGust(position={}) { voice('noise',430,1100,1.1,0.12,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
