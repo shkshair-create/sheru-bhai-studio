@@ -292,6 +292,12 @@ export function createAudioLane() {
     pencilDrop(position={}) { voice('triangle',1130,320,0.12,0.085,0,false,{position}); },
     schoolBell(position={}) { voice('sine',880,850,0.79,0.085,0,false,{position}); },
     notebookClose(position={}) { voice('noise',690,210,0.19,0.12,0,false,{position}); },
+    oarDip(position={}) { voice('noise',1250,310,0.32,0.12,0,false,{position}); },
+    dockRope(position={}) { voice('noise',540,300,0.26,0.09,0,false,{position}); },
+    buoyBell(position={}) { voice('sine',540,521,0.74,0.09,0,false,{position}); },
+    boatCabinLatch(position={}) { voice('triangle',570,160,0.14,0.098,0,false,{position}); },
+    smallWaveBreak(position={}) { voice('noise',910,210,0.67,0.14,0,false,{position}); },
+    dockBoardKnock(position={}) { voice('triangle',186,74,0.22,0.12,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
