@@ -520,6 +520,12 @@ export function createAudioLane() {
     lockerWetTowelDrop(position={}) { voice('noise',2330*(0.94+Math.random()*0.12),580,0.18*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.31,distance:1,...position},ambient:false}); },
     lockerDistantShowerWash(position={}) { voice('noise',2920*(0.94+Math.random()*0.12),1420,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.66,distance:5,...position},ambient:true}); },
     lockerExhaustWash(position={}) { voice('noise',890*(0.94+Math.random()*0.12),300,0.9*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:0.62,distance:5,...position},ambient:true}); },
+    ferryRampFootfall(position={}) { voice('noise',1800*(0.94+Math.random()*0.12),420,0.15*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.3,distance:2,...position},ambient:false}); },
+    ferrySeatVinylRub(position={}) { voice('noise',1400*(0.94+Math.random()*0.12),480,0.22*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.32,distance:1,...position},ambient:false}); },
+    ferryWindowLatch(position={}) { voice('noise',3600*(0.94+Math.random()*0.12),650,0.1*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.42,distance:2,...position},ambient:false}); },
+    ferryDeckSpray(position={}) { voice('noise',4200*(0.94+Math.random()*0.12),1700,0.53*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.5,distance:3,...position},ambient:false}); },
+    ferryCabinVent(position={}) { voice('noise',790*(0.94+Math.random()*0.12),320,0.85*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
+    ferryWakeWash(position={}) { voice('noise',2200*(0.94+Math.random()*0.12),870,0.98*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.66,distance:6,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
