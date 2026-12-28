@@ -348,12 +348,15 @@ function attachGLB(root,options={}){
   const point=(across,up,along)=>({x:x+Math.cos(yaw)*across+Math.sin(yaw)*along*forward,y:y+up,z:z-Math.sin(yaw)*across+Math.cos(yaw)*along*forward});
   return {cue,side,anchor,position:point(lateral*Math.max(width,span*.7),height*(cue==='board'?1.05:1.18),span*(cue==='board'?-.64:.52)),target:point(lateral*width*(cue==='board'?.18:.45),height*.58,0),fov:cue==='board'?42:46};
  }
- function handoffTransition(from,to){const a=handoffShot(from),b=handoffShot(to);if(!a||!b)return null;
+ function handoffTransition(from,to,options={}){if(!options||typeof options!=='object')return null;
+  const duration=options.durationSeconds, timed=duration!==undefined;
+  if(timed&&(!Number.isFinite(duration)||duration<=0))return null;
+  const a=handoffShot(from),b=handoffShot(to);if(!a||!b)return null;
   const blend=(x,y,t)=>x+(y-x)*t;
   const point=(x,y,t)=>({x:blend(x.x,y.x,t),y:blend(x.y,y.y,t),z:blend(x.z,y.z,t)});
   return progress=>{if(disposed||!Number.isFinite(progress))return null;
-   const u=Math.max(0,Math.min(1,progress)),t=u*u*(3-2*u);
-   return {position:point(a.position,b.position,t),target:point(a.target,b.target,t),fov:blend(a.fov,b.fov,t),progress:u};
+   const u=Math.max(0,Math.min(1,timed?progress/duration:progress)),t=u*u*(3-2*u);
+   return {position:point(a.position,b.position,t),target:point(a.target,b.target,t),fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
   };
  }
  const record={root,step,reset};imports.add(record);
