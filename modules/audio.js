@@ -442,6 +442,12 @@ export function createAudioLane() {
     aquariumAirBubbleBurst(position={}) { voice('noise',5100*(0.94+Math.random()*0.12),1900,0.092*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     aquariumGlassSqueegee(position={}) { voice('noise',1660*(0.94+Math.random()*0.12),420,0.37*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     aquariumLidLower(position={}) { voice('noise',1070*(0.94+Math.random()*0.12),230,0.12*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    museumVelvetRopeLift(position={}) { voice('noise',1380*(0.94+Math.random()*0.12),370,0.23*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    museumDisplayCaseSlide(position={}) { voice('noise',2340*(0.94+Math.random()*0.12),580,0.41*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    museumDustBrushSweep(position={}) { voice('noise',3400*(0.94+Math.random()*0.12),1040,0.33*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    museumArchiveTissueLift(position={}) { voice('noise',4640*(0.94+Math.random()*0.12),1350,0.25*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    museumPlinthPadPress(position={}) { voice('noise',810*(0.94+Math.random()*0.12),165,0.12*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    museumMarbleHeelTap(position={}) { voice('noise',2940*(0.94+Math.random()*0.12),540,0.11*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
