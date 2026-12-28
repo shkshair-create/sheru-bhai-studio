@@ -478,6 +478,12 @@ export function createAudioLane() {
     underpassConcreteHeel(position={}) { voice('noise',1600*(0.94+Math.random()*0.12),280,0.15*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
     underpassRailRattle(position={}) { voice('noise',2970*(0.94+Math.random()*0.12),530,0.36*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     underpassTrafficWash(position={}) { voice('noise',930*(0.94+Math.random()*0.12),260,0.82*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    concourseCoatBrush(position={}) { voice('noise',2180*(0.94+Math.random()*0.12),570,0.29*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.38,distance:1,...position},ambient:false}); },
+    concourseSuitcaseRoll(position={}) { voice('noise',1120*(0.94+Math.random()*0.12),295,0.69*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.48,distance:3,...position},ambient:false}); },
+    concourseVentWash(position={}) { voice('noise',880*(0.94+Math.random()*0.12),330,0.88*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:-0.67,distance:4,...position},ambient:true}); },
+    concourseDistantFootfall(position={}) { voice('noise',1250*(0.94+Math.random()*0.12),260,0.16*(0.92+Math.random()*0.16),0.145,0,false,{position:{pan:0.54,distance:5,...position},ambient:false}); },
+    concourseDoorAirRush(position={}) { voice('noise',3720*(0.94+Math.random()*0.12),1260,0.56*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.45,distance:2,...position},ambient:false}); },
+    concourseCrowdWash(position={}) { voice('noise',720*(0.94+Math.random()*0.12),450,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.66,distance:5,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
