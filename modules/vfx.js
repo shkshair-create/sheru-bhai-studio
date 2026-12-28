@@ -3,6 +3,7 @@ const TAU = Math.PI * 2;
 const unit = x => Math.max(0, Math.min(1, x));
 const noise = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+
 // Map playback seconds to scene seconds. Each window is {start, duration, rate}
 // in playback time; callers must supply non-overlapping windows.
 export function sceneTimeAt(time, windows = []) {
@@ -12,6 +13,7 @@ export function sceneTimeAt(time, windows = []) {
   }, time);
 }
 
+
 // Draw after the scene. Coordinates and radius are in the caller's canvas units.
 // Cues: {type: 'blast' | 'bullet-time', start, duration?, x, y, radius?, seed?}.
 // Pure in time: renders the same frame during playback, scrubbing or export.
@@ -19,12 +21,14 @@ export function drawVfx(ctx, time, cues = []) {
   ctx.save();
   try {
     for (const cue of cues) {
-      const {type, start, x, y, radius = 72, seed = 1, duration = type === 'blast' ? 0.8 : 1.2} = cue;
+      const {type, start, x, y, radius = 72, seed = 1, duration = practicalDuration[type] ?? (type === 'blast' ? 0.8 : 1.2)} = cue;
       if (![time, start, x, y, radius, duration, seed].every(Number.isFinite) || radius <= 0 || duration <= 0) continue;
       const p = (time - start) / duration;
       if (p < 0 || p >= 1) continue;
       const fade = (1 - p) ** 2;
-      if (type === 'blast') {
+      if (Object.hasOwn(practicalDuration, type)) {
+        practical(ctx, cue, p, radius);
+      } else if (type === 'blast') {
         const r = radius * (0.15 + p);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
         glow.addColorStop(0, 'rgba(255,245,198,' + fade + ')');
@@ -47,6 +51,88 @@ export function drawVfx(ctx, time, cues = []) {
           ctx.stroke();
         }
       }
+    }
+  } finally { ctx.restore(); }
+}
+
+
+// Batch 1. Optional plateFrames: preloaded, alpha-matted practical footage
+// frames (CanvasImageSource[]), plateFps, plateWidth, plateHeight. Never sample
+// a live video clock. No new repo assets are needed to use the procedural fallback.
+const practicalDuration = Object.freeze({explosion: 1.25, smoke: 3, fire: 2,
+  sparks: 0.65, debris: 1.1, 'muzzle-flash': 0.075});
+
+function practical(ctx, cue, p, r) {
+  const {x,y,type,seed=1,angle=0,plateFrames,plateFps=24,plateWidth,plateHeight} = cue;
+  ctx.save();
+  try {
+    ctx.translate(x,y);
+    ctx.rotate(Number.isFinite(angle) ? angle : 0);
+    const seconds = p * (cue.duration ?? practicalDuration[type]);
+    if (Array.isArray(plateFrames) && Number.isFinite(plateFps) && plateFps > 0 && plateFrames.length) {
+      const frame = plateFrames[Math.min(plateFrames.length-1,Math.floor(seconds*plateFps))];
+      const w = plateWidth ?? 2*r, h = plateHeight ?? 2*r;
+      if (frame && Number.isFinite(w) && Number.isFinite(h) && w>0 && h>0) {
+        ctx.drawImage(frame,-w/2,-h/2,w,h);
+        return;
+      }
+    }
+    const q=(i,j)=>noise(seed+i*13+j*109);
+    const puff=(px,py,sz,sx,sy,tone,a)=>{
+      ctx.save(); ctx.translate(px,py); ctx.scale(sx,sy);
+      const g=ctx.createRadialGradient(0,0,0,0,0,sz);
+      g.addColorStop(0,'rgba('+tone+','+unit(a)+')');
+      g.addColorStop(.55,'rgba('+tone+','+unit(a*.58)+')');
+      g.addColorStop(1,'rgba('+tone+',0)');
+      ctx.fillStyle=g; ctx.fillRect(-sz,-sz,sz*2,sz*2); ctx.restore();
+    };
+    const fade=(1-p)**1.4;
+    if (type==='smoke' || type==='explosion') {
+      const burst=type==='explosion';
+      for(let i=0;i<23;i++) {
+        const h=unit((p-q(i,0)*.27)/.73);
+        if(!h) continue;
+        const a=q(i,1)*TAU, d=r*(.12+.78*h)*(burst ? 1 : .48);
+        const gray=43+Math.floor(q(i,2)*58);
+        puff(Math.cos(a)*d+r*.25*h,-r*h*.8+Math.sin(a)*d,
+          r*(.13+.31*h)*(.6+q(i,3)),1,.73+q(i,4)*.4,
+          [gray,gray-3,gray-7].join(','),.52*Math.sin(Math.PI*h)*Math.min(1,fade*2));
+      }
+      if(burst && p<.46) for(let i=0;i<15;i++) {
+        const a=q(i,6)*TAU, d=r*(.07+p)*q(i,7);
+        puff(Math.cos(a)*d,Math.sin(a)*d-r*p*.45,r*(.12+q(i,8)*.27),1,.87,
+          i%3===0?'255,229,172':'242,102,36',.63*(1-p/.46)**2);
+      }
+    } else if (type==='fire') {
+      for(let i=0;i<27;i++) {
+        const age=(p*(1.2+q(i,0)*1.8)+q(i,1))%1;
+        const a=Math.sin(Math.PI*age)*Math.min(1,p*15,(1-p)*9);
+        const dx=(q(i,2)-.5)*r*(1-age*.66)+Math.sin(age*6+i)*r*.13;
+        puff(dx,-age*r*1.34,r*(.08+.13*q(i,3)),.7,1.8,
+          age<.37?'255,207,106':'239,97,31',a*.73);
+      }
+    } else if (type==='sparks' || type==='debris') {
+      const sparks=type==='sparks';
+      for(let i=0;i<(sparks?34:18);i++) {
+        const a=-Math.PI*q(i,0), speed=r*(.4+q(i,1)*1.55);
+        const px=t=>Math.cos(a)*speed*t, py=t=>Math.sin(a)*speed*t+r*t*t*.87;
+        if(sparks) {
+          const back=Math.max(0,p-.04-q(i,2)*.05);
+          ctx.strokeStyle='rgba(255,'+Math.floor(154+q(i,3)*86)+',86,'+fade*.87+')';
+          ctx.lineWidth=.5+q(i,4)*1.45;
+          ctx.beginPath();ctx.moveTo(px(back),py(back));ctx.lineTo(px(p),py(p));ctx.stroke();
+        } else {
+          const w=r*(.014+q(i,2)*.065);
+          ctx.save();ctx.translate(px(p),py(p));ctx.rotate(i+p*(q(i,3)-.5)*16);
+          ctx.fillStyle='rgba(75,62,50,'+Math.min(1,fade*3)+')';
+          ctx.beginPath();ctx.moveTo(-w,-w*.36);ctx.lineTo(w,-w*.65);ctx.lineTo(w*.34,w);ctx.lineTo(-w*.67,w*.52);ctx.closePath();ctx.fill();ctx.restore();
+        }
+      }
+    } else if(type==='muzzle-flash') {
+      const a=(1-p)**3;
+      for(let i=0;i<8;i++) puff(r*(.14+q(i,0)*.55),r*(q(i,1)-.5)*.22,
+        r*(.10+q(i,2)*.16),1.75,.35+q(i,3)*.36,i%2?'255,225,163':'255,151,64',a*.71);
+      puff(r*.13,0,r*.21,1.7,.63,'255,249,221',a*.93);
     }
   } finally { ctx.restore(); }
 }
