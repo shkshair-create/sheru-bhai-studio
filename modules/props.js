@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–50. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–51. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -653,6 +653,13 @@
     piece('threshold',box,0x5b544d,fx-.83,fy+.704,fz-.11,.008,.008,.188); // Plinth side upper joint
     piece('limestone',box,0xc6b697,ex-3.63,ey+.262,ez-.201,.35,.008,.012); // Gate cap rear runoff edge
     for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x+.053,fy+.035,fz+.88,.009,.006,.058); // Stage marker right eased edge
+    // Batch 51: practical close-up details.
+    for(const x of [-.056,.056]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.987,iz-.075,.008,.003,.008); // Rear ledge fixing heads
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.822,fz-.11,.16,.006,.16); // Vase foot tooling ridge
+    piece('linen',box,0xe4d5ac,ix+.339,iy+1.058,iz-.035,.045,.002,.004); // Cloth folded seam crest
+    piece('threshold',box,0x5b544d,fx-.49,fy+.704,fz-.11,.008,.008,.188); // Opposite plinth upper joint
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.231,ez-.246,.35,.006,.01); // Rear drip groove shadow
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x-.053,fy+.035,fz+.88,.009,.006,.058); // Stage marker left eased edge
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
