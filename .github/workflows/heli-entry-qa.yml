@@ -34,7 +34,7 @@ jobs:
             });
             await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded',timeout:90000});
             await page.getByText('Story planner',{exact:true}).click();
-            await page.getByRole('button',{name:'Helicopter entry group',exact:true}).click();
+            await page.getByRole('button',{name:'Helicopter entry',exact:true}).click();
             await page.getByText('Story planner',{exact:true}).click();
             await page.getByRole('button',{name:'Record 720p',exact:true}).click();
             const status=page.locator('details:has(video) p');
