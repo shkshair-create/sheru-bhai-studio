@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–26. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–27. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -453,6 +453,13 @@
     for(const z of [-.077,.077]) piece('ceramic',pot,0xe4d5ac,tx25+.068,ty25+.65,tz25+z,.116,.014,.116); // Saucers
     piece('brass cap',pot,0xb38a51,tx25+.223,ty25+.726,tz25,.082,.107,.082); // Tea tin
     piece('cedar',box,0x855d3d,tx25,ty25+.187,tz25,.74,.039,.34); // Lower shelf
+    // Batch 27: six courtyard tea accessories.
+    piece('cedar',box,0x855d3d,tx25-.24,ty25+.261,tz25,.22,.105,.18); // Tea box
+    piece('brass trim',box,0xb38a51,tx25-.24,ty25+.28,tz25+.096,.044,.019,.012); // Box pull
+    piece('linen',box,0xe4d5ac,tx25+.19,ty25+.23,tz25,.22,.045,.18); // Folded spare linens
+    piece('brass cap',pot,0xb38a51,tx25-.185,ty25+.858,tz25,.044,.037,.044); // Lid finial
+    piece('brass trim',box,0xb38a51,tx25+.14,ty25+.648,tz25+.132,.11,.009,.014); // Serving spoon
+    piece('limestone',box,0xc6b697,tx25,ty25+.018,tz25+.46,.42,.036,.22); // Front stepping stone
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
