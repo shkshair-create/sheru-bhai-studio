@@ -298,6 +298,12 @@ export function createAudioLane() {
     boatCabinLatch(position={}) { voice('triangle',570,160,0.14,0.098,0,false,{position}); },
     smallWaveBreak(position={}) { voice('noise',910,210,0.67,0.14,0,false,{position}); },
     dockBoardKnock(position={}) { voice('triangle',186,74,0.22,0.12,0,false,{position}); },
+    marketBasket(position={}) { voice('noise',760,300,0.22,0.1,0,false,{position}); },
+    scaleTick(position={}) { voice('triangle',1180,470,0.09,0.083,0,false,{position}); },
+    paperBag(position={}) { voice('noise',1810,640,0.31,0.11,0,false,{position}); },
+    produceSetdown(position={}) { voice('sine',139,54,0.18,0.12,0,false,{position}); },
+    shopBell(position={}) { voice('sine',1480,1400,0.49,0.08,0,false,{position}); },
+    stallShutter(position={}) { voice('noise',550,230,0.61,0.12,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
