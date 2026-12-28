@@ -424,6 +424,12 @@ export function createAudioLane() {
     potteryFootRingScrape(position={}) { voice('noise',2160*(0.94+Math.random()*0.12),620,0.32*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     potteryKilnShelfSlide(position={}) { voice('noise',970*(0.94+Math.random()*0.12),280,0.48*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     potteryGlazeStir(position={}) { voice('noise',1880*(0.94+Math.random()*0.12),770,0.51*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    cafeTeaLeavesScoop(position={}) { voice('noise',3450*(0.94+Math.random()*0.12),1030,0.23*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    cafeTeaStreamPour(position={}) { voice('noise',2660*(0.94+Math.random()*0.12),1220,0.58*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    cafeSteamWandPurge(position={}) { voice('noise',4910*(0.94+Math.random()*0.12),2300,0.34*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    cafeCoffeeGrindBurst(position={}) { voice('noise',1650*(0.94+Math.random()*0.12),590,0.53*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    cafeNapkinUnfold(position={}) { voice('noise',3790*(0.94+Math.random()*0.12),1150,0.27*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    cafeCupSetOnCork(position={}) { voice('noise',735*(0.94+Math.random()*0.12),160,0.12*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
