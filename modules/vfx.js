@@ -91,18 +91,33 @@ function practical(ctx, cue, p, r) {
       ctx.fillStyle=g; ctx.fillRect(-sz,-sz,sz*2,sz*2); ctx.restore();
     };
     const fade=(1-p)**1.4;
+    function spill(strength, spread) {
+      ctx.save();
+      if (cue.surfacePath) ctx.clip(cue.surfacePath);
+      ctx.globalCompositeOperation='screen';
+      puff(0,r*.07,r*spread,1,.27,'255,144,56',strength);
+      puff(0,r*.03,r*spread*.56,1,.37,'255,207,120',strength*.63);
+      ctx.restore();
+    }
+    if(type==='explosion') spill(.83*Math.exp(-p*7),1.65);
+    if(type==='fire') spill(.34*Math.min(1,p*14,(1-p)*8),.93);
     const flicker=(i,t)=>.76+.24*Math.sin(t*39+i*2.13)*Math.sin(t*61+i*.73);
     if (type==='smoke' || type==='explosion') {
       const burst=type==='explosion';
-      for(let i=0;i<23;i++) {
+      for(let i=0;i<34;i++) {
         const h=unit((p-q(i,0)*.27)/.73);
         if(!h) continue;
         const a=q(i,1)*TAU, d=r*(.12+.78*h)*(burst ? 1 : .48);
         const gray=43+Math.floor(q(i,2)*39+h*28);
-        puff(Math.cos(a)*d+r*.25*h,-r*h*.8+Math.sin(a)*d,
+        const bx=Math.cos(a)*d+r*.38*h, by=-r*h*1.17+Math.sin(a)*d;
+        const opacity=Math.sin(Math.PI*h)*(1-h)**.65*Math.min(1,fade*2);
+        puff(bx+r*.07,by+r*.10,r*(.11+.23*h),1,.82,'24,22,20',opacity*.48);
+        puff(bx-r*.06,by-r*.1,r*(.08+.17*h),1,.85,'136,127,115',opacity*.32);
+        puff(bx,by,
           r*(.13+.31*h)*(.6+q(i,3)),1,.73+q(i,4)*.4,
           [gray,gray-3,gray-7].join(','),.56*Math.sin(Math.PI*h)*(1-h)**.65*Math.min(1,fade*2));
       }
+      if(burst && p<.34) puff(0,-r*p*.6,r*(.25+p*.45),1,.85,'255,245,208',.94*(1-p/.34));
       if(burst && p<.46) for(let i=0;i<15;i++) {
         const a=q(i,6)*TAU, d=r*(.07+p)*q(i,7);
         puff(Math.cos(a)*d,Math.sin(a)*d-r*p*.45,r*(.12+q(i,8)*.27),1,.87,
@@ -112,13 +127,15 @@ function practical(ctx, cue, p, r) {
       for(let i=0;i<27;i++) {
         const age=(p*(1.2+q(i,0)*1.8)+q(i,1))%1;
         const a=Math.sin(Math.PI*age)*Math.min(1,p*15,(1-p)*9);
-        const dx=(q(i,2)-.5)*r*(1-age*.66)+Math.sin(age*6+i)*r*.13;
+        const dx=(q(i,2)-.5)*r*.73*(1-age*.61)+Math.sin(age*7+i)*r*.15;
+        if(age<.43) puff(dx,-age*r*1.1,r*(.05+.045*q(i,3)),.75,1.32,'255,239,152',a*.88);
         puff(dx,-age*r*1.34,r*(.08+.13*q(i,3)),.7,1.8,
           age<.37?'255,207,106':'239,97,31',a*.73*flicker(i,p));
       }
     } else if (type==='sparks' || type==='debris') {
       const sparks=type==='sparks';
-      for(let i=0;i<(sparks?34:18);i++) {
+      if(sparks && p<.19) {spill(.52*(1-p/.19),.82); puff(0,0,r*.19,1,.74,'255,250,226',.95*(1-p/.19));}
+      for(let i=0;i<(sparks?68:18);i++) {
         const a=-Math.PI*q(i,0), speed=r*(.4+q(i,1)*1.55);
         const birth=q(i,5)*.10, life=.22+q(i,6)*.78;
         const age=p-birth;
@@ -128,9 +145,10 @@ function practical(ctx, cue, p, r) {
         const px=t=>Math.cos(a)*speed*drift(t), py=t=>Math.sin(a)*speed*drift(t)+r*t*t*.87;
         if(sparks) {
           const back=Math.max(0,age-.02-q(i,2)*.075);
-          ctx.strokeStyle='rgba(255,'+Math.floor(237-149*cool)+','+Math.floor(209-180*cool)+','+light*.9+')';
-          ctx.lineWidth=.5+q(i,4)*1.45;
+          ctx.strokeStyle='rgba(255,'+Math.floor(237-149*cool)+','+Math.floor(209-180*cool)+','+light*.99+')';
+          ctx.lineWidth=.7+q(i,4)*2.05;
           ctx.beginPath();ctx.moveTo(px(back),py(back));ctx.lineTo(px(age),py(age));ctx.stroke();
+          if(cool<.35) puff(px(age),py(age),1.3+q(i,4),1,1,'255,250,224',light*.85);
         } else {
           const w=r*(.014+q(i,2)*.065);
           ctx.save();ctx.translate(px(age),py(age));ctx.rotate(i+p*(q(i,3)-.5)*16);
