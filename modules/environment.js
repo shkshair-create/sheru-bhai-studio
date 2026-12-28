@@ -372,3 +372,18 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  batch('Garden drainage grates',box,dark,[-1,1].flatMap(n=>Array.from({length:9},(_,j)=>[n*5.04,.048,2.65+j*.055,.205,.022,.031])));
  const prior=S.onBeforeRender;S.onBeforeRender=function(...args){prior?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_')){S.backgroundIntensity=estateBlue?.80:.92;S.backgroundBlurriness=estateBlue?.021:.008}};
 })();
+
+// Environment batch 24: entrance masonry and grounds finishing.
+(()=>{
+ const root=new T.Group();root.name='Batch 24 finishes';S.add(root);
+ const stone=M(0xb8a890,.93), iron=M(0x47443b,.8,.25), terracotta=M(0x97684d,.91), green=M(0x546542,.97);
+ const add=(name,geo,mat,rows)=>{const m=new T.InstancedMesh(geo,mat,rows.length),o=new T.Object3D();m.name=name;m.receiveShadow=true;for(let i=0;i<rows.length;i++){const [x,y,z,w,h,d]=rows[i];o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.computeBoundingSphere();root.add(m)};
+ add('Portico stone corbels',box,stone,[-4,-2.7,2.7,4].flatMap(x=>[[x,2.61,-5.52,.55,.09,.41],[x,2.69,-5.44,.65,.075,.52]]));
+ add('Roof ridge caps',box,stone,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*(4.7+i*.91),5.38,-10.04,.89,.08,.31])));
+ add('Wing ventilation louvers',box,iron,[-1,1].flatMap(n=>Array.from({length:5},(_,i)=>[n*10.9,4.59+i*.041,-8.43,.44,.026,.095])));
+ add('Fountain terrace coping',box,stone,Array.from({length:8},(_,i)=>[7.5+i*.53,.058,11.67,.51,.102,.19]));
+ const positions=[[-4.95,-4.95],[4.95,-4.95]];
+ add('Terracotta entrance planters',tire,terracotta,positions.map(([x,z])=>[x,.21,z,.25,.41,.25]));
+ add('Planter foliage',sph,green,positions.flatMap(([x,z])=>[[x,.52,z,.22,.24,.22],[x-.11,.48,z+.05,.14,.15,.13],[x+.11,.49,z-.04,.14,.17,.12]]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_'))S.backgroundBlurriness=estateBlue?.018:.007};
+})();
