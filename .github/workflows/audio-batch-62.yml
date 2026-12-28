@@ -1,0 +1,61 @@
+name: Batch 62 Web Audio smoke test
+on:
+  push:
+    branches: ['audio/batch-62']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {chromium} from 'playwright';
+          const cues=["atticWoodRafterCreak","atticCardboardDrag","atticDustClothSweep","atticTrunkLatchClick","atticRoofRainWash","atticWindowDraft"];
+          const browser=await chromium.launch({args:['--autoplay-policy=user-gesture-required']});
+          let report;
+          try {
+            const page=await browser.newPage();
+            await page.route('http://localhost/**',route=>route.request().url().endsWith('/audio.js')?route.fulfill({contentType:'text/javascript',body:readFileSync('modules/audio.js','utf8')}):route.fulfill({contentType:'text/html',body:`<button id="run">Test</button><script type="module">
+              import {createAudioLane} from './audio.js';
+              const audio=createAudioLane(), button=document.querySelector('button');
+              button.onkeydown=async e=>{
+                if(e.key!=='Enter'||!e.isTrusted)return;
+                let count=0;
+                for(const cls of [OscillatorNode,AudioBufferSourceNode]){
+                  const original=cls.prototype.start;
+                  cls.prototype.start=function(...args){const value=original.apply(this,args);count++;return value;};
+                }
+                try {
+                  const unlocked=await audio.unlock(), starts={};
+                  if(unlocked)for(const cue of CUES){const before=count;audio[cue]();starts[cue]=count-before;}
+                  window.report={unlocked,starts,trusted:e.isTrusted};
+                } catch(e){window.report={error:String(e)};}
+              };
+              button.dataset.ready='yes';
+              </script>`.replace('CUES',JSON.stringify(cues))}));
+            await page.goto('http://localhost/');
+            await page.locator('[data-ready=yes]').press('Enter');
+            await page.waitForFunction(()=>window.report,undefined,{timeout:10000});
+            report=await page.evaluate(()=>window.report);
+          }catch(error){report={error:String(error)};}finally{await browser.close();}
+          report.passed=report.unlocked===true&&report.trusted===true&&cues.every(c=>report.starts[c]===1);
+          writeFileSync('report.json',JSON.stringify(report,null,2));
+          if(!report.passed)process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-batch-62-report
+          path: report.json
