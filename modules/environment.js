@@ -619,3 +619,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Wing pipe discharge stone aprons',box,stone,[-1,1].map(n=>[n*10.92,.029,-7.71,.31,.037,.21]));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 41: window reveals and stone anchors.
+(()=>{
+ const root=new T.Group();root.name='Batch 41 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const trim=M(0xa59782,.93), shadow=M(0x6a6155,.96), iron=M(0x514a40,.72,.26);
+ const windowX=[5.82,7.48,9.14,10.80];
+ row('Stone window sill corner returns',box,trim,[-1,1].flatMap(n=>windowX.flatMap(x=>[-.43,.43].map(o=>[n*x+o,1.015,-8.216,.086,.049,.139]))));
+ row('Window sill inset mortar lines',box,shadow,[-1,1].flatMap(n=>windowX.map(x=>[n*x,1.053,-8.213,.78,.009,.029])));
+ row('Masonry sill fixing heads',sph,iron,[-1,1].flatMap(n=>windowX.flatMap(x=>[-.29,.29].map(o=>[n*x+o,1.068,-8.23,.014,.009,.014]))));
+ row('Lower facade plinth seam cuts',box,shadow,[-1,1].flatMap(n=>Array.from({length:8},(_,i)=>[n*(5.09+i*.69),.589,-8.336,.015,.076,.009])));
+ row('Sill runoff stone wear tips',sph,trim,[-1,1].flatMap(n=>windowX.map(x=>[n*x,.959,-8.231,.043,.017,.019])));
+ row('Facade panel anchor straps',box,iron,[-1,1].flatMap(n=>[5.12,10.39].map(x=>[n*x,.95,-8.322,.055,.085,.016])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
