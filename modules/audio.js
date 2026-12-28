@@ -466,6 +466,12 @@ export function createAudioLane() {
     woodshopSawdustBrush(position={}) { voice('noise',2890*(0.94+Math.random()*0.12),1270,0.41*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     woodshopBoardAcrossBench(position={}) { voice('noise',1050*(0.94+Math.random()*0.12),310,0.45*(0.92+Math.random()*0.16),0.125,0,false,{position}); },
     woodshopGlueBottleSqueeze(position={}) { voice('noise',1770*(0.94+Math.random()*0.12),520,0.26*(0.92+Math.random()*0.16),0.1,0,false,{position}); },
+    beachTowelSandShake(position={}) { voice('noise',3100*(0.94+Math.random()*0.12),960,0.39*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    beachShellScoop(position={}) { voice('noise',3980*(0.94+Math.random()*0.12),1520,0.25*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    beachSandPailTip(position={}) { voice('noise',2530*(0.94+Math.random()*0.12),780,0.52*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    beachFlipFlopStep(position={}) { voice('noise',1670*(0.94+Math.random()*0.12),360,0.14*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    beachFoamWashRetreat(position={}) { voice('noise',2830*(0.94+Math.random()*0.12),1400,0.72*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    beachUmbrellaFabricFlutter(position={}) { voice('noise',1550*(0.94+Math.random()*0.12),470,0.38*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
