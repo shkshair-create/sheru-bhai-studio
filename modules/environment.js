@@ -593,3 +593,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Door pull mounts',sph,bronze,[-.17,.17].flatMap(x=>[.963,1.077].map(y=>[x,y,-7.584,.022,.018,.032])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 39: entry threshold drainage and wear.
+(()=>{
+ const root=new T.Group();root.name='Batch 39 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const stone=M(0x8e8270,.89), iron=M(0x4b4741,.73,.25), seal=M(0x5c5347,.96), soil=M(0x5a4935,1);
+ row('Threshold drain stone surround',box,stone,[[0,.034,-6.85,1.42,.051,.20]]);
+ row('Threshold drain dark recess',box,seal,[[0,.061,-6.85,1.28,.014,.123]]);
+ row('Threshold drain grate ribs',box,iron,Array.from({length:17},(_,i)=>[-.60+i*.075,.073,-6.85,.017,.014,.119]));
+ row('Threshold drain fastening points',sph,iron,[-.64,.64].map(x=>[x,.068,-6.85,.017,.008,.016]));
+ row('Entry paving weathered outer edges',box,stone,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*1.45,.033,-6.72+i*.21,.062,.019,.19])));
+ row('Entry grit settled at edges',sph,soil,[-1,1].flatMap(n=>Array.from({length:11},(_,i)=>[n*(1.51+.038*Math.sin(i*2)),.018,-6.65+i*.107,.021,.011,.016])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
