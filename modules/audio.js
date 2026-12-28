@@ -550,6 +550,12 @@ export function createAudioLane() {
     lighthouseRailingRub(position={}) { voice('noise',1740*(0.94+Math.random()*0.12),460,0.31*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.42,distance:2,...position},ambient:false}); },
     lighthouseCliffSurf(position={}) { voice('noise',1800*(0.94+Math.random()*0.12),710,0.99*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.65,distance:6,...position},ambient:true}); },
     lighthouseTowerDraft(position={}) { voice('noise',970*(0.94+Math.random()*0.12),405,0.92*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.66,distance:5,...position},ambient:true}); },
+    canalLockGateTimber(position={}) { voice('noise',1600*(0.94+Math.random()*0.12),370,0.53*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.43,distance:3,...position},ambient:false}); },
+    canalLockChainGuide(position={}) { voice('noise',2900*(0.94+Math.random()*0.12),680,0.28*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:0.44,distance:2,...position},ambient:false}); },
+    canalLockStoneTread(position={}) { voice('noise',1980*(0.94+Math.random()*0.12),410,0.16*(0.92+Math.random()*0.16),0.15,0,false,{position:{pan:-0.31,distance:1,...position},ambient:false}); },
+    canalLockBoatFenderRub(position={}) { voice('noise',1320*(0.94+Math.random()*0.12),350,0.4*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.35,distance:2,...position},ambient:false}); },
+    canalLockSluiceWash(position={}) { voice('noise',2440*(0.94+Math.random()*0.12),1040,0.95*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.63,distance:5,...position},ambient:true}); },
+    canalLockBankReedWind(position={}) { voice('noise',1840*(0.94+Math.random()*0.12),570,0.94*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:0.64,distance:6,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
