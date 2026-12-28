@@ -541,3 +541,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Lawn verge worn stone chips',sph,gray,[-1,1].flatMap(n=>Array.from({length:12},(_,i)=>[n*(3.58+.055*Math.sin(i*2.1)),.019,-2.08+i*.17,.024+(i%3)*.008,.014,.018])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 35: garden retaining edge details.
+(()=>{
+ const root=new T.Group();root.name='Batch 35 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const cap=M(0xa69a85,.92), face=M(0x867965,.98), earth=M(0x574837,1), leaf=M(0x677351,1);
+ row('Garden edge dressed stone caps',box,cap,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*7.29,.113,4.1+i*.34,.25,.064,.325])));
+ row('Garden edge buried footing blocks',box,face,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*7.29,.048,4.12+i*.50,.207,.094,.48])));
+ row('Retaining edge tapered end caps',box,cap,[-1,1].flatMap(n=>[3.84,7.09].map(z=>[n*7.29,.084,z,.235,.052,.187])));
+ row('Dark soil shoulder behind stone',box,earth,[-1,1].map(n=>[n*7.47,.02,5.48,.119,.022,2.91]));
+ row('Sheltered low garden seedlings',sph,leaf,[-1,1].flatMap(n=>Array.from({length:11},(_,i)=>[n*(7.53+.041*Math.sin(i*2)),.065,4.14+i*.25,.031,.052,.038])));
+ row('Weathered stone end spalls',sph,face,[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*(7.17+.035*Math.sin(i)),.021,3.72+i*.057,.022,.014,.017])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
