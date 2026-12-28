@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–69. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–70. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -786,6 +786,13 @@
     piece('brass trim',box,0xb38a51,ix+.747,iy+1.04,iz-.267,.009,.004,.01); // Clip hinge block
     piece('soil',pot,0x493124,ix+.754,iy+1.039,iz-.267,.006,.003,.006); // Clip pivot recess
     piece('cedar',box,0x855d3d,ix+.73,iy+1.004,iz-.289,.13,.006,.014); // Undertray runner
+    // Batch 70: six reception details.
+    piece('cedar',box,0x855d3d,ix+.47,iy+1.012,iz-.23,.116,.014,.103); // Bell base
+    piece('brass cap',pot,0xb38a51,ix+.47,iy+1.027,iz-.23,.078,.019,.078); // Bell foot ring
+    piece('brass cap',pot,0xb38a51,ix+.47,iy+1.052,iz-.23,.074,.034,.074); // Bell shell
+    piece('brass cap',pot,0xb38a51,ix+.47,iy+1.074,iz-.23,.031,.01,.031); // Plunger bushing
+    piece('brass trim',box,0xb38a51,ix+.47,iy+1.082,iz-.23,.009,.012,.009); // Plunger stem
+    piece('brass cap',pot,0xb38a51,ix+.47,iy+1.091,iz-.23,.024,.009,.024); // Bell button
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
