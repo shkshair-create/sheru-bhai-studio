@@ -503,3 +503,15 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  instances('Low thyme border',sph,leaf31,[-1,1].flatMap(n=>Array.from({length:10},(_,i)=>[n*(6.61+.068*Math.sin(i*2)),.105,3.22+i*.31,.095,.10+(i%3)*.022,.094])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 32: courtyard weathering and practical fittings.
+(()=>{
+ const root=new T.Group();root.name='Batch 32 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ row('Recessed stone weep slots',box,M(0x51483b,.96),[-1,1].flatMap(n=>Array.from({length:6},(_,i)=>[n*(5.25+i*.98),.18,-8.358,.024,.058,.018])));
+ row('Stone sill drip edges',box,M(0x8f806c,.93),[-1,1].flatMap(n=>[1.02,2.58].flatMap(y=>[5.82,7.48,9.14,10.80].map(x=>[n*x,y,-8.229,.87,.027,.085]))));
+ row('Gate pier rough-cut plinths',box,M(0x9d907e,.98),[-1,1].map(n=>[n*2.86,.073,14,.49,.15,.49]));
+ row('Weathered gate hinge plates',box,M(0x423b33,.69,.29),[-1,1].flatMap(n=>[.48,1.52].map(y=>[n*2.70,y,14.236,.079,.124,.023])));
+ row('Fountain coping joint lines',box,M(0x746c60,.96),Array.from({length:9},(_,i)=>[8.65+i*.37,.074,13.13,.014,.008,.19]));
+ row('Dry leaf litter under thyme',sph,M(0x6c4d31,1),[-1,1].flatMap(n=>Array.from({length:16},(_,i)=>[n*(6.58+.19*Math.sin(i*2.4)),.018,3.20+i*.18,.042,.009,.020,i*2.4])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
