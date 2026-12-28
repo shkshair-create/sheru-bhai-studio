@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–29. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–36. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -478,6 +478,84 @@
     piece('linen',box,0xe4d5ac,rx+.67,ry+.478,rz+.057,.16,.019,.01); // Book page edges
     piece('brass trim',box,0xb38a51,rx+.71,ry+.496,rz+.049,.018,.006,.027); // Bookmark tab
     piece('terra',pot,0xb36448,rx-.66,ry+.013,rz,.31,.026,.31); // Planter saucer
+    // Batch 30: six hero set pieces; anchors can be moved for story blocking.
+    const [ex,ey,ez] = layout.heroGate || [0,0,12.8];
+    // 1. Gate arrival pillars with capstones and warm inset panes.
+    for (const x of [-3.04,3.04]) {
+      piece('limestone',box,0xc6b697,ex+x,ey+.84,ez,.43,1.68,.43);
+      piece('threshold',box,0x5b544d,ex+x,ey+1.73,ez,.55,.14,.55);
+      piece('amber',box,0xffcb84,ex+x,ey+1.3,ez+.225,.14,.24,.03,0,0xef8b30);
+    }
+    // 2. Brass estate crest on a dark stone approach marker.
+    piece('threshold',box,0x5b544d,ex+3.65,ey+.62,ez-.17,.48,1.24,.24);
+    for (const y of [.89,1.13]) piece('brass trim',box,0xb38a51,ex+3.65,ey+y,ez-.038,.35,.028,.022);
+    for (const x of [-.09,0,.09]) piece('brass trim',box,0xb38a51,ex+3.65+x,ey+1,ez-.038,.043,.1,.024);
+    const [ix,iy,iz] = layout.heroReception || [-6.1,0,-7.32];
+    // 3. Mansion reception console with panelled cedar front.
+    piece('cedar',box,0x855d3d,ix,iy+.49,iz,1.51,.89,.36);
+    piece('threshold',box,0x5b544d,ix,iy+.966,iz,1.65,.076,.46);
+    for (const x of [-.49,0,.49]) {
+      piece('cedar',box,0x855d3d,ix+x,iy+.55,iz+.19,.39,.54,.038);
+      piece('brass trim',box,0xb38a51,ix+x,iy+.65,iz+.216,.12,.026,.028);
+    }
+    // 4. Reception ledger with an inset page block and spine.
+    piece('velvet',box,0x791f30,ix-.25,iy+1.024,iz,.33,.034,.25);
+    piece('linen',box,0xe4d5ac,ix-.25,iy+1.047,iz,.29,.016,.22);
+    piece('brass trim',box,0xb38a51,ix-.409,iy+1.043,iz,.017,.042,.24);
+    const [fx,fy,fz] = layout.heroStage || [9.65,0,-6.9];
+    // 5. Low stage with dark fascia, brass strip and center step.
+    piece('cedar',box,0x855d3d,fx,fy+.12,fz,2.18,.24,1.14);
+    piece('threshold',box,0x5b544d,fx,fy+.115,fz+.584,2.19,.20,.035);
+    piece('brass trim',box,0xb38a51,fx,fy+.198,fz+.607,2.08,.017,.015);
+    piece('limestone',box,0xc6b697,fx,fy+.056,fz+.738,.64,.112,.26);
+    // 6. Stage backdrop with deep folds and a gilded crossbar.
+    for (const x of [-.94,.94]) piece('bronze',box,0x3f332b,fx+x,fy+1.18,fz-.5,.074,1.88,.074);
+    piece('brass trim',box,0xb38a51,fx,fy+2.11,fz-.5,2.06,.069,.072);
+    for (let i=0;i<13;i++) piece('velvet',box,0x791f30,fx-.86+i*.143,fy+1.175,fz-.515+(i%2)*.026,.151,1.85,.09);
+    // Batch 31: six story-facing hero prop finishes.
+    for(const x of [-3.04,3.04]) piece('threshold',box,0x5b544d,ex+x,ey+.09,ez,.52,.18,.52); // Pillar collars
+    for(const x of [3.438,3.862]) piece('brass trim',box,0xb38a51,ex+x,ey+1.01,ez-.036,.019,.28,.021); // Crest border
+    piece('bronze',box,0x3f332b,ix,iy+.102,iz+.196,1.44,.072,.046); // Kick rail
+    piece('brass trim',box,0xb38a51,ix-.108,iy+1.055,iz,.035,.015,.054); // Ledger clasp
+    for(const z of [.69,.78]) piece('bronze',box,0x3f332b,fx,fy+.114,fz+z,.57,.005,.022); // Tread strips
+    for(const x of [-.80,.80]) piece('brass trim',box,0xb38a51,fx+x,fy+1.05,fz-.423,.22,.051,.072); // Curtain tiebacks
+    // Batch 32: readable stage and reception accents for close-ups.
+    piece('threshold',box,0x5b544d,fx-.66,fy+.49,fz-.11,.34,.50,.34); // Stage plinth
+    piece('brass trim',box,0xb38a51,fx-.66,fy+.755,fz-.11,.37,.032,.37); // Plinth trim
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.88,fz-.11,.22,.22,.22); // Display vase
+    piece('brass trim',box,0xb38a51,ix+.35,iy+1.02,iz,.26,.026,.19); // Reception tray
+    piece('linen',box,0xe4d5ac,ix+.35,iy+1.041,iz,.18,.014,.12); // Calling card
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.11,ez,.5,.22,.48); // Gate flank block
+    // Batch 33: six close-up finishes for the stage and reception.
+    piece('brass cap',pot,0xb38a51,fx-.66,fy+.776,fz-.11,.154,.021,.154); // Vase foot ring
+    piece('soil',pot,0x493124,fx-.66,fy+.994,fz-.11,.12,.011,.12); // Vase mouth insert
+    for(const x of [-.164,.164]) for(const z of [-.164,.164])
+      piece('brass trim',box,0xb38a51,fx-.66+x,fy+.488,fz-.11+z,.041,.42,.041); // Plinth guards
+    for(const x of [-.145,.145]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+1.052,iz,.036,.036,.10); // Tray handles
+    piece('cedar',box,0x855d3d,ix+.35,iy+1.039,iz-.065,.20,.046,.034); // Card holder
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.243,ez,.55,.046,.53); // Gate block cap
+    // Batch 34: six close-up accents.
+    piece('brass cap',pot,0xb38a51,fx-.66,fy+.941,fz-.11,.215,.018,.215); // Vase shoulder band
+    piece('threshold',box,0x5b544d,fx-.66,fy+.768,fz+.017,.24,.012,.11); // Plinth inset
+    for(let j=0;j<3;j++) piece('linen',box,0xe4d5ac,ix+.35+j*.007,iy+1.05+j*.004,iz+.011,.16,.004,.09); // Card stack
+    for(const x of [-.09,.09]) for(const z of [-.062,.062]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+1.009,iz+z,.025,.018,.025); // Tray feet
+    piece('brass trim',box,0xb38a51,ex-3.63,ey+.218,ez+.247,.45,.012,.019); // Gate block reveal
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.026,fz+.88,.13,.052,.078); // Stage markers
+    // Batch 35: six finishes for tighter story framing.
+    for (const x of [-.1,.1]) piece('brass trim',box,0xb38a51,fx-.66+x,fy+.756,fz+.067,.07,.012,.018); // Plinth edge tabs
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.999,fz-.11,.146,.017,.146); // Vase lip
+    piece('threshold',box,0x5b544d,ix+.35,iy+1.043,iz+.068,.17,.008,.029); // Tray liner
+    piece('brass trim',box,0xb38a51,ix+.35,iy+1.041,iz-.084,.118,.019,.006); // Holder nameplate
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.135,ez+.244,.24,.082,.018); // Gate inset tablet
+    piece('brass trim',box,0xb38a51,fx,fy+.053,fz+.88,.09,.008,.048); // Center stage marker cap
+    
+    // Batch 36: six close-up finishes.
+    piece('brass trim',box,0xb38a51,fx-.66,fy+.54,fz+.064,.14,.052,.016); // Plinth badge
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.858,fz-.11,.19,.012,.19); // Vase glaze ridge
+    piece('cedar',box,0x855d3d,ix+.35,iy+1.045,iz+.086,.21,.018,.015); // Tray front rail
+    piece('brass trim',box,0xb38a51,ix+.323,iy+1.066,iz+.013,.026,.005,.022); // Calling-card seal
+    for (const x of [-.18,.18]) piece('brass trim',box,0xb38a51,ex-3.63+x,ey+.135,ez+.256,.028,.028,.012); // Gate rivets
+    for (const x of [-.78,.78]) piece('brass trim',box,0xb38a51,fx+x,fy+.053,fz+.88,.08,.008,.04); // Side marker caps
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
