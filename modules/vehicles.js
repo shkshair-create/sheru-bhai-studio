@@ -155,6 +155,7 @@ function attachGLB(root,options={}){
  if(typeof appearance.castShadow==='boolean')n.castShadow=appearance.castShadow;
  if(typeof appearance.receiveShadow==='boolean')n.receiveShadow=appearance.receiveShadow;
  const edit=m=>{if(!m?.isMeshStandardMaterial)return m;const c=m.clone();if(appearance.environment?.isTexture)c.envMap=appearance.environment;
+ if(Number.isFinite(appearance.specularIntensity)&&c.isMeshPhysicalMaterial)c.specularIntensity=Math.max(0,Math.min(1,appearance.specularIntensity));
  if(Number.isFinite(appearance.reflectionStrength))c.envMapIntensity=Math.max(0,Math.min(3,appearance.reflectionStrength));
  if(Number.isFinite(appearance.minimumRoughness))c.roughness=Math.max(c.roughness,Math.min(1,Math.max(0,appearance.minimumRoughness)));
  if(Number.isFinite(appearance.normalStrength)&&c.normalMap)c.normalScale.multiplyScalar(Math.max(0,Math.min(2,appearance.normalStrength)));return c};
