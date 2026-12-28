@@ -436,6 +436,12 @@ export function createAudioLane() {
     stationeryEraserAcrossPaper(position={}) { voice('noise',1490*(0.94+Math.random()*0.12),560,0.36*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     stationeryStaplerStrike(position={}) { voice('noise',3440*(0.94+Math.random()*0.12),360,0.1*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
     stationeryCardstockShuffle(position={}) { voice('noise',4050*(0.94+Math.random()*0.12),1370,0.38*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    aquariumGravelScoop(position={}) { voice('noise',3200*(0.94+Math.random()*0.12),920,0.29*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    aquariumFilterOutflow(position={}) { voice('noise',2100*(0.94+Math.random()*0.12),1320,0.68*(0.92+Math.random()*0.16),0.105,0,false,{position}); },
+    aquariumNetLift(position={}) { voice('noise',4700*(0.94+Math.random()*0.12),960,0.19*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    aquariumAirBubbleBurst(position={}) { voice('noise',5100*(0.94+Math.random()*0.12),1900,0.092*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    aquariumGlassSqueegee(position={}) { voice('noise',1660*(0.94+Math.random()*0.12),420,0.37*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    aquariumLidLower(position={}) { voice('noise',1070*(0.94+Math.random()*0.12),230,0.12*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
