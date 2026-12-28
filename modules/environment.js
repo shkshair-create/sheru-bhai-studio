@@ -606,3 +606,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Entry grit settled at edges',sph,soil,[-1,1].flatMap(n=>Array.from({length:11},(_,i)=>[n*(1.51+.038*Math.sin(i*2)),.018,-6.65+i*.107,.021,.011,.016])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 40: mansion facade rain streaks and masonry.
+(()=>{
+ const root=new T.Group();root.name='Batch 40 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const stone=M(0xb1a28d,.94), shade=M(0x887966,.97), iron=M(0x534b40,.74,.24), bronze=M(0x7d6e54,.62,.26);
+ row('Facade stone repair inserts',box,stone,[-1,1].flatMap(n=>[[n*5.10,.51,-8.35,.22,.093,.021],[n*7.52,.67,-8.35,.31,.073,.021]]));
+ row('Facade vertical rain marks',box,shade,[-1,1].flatMap(n=>[5.3,7.2,9.38].map((x,i)=>[n*x,.56+i*.10,-8.34,.014,.18-i*.03,.006])));
+ row('Wing pipe base straps',box,iron,[-1,1].map(n=>[n*10.92,.37,-8.25,.13,.046,.10]));
+ row('Wing pipe strap fixings',sph,bronze,[-1,1].flatMap(n=>[-.05,.05].map(x=>[n*10.92+x,.37,-8.191,.014,.013,.013])));
+ row('Facade lower weathered chips',sph,stone,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>[n*(5.42+i*.55),.023,-8.22+.043*Math.sin(i*2),.020,.011,.018])));
+ row('Wing pipe discharge stone aprons',box,stone,[-1,1].map(n=>[n*10.92,.029,-7.71,.31,.037,.21]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
