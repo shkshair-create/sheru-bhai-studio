@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -32,3 +32,7 @@ jobs:
             } finally { await browser.close(); }
           })().catch(e => { console.error(e); process.exitCode = 1; });
           JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: batch-60-phone-render
+          path: /tmp/props-batch-60.png
