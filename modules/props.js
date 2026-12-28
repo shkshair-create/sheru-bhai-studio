@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–64. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–65. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -751,6 +751,13 @@
     piece('linen',box,0xe4d5ac,ix+.88,iy+1.028,iz+.09,.129,.009,.077); // Letter envelope
     piece('linen',box,0xe4d5ac,ix+.88,iy+1.034,iz+.102,.105,.003,.037); // Envelope flap fold
     piece('brass cap',pot,0xb38a51,ix+.88,iy+1.038,iz+.079,.018,.005,.018); // Seal impression
+    // Batch 65: six reception details.
+    piece('cedar',box,0x855d3d,ix+.88,iy+1.026,iz+.046,.167,.011,.009); // Tray front lip
+    for(const x of [-.07,.07]) piece('brass trim',box,0xb38a51,ix+.88+x,iy+1.021,iz+.045,.008,.006,.005); // Lip pin heads
+    piece('linen',box,0xe4d5ac,ix+.88,iy+1.033,iz+.055,.107,.002,.006); // Envelope glued edge
+    piece('linen',box,0xe4d5ac,ix+.9,iy+1.025,iz+.113,.091,.004,.061); // Backing note
+    piece('cedar',box,0x855d3d,ix+.88,iy+1.004,iz+.122,.15,.006,.015); // Tray underside runner
+    piece('cedar',box,0x855d3d,ix+.88,iy+1.003,iz+.073,.15,.006,.015); // Companion runner
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
