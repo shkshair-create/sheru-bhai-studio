@@ -387,3 +387,22 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  add('Planter foliage',sph,green,positions.flatMap(([x,z])=>[[x,.52,z,.22,.24,.22],[x-.11,.48,z+.05,.14,.15,.13],[x+.11,.49,z-.04,.14,.17,.12]]));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_'))S.backgroundBlurriness=estateBlue?.018:.007};
 })();
+
+// Environment batch 25: facade depth and courtyard materials.
+(()=>{
+ const root=new T.Group();root.name='Batch 25 details';S.add(root);
+ const ash=M(0xa99a81,.91), iron=M(0x413932,.73,.26), brass=M(0x796640,.55,.44), mulch=M(0x594736,.96), plant=M(0x50613e,.98);
+ function instances(name,geo,mat,rows){const m=new T.InstancedMesh(geo,mat,rows.length),o=new T.Object3D();m.name=name;m.receiveShadow=true;rows.forEach(([x,y,z,w,h,d],i)=>{o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.computeBoundingSphere();root.add(m)}
+ // Projected slate window heads sit above the existing stone lintels.
+ instances('Slate drip hoods',box,iron,[-10,-8,-6,6,8,10].flatMap(x=>[1.25,3.65].map(y=>[x,y+1.045,-8.14,1.57,.046,.27])));
+ // Carefully recessed entrance-base thresholds separate masonry and oak.
+ instances('Split stone threshold',box,ash,Array.from({length:5},(_,i)=>[(i-2)*.41,.051,-7.46,.398,.10,.37]));
+ // Warm, weathered bronze kickplates on the courtyard-side columns.
+ instances('Bronze column guards',box,brass,[-4,-2.7,2.7,4].map(x=>[x,.213,-5.48,.095,.24,.029]));
+ // Mulch rings ground the two existing neem trees.
+ instances('Neem mulch rings',tire,mulch,[-7.2,7.2].map(x=>[x,.013,2.5,.72,.048,.72]));
+ // Low ornamental groundcover breaks up the circular borders.
+ instances('Border groundcover',sph,plant,[-7.2,7.2].flatMap(x=>Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return [x+.63*Math.cos(a),.10,2.5+.63*Math.sin(a),.12,.085,.10]})));
+ // Apply the HDR exposure adjustment only to the photographic Sky preset.
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_'))S.backgroundIntensity=estateBlue?.81:.93};
+})();
