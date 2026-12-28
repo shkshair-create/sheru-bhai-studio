@@ -352,3 +352,23 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  // Keep the nighttime plate a touch softer than sunset; only affect the HDR backgrounds.
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_')){S.backgroundIntensity=estateBlue?.79:.91;S.backgroundBlurriness=estateBlue?.024:.010}};
 })();
+
+// Environment batch 23: material transitions and working courtyard details.
+(()=>{
+ const root=new T.Group();root.name='Batch 23 courtyard details';S.add(root);
+ const pale=M(0xa89980,.93),dark=M(0x4b463c,.83,.17),wood23=M(0x654739,.84),copper=M(0x746653,.65,.37),plant=M(0x5a6842,.96);
+ const batch=(name,geo,mat,rows)=>{const im=new T.InstancedMesh(geo,mat,rows.length),o=new T.Object3D();im.name=name;im.receiveShadow=true;rows.forEach(([x,y,z,a,b,c,turn=0],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.rotation.y=turn;o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.computeBoundingSphere();root.add(im)};
+ // Projecting lower masonry dressed with contrasting mortar at the side walls.
+ batch('Wing foundation blocks',box,pale,[-1,1].flatMap(n=>Array.from({length:13},(_,j)=>[n*12.04,.23,-8.77-j*.503,.11,.30,.492])));
+ // Copper downpipes at the inner and outer facade returns; brackets anchor them.
+ batch('Copper rain leaders',tire,copper,[-11.49,-4.58,4.58,11.49].flatMap(x=>[[x,2.68,-8.24,.042,4.45,.042],[x,.48,-8.21,.058,.10,.058],[x,2.47,-8.24,.059,.06,.059],[x,4.44,-8.24,.059,.06,.059]]));
+ // Garden bench sits off the walk, with individual timber slats and iron feet.
+ const seats=[[-5.7,6.4],[6.2,7.6]];
+ batch('Bench timber slats',box,wood23,seats.flatMap(([x,z])=>Array.from({length:4},(_,j)=>[x,.43,z+(j-1.5)*.093,1.22,.049,.079])));
+ batch('Bench iron feet',box,dark,seats.flatMap(([x,z])=>[-.47,.47].map(dx=>[x+dx,.21,z,.075,.43,.32])));
+ // Moss tucked into the inner corners where stone stays damp.
+ batch('Fountain moss tufts',sph,plant,Array.from({length:12},(_,i)=>{const a=i*.524;return [10+1.96*Math.cos(a),.197,9+1.96*Math.sin(a),.068,.023,.052]}));
+ // Cast-metal drain channel beside the outer garden path, away from travel lane.
+ batch('Garden drainage grates',box,dark,[-1,1].flatMap(n=>Array.from({length:9},(_,j)=>[n*5.04,.048,2.65+j*.055,.205,.022,.031])));
+ const prior=S.onBeforeRender;S.onBeforeRender=function(...args){prior?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green';if(S.background?.name?.startsWith('qwantani_')){S.backgroundIntensity=estateBlue?.80:.92;S.backgroundBlurriness=estateBlue?.021:.008}};
+})();
