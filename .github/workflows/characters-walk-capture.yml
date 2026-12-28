@@ -28,6 +28,7 @@ jobs:
           import fs from 'node:fs';
           const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
           const page = await browser.newPage({viewport:{width:900,height:850},deviceScaleFactor:1,recordVideo:{dir:'walk-artifacts',size:{width:900,height:850}}});
+          await page.route('**/walk-test.html', async route=>{const response=await route.fetch();const original=await response.text();const needle='draw();let last=0;';if(!original.includes(needle)) throw Error('Stride export hook not found');const body=original.replace(needle,'draw();window.captureStrideAt=(phase)=>{side=true;playing=true;step=0;clock=phase;draw()};let last=0;');await route.fulfill({response,body});});
           const errors=[]; page.on('pageerror',e=>errors.push(e.message));
           const report={errors,cameras:{}};
           function pixels(bytes){const {data,width,height}=PNG.sync.read(bytes);let bright=0, different=0;const ref=data.subarray(0,3);for(let i=0;i<data.length;i+=4){if(Math.max(data[i],data[i+1],data[i+2])>12)bright++;if(Math.abs(data[i]-ref[0])+Math.abs(data[i+1]-ref[1])+Math.abs(data[i+2]-ref[2])>36)different++;}return {bright:bright/(width*height),different:different/(width*height)};}
@@ -50,6 +51,17 @@ jobs:
               }
               report.cameras[side]={changed,samples,status:await page.locator('#status').innerText()};
             }
+            await page.getByRole('button',{name:'Play / pause'}).click();
+            fs.mkdirSync('walk-artifacts/two-strides',{recursive:true});
+            const timing=['frame,time_seconds,stride_phase'];
+            for(let i=0;i<=48;i++){
+              await page.evaluate(phase=>window.captureStrideAt(phase),i/24);
+              const name=String(i).padStart(3,'0')+'.png';
+              await canvas.screenshot({path:'walk-artifacts/two-strides/'+name});
+              timing.push(name+','+(i/21).toFixed(6)+','+(i/24).toFixed(6));
+            }
+            fs.writeFileSync('walk-artifacts/two-strides/timestamps.csv',timing.join(String.fromCharCode(10)));
+            report.twoStrideExport={frames:49,phases:[0,2],fps:21,angle:'shoe height'};
             const visible=x=>x.bright>.2&&x.different>.01;
             report.pixelMotionPass=visible(report.static)&&Object.values(report.cameras).every(x=>x.changed>=4&&x.samples.every(visible));
             report.footContactReview='Review the video and frames for heel strike, toe roll and sliding; ankle/toe telemetry is not a visual contact verdict.';
@@ -57,6 +69,8 @@ jobs:
           }catch(e){report.failure=e.message;await page.screenshot({path:'walk-artifacts/failure.png'}).catch(()=>{});process.exitCode=1;}
           finally{fs.writeFileSync('walk-artifacts/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));await page.close();await browser.close();}
           JS
+          ffmpeg -hide_banner -loglevel error -y -framerate 21 -i walk-artifacts/two-strides/%03d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart walk-artifacts/two-stride-shoe-height.mp4
+          ffmpeg -hide_banner -loglevel error -y -i walk-artifacts/two-stride-shoe-height.mp4 -vf "select='not(mod(n,4))',scale=230:-1,tile=5x3" -frames:v 1 walk-artifacts/two-stride-sheet.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
