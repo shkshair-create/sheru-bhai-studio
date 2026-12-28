@@ -538,6 +538,12 @@ export function createAudioLane() {
     amphitheaterRigFabricPull(position={}) { voice('noise',1530*(0.94+Math.random()*0.12),420,0.49*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.47,distance:3,...position},ambient:false}); },
     amphitheaterFarAudienceWash(position={}) { voice('noise',920*(0.94+Math.random()*0.12),460,0.92*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.65,distance:5,...position},ambient:true}); },
     amphitheaterTreeLineWind(position={}) { voice('noise',1740*(0.94+Math.random()*0.12),620,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
+    observatoryDomeTrack(position={}) { voice('noise',1200*(0.94+Math.random()*0.12),390,0.73*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.43,distance:3,...position},ambient:false}); },
+    observatoryTripodFoot(position={}) { voice('noise',1360*(0.94+Math.random()*0.12),250,0.15*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:0.37,distance:2,...position},ambient:false}); },
+    observatoryChartUnroll(position={}) { voice('noise',3100*(0.94+Math.random()*0.12),950,0.41*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.32,distance:1,...position},ambient:false}); },
+    observatoryEyepieceCap(position={}) { voice('noise',4700*(0.94+Math.random()*0.12),650,0.075*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:0.45,distance:1,...position},ambient:false}); },
+    observatoryExteriorWind(position={}) { voice('noise',1350*(0.94+Math.random()*0.12),490,1.02*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.62,distance:6,...position},ambient:true}); },
+    observatoryFarVent(position={}) { voice('noise',760*(0.94+Math.random()*0.12),305,0.92*(0.92+Math.random()*0.16),0.1,0,false,{position:{pan:0.64,distance:5,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
