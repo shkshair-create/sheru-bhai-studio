@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          npm install --no-save playwright@1.56.1
+          npm install --no-save playwright@1.56.1 three@0.160.0 webm-muxer@5.1.4
           npx playwright install --with-deps chromium
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/chase-http.log 2>&1 &
           mkdir -p qa
@@ -26,9 +26,10 @@ jobs:
             const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
             const page = await browser.newPage({viewport:{width:960,height:720},deviceScaleFactor:1,acceptDownloads:true});
             page.on('pageerror',e=>console.error(e.message));
+            await page.route('https://cdn.jsdelivr.net/npm/webm-muxer@5.1.4/build/webm-muxer.mjs',route=>route.fulfill({path:'node_modules/webm-muxer/build/webm-muxer.mjs',contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}}));
             await page.route('**/index.html',async route=>{
               const response=await route.fetch();
-              const html=(await response.text()).replace('R.setAnimationLoop(ms=>','((fn)=>{R.shadowMap.enabled=false;const rt=new T.WebGLRenderTarget(16,16);R.setRenderTarget(rt);R.render(S,C);R.setRenderTarget(null);rt.dispose()})(ms=>');
+              const html=(await response.text()).replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','/node_modules/three/build/three.min.js').replace('R.setAnimationLoop(ms=>','((fn)=>{R.shadowMap.enabled=false;const rt=new T.WebGLRenderTarget(16,16);R.setRenderTarget(rt);R.render(S,C);R.setRenderTarget(null);rt.dispose()})(ms=>');
               await route.fulfill({response,body:html});
             });
             await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded',timeout:90000});
