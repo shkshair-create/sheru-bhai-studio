@@ -448,6 +448,12 @@ export function createAudioLane() {
     museumArchiveTissueLift(position={}) { voice('noise',4640*(0.94+Math.random()*0.12),1350,0.25*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     museumPlinthPadPress(position={}) { voice('noise',810*(0.94+Math.random()*0.12),165,0.12*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     museumMarbleHeelTap(position={}) { voice('noise',2940*(0.94+Math.random()*0.12),540,0.11*(0.92+Math.random()*0.16),0.16,0,false,{position}); },
+    shoeShopSuedeBrush(position={}) { voice('noise',2160*(0.94+Math.random()*0.12),650,0.33*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    shoeShopLacePull(position={}) { voice('noise',3100*(0.94+Math.random()*0.12),950,0.19*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    shoeShopHeelSet(position={}) { voice('noise',990*(0.94+Math.random()*0.12),170,0.115*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    shoeShopTissueLift(position={}) { voice('noise',4500*(0.94+Math.random()*0.12),1570,0.25*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    shoeShopRubberSoleBend(position={}) { voice('noise',1790*(0.94+Math.random()*0.12),450,0.3*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    shoeShopBoxLidSlide(position={}) { voice('noise',2680*(0.94+Math.random()*0.12),790,0.39*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
