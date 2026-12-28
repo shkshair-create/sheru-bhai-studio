@@ -322,6 +322,12 @@ export function createAudioLane() {
     luggageLatch(position={}) { voice('triangle',420,120,0.12,0.11,0,false,{position}); },
     trainAirBrake(position={}) { voice('sawtooth',290,63,0.45,0.036,0,false,{position}); },
     stationBell(position={}) { voice('sine',980,970,0.55,0.15,0,false,{position}); },
+    bookSetdown(position={}) { voice('triangle',210,75,0.18,0.12,0,false,{position}); },
+    pageFlick(position={}) { voice('sawtooth',490,150,0.1,0.028,0,false,{position}); },
+    deskDrawerSlide(position={}) { voice('triangle',175,95,0.33,0.1,0,false,{position}); },
+    pencilTap(position={}) { voice('square',1140,690,0.055,0.024,0,false,{position}); },
+    cardCatalogClick(position={}) { voice('square',360,240,0.08,0.032,0,false,{position}); },
+    readingLampSwitch(position={}) { voice('triangle',870,340,0.075,0.08,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
