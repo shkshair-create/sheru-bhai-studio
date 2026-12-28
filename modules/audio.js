@@ -514,6 +514,12 @@ export function createAudioLane() {
     poolKickboardSetdown(position={}) { voice('noise',1550*(0.94+Math.random()*0.12),310,0.17*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.38,distance:2,...position},ambient:false}); },
     poolFarWaterWash(position={}) { voice('noise',2340*(0.94+Math.random()*0.12),1100,0.94*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
     poolAirHandlerWash(position={}) { voice('noise',810*(0.94+Math.random()*0.12),300,0.85*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:0.66,distance:6,...position},ambient:true}); },
+    lockerBenchSlide(position={}) { voice('noise',1440*(0.94+Math.random()*0.12),360,0.41*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:-0.36,distance:2,...position},ambient:false}); },
+    lockerDoorLatch(position={}) { voice('noise',3330*(0.94+Math.random()*0.12),640,0.12*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:0.41,distance:2,...position},ambient:false}); },
+    lockerDuffleSetdown(position={}) { voice('noise',1280*(0.94+Math.random()*0.12),270,0.21*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.49,distance:1,...position},ambient:false}); },
+    lockerWetTowelDrop(position={}) { voice('noise',2330*(0.94+Math.random()*0.12),580,0.18*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.31,distance:1,...position},ambient:false}); },
+    lockerDistantShowerWash(position={}) { voice('noise',2920*(0.94+Math.random()*0.12),1420,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.66,distance:5,...position},ambient:true}); },
+    lockerExhaustWash(position={}) { voice('noise',890*(0.94+Math.random()*0.12),300,0.9*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:0.62,distance:5,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
