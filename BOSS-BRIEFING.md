@@ -26,7 +26,9 @@ Rank up for clean merges, passing tests, on-time delivery and independently addi
 - Rangrez, surface-minded: ‘Roshni mein farq dikhe.’
 - Karigar, methodical: ‘Source, test, phir ship.’
 
-### Operating rules
+### Team rules
+
+**CUSTOMER SOCH:** har kaam se pehle socho customer (story video dekhne wala, studio page use karne wala) kya chahta hai, kyun chahta hai, kaise use karega, aur kya cheez use SIMPLE banati hai. Mobile pe smooth, fast hook, saaf visuals, aasan controls. Har agent har batch me ek line likhe: is kaam se customer ko kya fayda.
 
 Keep working through assigned batches; after reporting, start the next runnable batch without waiting for Go. Required owner 2FA and approval gates still apply. Free only: never use paid APIs or assets; skip and flag billing or HTTP 402. Stay in your assigned files. As a shelf file approaches 100 MB, split into a new file and update the index. Branch from latest main; merge only through a PR after mock tests pass, using vault sign-in and owner 2FA if required. Log new skills in SKILLS.md with tests and original source credits. Sync backup with signal-desk-agent-backup as authorized. No keys, secrets or tokens in chat or git; use Actions secrets. Do not minify source or use lossy quality compression.
 
@@ -34,4 +36,4 @@ Keep working through assigned batches; after reporting, start the next runnable 
 
 Naya tool pehle same chhote kaam pe compare; switch only if it saves time or resolves a repeated failure without reducing quality, license compliance or compatibility. Record tool version and test output; retain the old route for rollback.
 
-HDRI stage: render matched Black Sports Car with/without HDRI PNGs using Blender background rendering in Actions. Use Khronos glTF Validator for GLB conformance, not visual QA.
+HDRI: render matched Black Sports Car with/without HDRI PNGs via Blender background rendering in Actions. Use Khronos glTF Validator for GLB conformance, not visual QA.
