@@ -508,6 +508,12 @@ export function createAudioLane() {
     atticTrunkLatchClick(position={}) { voice('noise',4410*(0.94+Math.random()*0.12),610,0.093*(0.92+Math.random()*0.16),0.145,0,false,{position:{pan:0.46,distance:2,...position},ambient:false}); },
     atticRoofRainWash(position={}) { voice('noise',3050*(0.94+Math.random()*0.12),1340,0.96*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.66,distance:5,...position},ambient:true}); },
     atticWindowDraft(position={}) { voice('noise',1140*(0.94+Math.random()*0.12),480,0.83*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:0.65,distance:4,...position},ambient:true}); },
+    poolLaneRopeRattle(position={}) { voice('noise',2650*(0.94+Math.random()*0.12),740,0.36*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.46,distance:3,...position},ambient:false}); },
+    poolTileBarefootStep(position={}) { voice('noise',1800*(0.94+Math.random()*0.12),290,0.14*(0.92+Math.random()*0.16),0.15,0,false,{position:{pan:0.24,distance:1,...position},ambient:false}); },
+    poolLadderWaterDrip(position={}) { voice('noise',4250*(0.94+Math.random()*0.12),1020,0.16*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:0.46,distance:2,...position},ambient:false}); },
+    poolKickboardSetdown(position={}) { voice('noise',1550*(0.94+Math.random()*0.12),310,0.17*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.38,distance:2,...position},ambient:false}); },
+    poolFarWaterWash(position={}) { voice('noise',2340*(0.94+Math.random()*0.12),1100,0.94*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.64,distance:5,...position},ambient:true}); },
+    poolAirHandlerWash(position={}) { voice('noise',810*(0.94+Math.random()*0.12),300,0.85*(0.92+Math.random()*0.16),0.105,0,false,{position:{pan:0.66,distance:6,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
