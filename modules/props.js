@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–44. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–45. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -611,6 +611,13 @@
     piece('threshold',box,0x5b544d,fx-.66,fy+.702,fz+.064,.21,.008,.01); // Plinth upper panel joint
     for(const x of [-.23,.23]) piece('threshold',box,0x5b544d,ex-3.63+x,ey+.221,ez,.012,.008,.35); // Gate cap mortar shoulders
     for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x-.063,fy+.016,fz+.882,.01,.013,.043); // Marker opposite side bedding
+    // Batch 45: practical close-up details.
+    for(const x of [-.055,.055]) piece('brass trim',box,0xb38a51,ix+.35+x,iy+.974,iz-.055,.009,.005,.009); // Rear brace fasteners
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.875,fz-.11,.185,.006,.185); // Subtle wheel throwing line
+    piece('linen',box,0xe4d5ac,ix+.316,iy+1.055,iz-.023,.016,.003,.031); // Cloth selvage
+    piece('threshold',box,0x5b544d,fx-.66,fy+.484,fz+.068,.18,.04,.007); // Recessed plinth panel field
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.222,ez-.218,.37,.007,.011); // Gate cap back mortar seam
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.041,fz+.916,.103,.007,.015); // Marker front bevel strip
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
