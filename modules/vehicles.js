@@ -365,19 +365,20 @@ function attachGLB(root,options={}){
  function handoffSequence(cues,segments){
   if(disposed||!Array.isArray(cues)||!Array.isArray(segments)||cues.length<2||segments.length!==cues.length-1)return null;
   const shots=Array.from(cues,cue=>handoffShot(cue));if(shots.some(shot=>!shot))return null;
-  let total=0;const spans=[];
-  for(let i=0;i<segments.length;i++){const spec=segments[i],duration=spec?.durationSeconds;
-   if(!Number.isFinite(duration)||duration<=0)return null;
+  let total=0,hasHolds=false;const spans=[];
+  for(let i=0;i<segments.length;i++){const spec=segments[i],duration=spec?.durationSeconds,hold=spec?.holdSeconds===undefined?0:spec.holdSeconds;
+   if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(hold)||hold<0)return null;
    const sample=handoffTransition(cues[i],cues[i+1],spec),end=total+duration;
    if(!sample||!Number.isFinite(end)||end<=total)return null;
-   spans.push({start:total,end,duration,sample});total=end;
+   const holdEnd=end+hold;if(!Number.isFinite(holdEnd)||(hold>0&&holdEnd<=end))return null;
+   spans.push({start:total,end,holdEnd,duration,sample});total=holdEnd;hasHolds||=hold>0;
   }
   return seconds=>{if(disposed||!Number.isFinite(seconds))return null;
    const elapsed=Math.max(0,Math.min(total,seconds));
-   const index=spans.findIndex(span=>elapsed<=span.end),span=spans[index];
-   const boundary=elapsed===span.start?shots[index]:elapsed===span.end?shots[index+1]:null;
+   const index=spans.findIndex(span=>elapsed<=span.holdEnd),span=spans[index];
+   const boundary=elapsed===span.start?shots[index]:elapsed>=span.end?shots[index+1]:null;
    const frame=boundary?{position:{...boundary.position},target:{...boundary.target},fov:boundary.fov}:span.sample(elapsed-span.start);
-   return {position:frame.position,target:frame.target,fov:frame.fov,elapsedSeconds:elapsed,durationSeconds:total,segmentIndex:index,segmentProgress:elapsed===span.end?1:Math.max(0,Math.min(1,(elapsed-span.start)/span.duration)),complete:elapsed===total};
+   return {position:frame.position,target:frame.target,fov:frame.fov,elapsedSeconds:elapsed,durationSeconds:total,segmentIndex:index,segmentProgress:elapsed>=span.end?1:Math.max(0,Math.min(1,(elapsed-span.start)/span.duration)),complete:elapsed===total,...(hasHolds?{holding:elapsed>=span.end&&elapsed<span.holdEnd}:{})};
   };
  }
  const record={root,step,reset};imports.add(record);
