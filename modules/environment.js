@@ -667,3 +667,17 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Sedge clumps along the damp edge',sph,green43,Array.from({length:13},(_,i)=>[8.25+i*.17,.071,12.11+.13*Math.sin(i*.6),.066,.078+(i%3)*.016,.064,i*.57]));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 44: garden rill banks and flood deposits.
+(()=>{
+ const root=new T.Group();root.name='Batch 44 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const angular=new T.IcosahedronGeometry(1,0), bank=M(0x6e604d,.97), wet=M(0x564c3e,.78), pale=M(0x9c8b72,.95), reeds=M(0x687453,.98);
+ const center=t=>9.27+.09*Math.sin(t*5.4);
+ row('Garden rill lower damp bed',sph,wet,Array.from({length:13},(_,i)=>{const t=i/12;return [center(t),.017,12.39+t*.94,.073,.011,.072]}));
+ row('Garden rill eroded side banks',angular,bank,[-1,1].flatMap(n=>Array.from({length:9},(_,i)=>{const t=i/8;return [center(t)+n*(.13+.026*Math.sin(i*1.3)),.042,12.42+t*.87,.084,.047,.071,i*.37]})));
+ row('Rill exposed lighter soil lenses',sph,pale,[1,3,5,7].map(i=>[center(i/8)-.105,.055,12.42+i*.108,.037,.015,.062,i*.23]));
+ row('Rill drift pebble clusters',angular,pale,Array.from({length:19},(_,i)=>[center(i/19)+.050*Math.sin(i*2.4),.022,12.41+i*.045,.024-(i/19)*.010,.010,.018,i*.59]));
+ row('Rill receded water debris line',sph,bank,Array.from({length:12},(_,i)=>[center(i/12)+.10+.029*Math.sin(i*2.27),.024,12.46+i*.067,.023,.009,.013,i*.61]));
+ row('Rill bank sparse grass blades',angular,reeds,Array.from({length:20},(_,i)=>[center(i/20)+.17+.047*Math.sin(i*2.11),.051,12.44+i*.043,.011,.058+(i%4)*.007,.014,i*.47]));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
