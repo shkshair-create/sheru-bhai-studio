@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–40. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–41. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -583,6 +583,13 @@
     piece('cedar',box,0x855d3d,ix+.35,iy+1.038,iz-.084,.156,.018,.008); // Holder rear seam
     for(const x of [-.114,.114]) piece('brass cap',pot,0xb38a51,ex-3.63+x,ey+.163,ez+.256,.01,.007,.01); // Tablet anchor heads
     for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.019,fz+.929,.13,.015,.012); // Marker mortar toes
+    // Batch 41: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.989,iz,.19,.01,.13); // Tray underside stiffener
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.795,fz-.11,.166,.008,.166); // Unglazed foot boundary
+    piece('linen',box,0xe4d5ac,ix+.347,iy+1.067,iz+.03,.067,.003,.033); // Card paper insert
+    for(const x of [-.10,.10]) piece('threshold',box,0x5b544d,fx-.66+x,fy+.259,fz+.065,.055,.012,.01); // Plinth base joints
+    piece('threshold',box,0x5b544d,ex-3.63,ey+.254,ez+.268,.37,.008,.008); // Cap underside shadow joint
+    for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x,fy+.031,fz+.842,.105,.009,.012); // Marker rear shoulders
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
