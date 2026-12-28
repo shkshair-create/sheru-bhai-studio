@@ -490,6 +490,12 @@ export function createAudioLane() {
     garageCartCasterTurn(position={}) { voice('noise',2980*(0.94+Math.random()*0.12),620,0.33*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:0.48,distance:2,...position},ambient:false}); },
     garageVentFanWash(position={}) { voice('noise',780*(0.94+Math.random()*0.12),325,0.94*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.65,distance:5,...position},ambient:true}); },
     garageFarRoadWash(position={}) { voice('noise',980*(0.94+Math.random()*0.12),280,0.92*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.65,distance:6,...position},ambient:true}); },
+    courtyardStoneStep(position={}) { voice('noise',2100*(0.94+Math.random()*0.12),420,0.16*(0.92+Math.random()*0.16),0.15,0,false,{position:{pan:-0.3,distance:1,...position},ambient:false}); },
+    courtyardFountainEdgeSplash(position={}) { voice('noise',4460*(0.94+Math.random()*0.12),1030,0.27*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.45,distance:2,...position},ambient:false}); },
+    courtyardIronGateSwing(position={}) { voice('noise',1720*(0.94+Math.random()*0.12),430,0.62*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.52,distance:3,...position},ambient:false}); },
+    courtyardClayPotScrape(position={}) { voice('noise',2990*(0.94+Math.random()*0.12),740,0.28*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.32,distance:2,...position},ambient:false}); },
+    courtyardCanopyWind(position={}) { voice('noise',1580*(0.94+Math.random()*0.12),550,0.9*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.67,distance:4,...position},ambient:true}); },
+    courtyardWaterChannelWash(position={}) { voice('noise',2200*(0.94+Math.random()*0.12),1010,0.91*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.68,distance:4,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
