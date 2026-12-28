@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–19. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–20. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -371,6 +371,24 @@
     piece('brass trim',box,0xb38a51,ux+.46,uy+.834,uz+.125,.052,.036,.019);
     // 6. Limestone drip slab under the station.
     piece('limestone',box,0xc6b697,ux,uy+.027,uz+.22,1.38,.054,.53);
+    // Batch 20: six potting-corner props, using existing material batches.
+    const [px,py,pz] = layout.potting || [7.7,0,-5.3];
+    // 1. Cedar potting bench.
+    piece('cedar',box,0x855d3d,px,py+.69,pz,1.3,.085,.48);
+    for (const x of [-.53,.53]) for(const z of [-.17,.17])
+      piece('cedar',box,0x855d3d,px+x,py+.326,pz+z,.068,.652,.068);
+    // 2. Terracotta seed tray.
+    piece('terra',pot,0xb36448,px-.42,py+.765,pz,.35,.065,.35);
+    // 3. Rolled burlap sack.
+    piece('linen',box,0xe4d5ac,px-.07,py+.767,pz+.05,.24,.066,.25);
+    // 4. Brass hand scoop.
+    piece('brass cap',pot,0xb38a51,px+.22,py+.757,pz-.04,.13,.047,.13);
+    piece('brass trim',box,0xb38a51,px+.22,py+.76,pz+.08,.035,.032,.18);
+    // 5. Soil crate under the bench.
+    piece('cedar',box,0x855d3d,px+.33,py+.145,pz,.34,.29,.28);
+    piece('soil',pot,0x493124,px+.33,py+.30,pz,.23,.024,.23);
+    // 6. Limestone stepping tile.
+    piece('limestone',box,0xc6b697,px,py+.021,pz+.48,.64,.042,.32);
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
