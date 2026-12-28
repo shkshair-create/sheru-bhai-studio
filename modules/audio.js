@@ -418,6 +418,12 @@ export function createAudioLane() {
     deliveryKraftFillerRustle(position={}) { voice('noise',3490*(0.94+Math.random()*0.12),1040,0.33*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
     deliveryCartWheelRumble(position={}) { voice('noise',720*(0.94+Math.random()*0.12),165,0.61*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
     deliveryFoamInsertSlide(position={}) { voice('noise',1600*(0.94+Math.random()*0.12),530,0.37*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    potteryClaySlap(position={}) { voice('noise',1220*(0.94+Math.random()*0.12),195,0.13*(0.92+Math.random()*0.16),0.17,0,false,{position}); },
+    potteryWetSpongeWipe(position={}) { voice('noise',2940*(0.94+Math.random()*0.12),840,0.39*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    potteryTrimShavingCurl(position={}) { voice('noise',3220*(0.94+Math.random()*0.12),1250,0.25*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    potteryFootRingScrape(position={}) { voice('noise',2160*(0.94+Math.random()*0.12),620,0.32*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    potteryKilnShelfSlide(position={}) { voice('noise',970*(0.94+Math.random()*0.12),280,0.48*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    potteryGlazeStir(position={}) { voice('noise',1880*(0.94+Math.random()*0.12),770,0.51*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
