@@ -406,6 +406,12 @@ export function createAudioLane() {
     bikeWorkshopFloorPumpStroke(position={}) { voice('noise',3170*(0.94+Math.random()*0.12),890,0.44*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
     bikeWorkshopValveCapTwist(position={}) { voice('noise',2430*(0.94+Math.random()*0.12),1040,0.19*(0.92+Math.random()*0.16),0.1,0,false,{position}); },
     bikeWorkshopGravelTireRoll(position={}) { voice('noise',1950*(0.94+Math.random()*0.12),520,0.57*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    bakeryFlourSift(position={}) { voice('noise',3820*(0.94+Math.random()*0.12),1270,0.58*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    bakeryDoughFold(position={}) { voice('noise',920*(0.94+Math.random()*0.12),235,0.23*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
+    bakeryRollingPinPass(position={}) { voice('noise',1650*(0.94+Math.random()*0.12),450,0.39*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    bakeryParchmentCrinkle(position={}) { voice('noise',4710*(0.94+Math.random()*0.12),1500,0.29*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    bakeryOvenMittBrush(position={}) { voice('noise',1860*(0.94+Math.random()*0.12),610,0.31*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
+    bakeryCoolingRackSet(position={}) { voice('noise',2800*(0.94+Math.random()*0.12),580,0.14*(0.92+Math.random()*0.16),0.15,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
