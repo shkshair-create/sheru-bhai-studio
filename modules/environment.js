@@ -528,3 +528,16 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
  row('Ground cover at splash blocks',sph,M(0x566048,.99),[-1,1].flatMap(n=>Array.from({length:7},(_,i)=>[n*(10.67+.066*i),.056,-7.72+.085*Math.sin(i*1.47),.045,.053+(i%3)*.015,.042])));
  const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
 })();
+// Environment batch 34: terrace drainage and masonry details.
+(()=>{
+ const root=new T.Group();root.name='Batch 34 courtyard';S.add(root);
+ function row(name,geo,material,data){const mesh=new T.InstancedMesh(geo,material,data.length),p=new T.Object3D();mesh.name=name;mesh.receiveShadow=true;data.forEach(([x,y,z,w,h,d,a=0],i)=>{p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.y=a;p.updateMatrix();mesh.setMatrixAt(i,p.matrix)});mesh.computeBoundingSphere();root.add(mesh)}
+ const gray=M(0x827968,.93), mortar=M(0x685e50,.98), metal=M(0x4b4740,.7,.29);
+ row('Terrace step riser seams',box,mortar,[-1,1].flatMap(n=>[.103,.187].flatMap(y=>[.68,1.26,1.84,2.42].map(x=>[n*x,y,-5.31,.013,.06,.012]))));
+ row('Terrace outer nosing returns',box,gray,[-1,1].map(n=>[n*2.93,.211,-5.33,.158,.032,.19]));
+ row('Courtyard inspection cover frames',box,gray,[-1,1].map(n=>[n*3.37,.029,-2.23,.34,.024,.30]));
+ row('Recessed inspection cover panels',box,metal,[-1,1].map(n=>[n*3.37,.041,-2.23,.28,.015,.24]));
+ row('Raised cover traction bars',box,gray,[-1,1].flatMap(n=>Array.from({length:5},(_,i)=>[n*3.37,.051,-2.31+i*.04,.22,.008,.009])));
+ row('Lawn verge worn stone chips',sph,gray,[-1,1].flatMap(n=>Array.from({length:12},(_,i)=>[n*(3.58+.055*Math.sin(i*2.1)),.019,-2.08+i*.17,.024+(i%3)*.008,.014,.018])));
+ const pre=S.onBeforeRender;S.onBeforeRender=function(...args){pre?.apply(this,args);root.visible=document.querySelector('#studio-render-preset')?.value!=='green'};
+})();
