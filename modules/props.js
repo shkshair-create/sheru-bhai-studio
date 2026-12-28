@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–51. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–52. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -660,6 +660,13 @@
     piece('threshold',box,0x5b544d,fx-.49,fy+.704,fz-.11,.008,.008,.188); // Opposite plinth upper joint
     piece('threshold',box,0x5b544d,ex-3.63,ey+.231,ez-.246,.35,.006,.01); // Rear drip groove shadow
     for(const x of [-.78,0,.78]) piece('limestone',box,0xc6b697,fx+x-.053,fy+.035,fz+.88,.009,.006,.058); // Stage marker left eased edge
+    // Batch 52: practical close-up details.
+    piece('cedar',box,0x855d3d,ix+.35,iy+.989,iz+.061,.13,.006,.014); // Tray front underside ledge
+    piece('ceramic',pot,0xe4d5ac,fx-.66,fy+.955,fz-.11,.177,.006,.177); // Neck throwing ridge
+    piece('linen',box,0xe4d5ac,ix+.392,iy+1.054,iz-.023,.012,.003,.024); // Turned cloth side hem
+    piece('threshold',box,0x5b544d,fx-.66,fy+.702,fz-.276,.2,.008,.009); // Plinth rear upper joint
+    piece('limestone',box,0xc6b697,ex-3.63,ey+.265,ez+.17,.34,.006,.01); // Gate cap dressed front margin
+    for(const x of [-.78,0,.78]) piece('threshold',box,0x5b544d,fx+x,fy+.018,fz+.918,.069,.007,.008); // Marker front bed seam
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
