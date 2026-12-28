@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–18. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–19. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -354,6 +354,23 @@
     piece('brass trim',box,0xb38a51,-4.54,.24,-3.25,.05,.17,.04); // Tap pillar
     piece('linen',box,0xe4d5ac,-5.07,.171,-3.04,.104,.026,.18); // Folded handcloth
     piece('cedar',box,0x855d3d,-4.8,.025,-2.67,.36,.05,.16); // Footboard
+    // Batch 19: six courtyard service props; reuse existing textures.
+    const [ux,uy,uz] = layout.service || [5.4,0,-3.4];
+    // 1. Cedar utility shelf.
+    piece('cedar',box,0x855d3d,ux,uy+.71,uz,1.28,.08,.39);
+    for(const x of [-.54,.54]) piece('bronze',box,0x3f332b,ux+x,uy+.335,uz,.06,.67,.32);
+    // 2. Glazed storage crock.
+    piece('ceramic',pot,0xe4d5ac,ux-.42,uy+.90,uz,.27,.30,.27);
+    piece('ceramic',pot,0xe4d5ac,ux-.42,uy+1.066,uz,.22,.04,.22);
+    // 3. Brass measuring cup.
+    piece('brass cap',pot,0xb38a51,ux-.13,uy+.807,uz+.055,.12,.115,.12);
+    // 4. Folded service towel.
+    piece('linen',box,0xe4d5ac,ux+.16,uy+.776,uz+.025,.26,.046,.24);
+    // 5. Cedar utensil box.
+    piece('cedar',box,0x855d3d,ux+.46,uy+.822,uz,.24,.14,.24);
+    piece('brass trim',box,0xb38a51,ux+.46,uy+.834,uz+.125,.052,.036,.019);
+    // 6. Limestone drip slab under the station.
+    piece('limestone',box,0xc6b697,ux,uy+.027,uz+.22,1.38,.054,.53);
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
