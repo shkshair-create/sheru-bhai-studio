@@ -1,4 +1,4 @@
-/* Sheru Bhai Studio — Props batches 01–74. Load after environment.js.
+/* Sheru Bhai Studio — Props batches 01–75. Load after environment.js.
  * Optional placement overrides: helipad, lamps, pots, chairs, benches, bollards, mat (XYZ coordinates).
  */
 (function () {
@@ -821,6 +821,13 @@
     piece('linen',box,0xe4d5ac,ix+.156,iy+1.036,iz+.221,.106,.003,.064); // Offset top slip
     piece('brass trim',box,0xb38a51,ix+.15,iy+1.043,iz+.257,.064,.008,.017); // Paper keeper arm
     piece('brass cap',pot,0xb38a51,ix+.15,iy+1.043,iz+.272,.025,.014,.025); // Keeper pivot housing
+    // Batch 75: six desk nameplate details.
+    piece('cedar',box,0x855d3d,ix+.15,iy+1.027,iz+.185,.136,.01,.008); // Slip holder front lip
+    for(const x of [-.069,.069]) piece('cedar',box,0x855d3d,ix+.15+x,iy+1.031,iz+.23,.008,.016,.081); // Side guides
+    piece('linen',box,0xe4d5ac,ix+.158,iy+1.039,iz+.20,.092,.002,.012); // Top slip folded edge
+    piece('brass cap',pot,0xb38a51,ix+.15,iy+1.052,iz+.272,.012,.005,.012); // Keeper pivot pin
+    piece('soil',box,0x493124,ix+.15,iy+1.037,iz+.251,.049,.004,.01); // Keeper pressure pad
+    piece('cedar',box,0x855d3d,ix+.15,iy+1.003,iz+.25,.12,.007,.013); // Holder underside skid
     // Batch 14: procedural PBR textures; no image downloads.
     // 1–4. Brushed brass, porous limestone, cedar grain and woven linen.
     const profiles = {
