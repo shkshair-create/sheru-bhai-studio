@@ -350,6 +350,7 @@ function attachGLB(root,options={}){
  }
  function handoffTransition(from,to,options={}){if(!options||typeof options!=='object')return null;
   const duration=options.durationSeconds, timed=duration!==undefined;
+  const arc=options.arcOffset===undefined?0:options.arcOffset;if(!Number.isFinite(arc))return null;
   const easing=options.easing===undefined?'smoothstep':options.easing;
   if(!['smoothstep','linear','ease-in','ease-out','ease-in-out','smootherstep'].includes(easing))return null;
   const curve=u=>easing==='smootherstep'?u*u*u*(10+u*(-15+6*u)):easing==='linear'?u:easing==='ease-in'?u*u:easing==='ease-out'?u*(2-u):easing==='ease-in-out'?(u<.5?2*u*u:1-2*(1-u)*(1-u)):u*u*(3-2*u);
@@ -357,10 +358,12 @@ function attachGLB(root,options={}){
   const a=handoffShot(from),b=handoffShot(to);if(!a||!b)return null;
   const blend=(x,y,t)=>x+(y-x)*t;
   const point=(x,y,t)=>({x:blend(x.x,y.x,t),y:blend(x.y,y.y,t),z:blend(x.z,y.z,t)});
+  const dx=b.position.x-a.position.x,dz=b.position.z-a.position.z,length=Math.hypot(dx,dz);
+  const cameraPoint=t=>{const p=point(a.position,b.position,t);if(arc&&length>1e-8){const offset=4*t*(1-t)*arc;p.x-=dz/length*offset;p.z+=dx/length*offset;}return p;};
   return progress=>{if(disposed||!Number.isFinite(progress))return null;
    const u=Math.max(0,Math.min(1,timed?progress/duration:progress)),t=curve(u);
-   const edge=easing==='smootherstep'?(u===0?a:u===1?b:null):null;
-   return {position:edge?{...edge.position}:point(a.position,b.position,t),target:edge?{...edge.target}:point(a.target,b.target,t),fov:edge?edge.fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
+   const edge=easing==='smootherstep'||arc?(u===0?a:u===1?b:null):null;
+   return {position:edge?{...edge.position}:cameraPoint(t),target:edge?{...edge.target}:point(a.target,b.target,t),fov:edge?edge.fov:blend(a.fov,b.fov,t),progress:u,...(timed?{elapsedSeconds:u*duration,durationSeconds:duration,complete:u===1}:{})};
   };
  }
  function handoffSequence(cues,segments){
