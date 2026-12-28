@@ -364,6 +364,12 @@ export function createAudioLane() {
     pineNeedleScuff(position={}) { voice('noise',1670*(0.94+Math.random()*0.12),530,0.24*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     looseBarkScrape(position={}) { voice('noise',1100*(0.94+Math.random()*0.12),350,0.31*(0.92+Math.random()*0.16),0.11,0,false,{position}); },
     dryTwigCrush(position={}) { voice('noise',3750*(0.94+Math.random()*0.12),840,0.105*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    canvasTentFlap(position={}) { voice('noise',1300*(0.94+Math.random()*0.12),360,0.48*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    tentZipPull(position={}) { voice('noise',3200*(0.94+Math.random()*0.12),1550,0.35*(0.92+Math.random()*0.16),0.13,0,false,{position}); },
+    sleepingBagShift(position={}) { voice('noise',1400*(0.94+Math.random()*0.12),370,0.35*(0.92+Math.random()*0.16),0.12,0,false,{position}); },
+    campTarpDrag(position={}) { voice('noise',2250*(0.94+Math.random()*0.12),655,0.56*(0.92+Math.random()*0.16),0.14,0,false,{position}); },
+    campStoveGasHiss(position={}) { voice('noise',4100*(0.94+Math.random()*0.12),3050,0.59*(0.92+Math.random()*0.16),0.105,0,false,{position}); },
+    campfireEmberSnap(position={}) { voice('noise',5320*(0.94+Math.random()*0.12),1120,0.07*(0.92+Math.random()*0.16),0.18,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
