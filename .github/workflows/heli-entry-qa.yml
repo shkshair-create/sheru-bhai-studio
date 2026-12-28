@@ -1,0 +1,98 @@
+name: Helicopter entry 720p QA (test branch only)
+on:
+  push:
+    branches: [story/heli-entry]
+    paths: ['.github/workflows/heli-entry-qa.yml', 'modules/story.js']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright@1.56.1 three@0.160.0 webm-muxer@5.1.4
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/chase-http.log 2>&1 &
+          mkdir -p qa
+          cat > heli-entry-qa.cjs <<'JS'
+          const { chromium } = require('playwright');
+          const fs = require('node:fs');
+          (async()=>{
+            const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const page = await browser.newPage({viewport:{width:960,height:720},deviceScaleFactor:1,acceptDownloads:true});
+            page.on('pageerror',e=>console.error(e.message));
+            await page.route('https://cdn.jsdelivr.net/npm/webm-muxer@5.1.4/build/webm-muxer.mjs',route=>route.fulfill({path:'node_modules/webm-muxer/build/webm-muxer.mjs',contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}}));
+            await page.route('**/index.html',async route=>{
+              const response=await route.fetch();
+              const html=(await response.text()).replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','/node_modules/three/build/three.min.js').replace('R.setAnimationLoop(ms=>','((fn)=>{R.shadowMap.enabled=false;const rt=new T.WebGLRenderTarget(16,16);R.setRenderTarget(rt);R.render(S,C);R.setRenderTarget(null);rt.dispose()})(ms=>');
+              await route.fulfill({response,body:html});
+            });
+            await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded',timeout:90000});
+            await page.getByText('Story planner',{exact:true}).click();
+            await page.getByRole('button',{name:'Helicopter entry group',exact:true}).click();
+            await page.getByText('Story planner',{exact:true}).click();
+            await page.getByRole('button',{name:'Record 720p',exact:true}).click();
+            const status=page.locator('details:has(video) p');
+            await page.waitForFunction(()=>/Take ready|1280 × 720|Export stopped/.test(document.querySelector('details:has(video) p')?.textContent||''),null,{timeout:720000});
+            const text=await status.textContent();
+            console.log(text);
+            if(text.includes('Export stopped'))throw new Error(text);
+            const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Download WebM',exact:true}).click()]);
+            await download.saveAs('qa/Sheru-heli-entry-720p.webm');
+            await page.locator('details:has(video) video').evaluate(async v=>{v.src='/qa/Sheru-heli-entry-720p.webm';await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j});});
+            const trace=await page.locator('details:has(video)').getAttribute('data-capture-trace');
+            fs.writeFileSync('qa/trace.json',trace||'[]');
+            for(const time of [4,5,7,9,11,12]){
+              await page.locator('details:has(video) video').evaluate((v,t)=>new Promise((r,j)=>{v.onseeked=r;v.onerror=j;v.currentTime=t}),time);
+              await page.locator('details:has(video) video').screenshot({path:'qa/decoded-'+time+'.png'});
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node heli-entry-qa.cjs
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Decode and check the actual WebM
+        run: |
+          set -euo pipefail
+          video=qa/Sheru-heli-entry-720p.webm
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height:format=duration -of json "$video" > qa/probe.json
+          ffmpeg -hide_banner -i "$video" -vf 'blackdetect=d=0.05:pix_th=0.06:pic_th=0.98' -an -f null - 2> qa/blackdetect.log
+          for t in 04 05 07 09 11 19; do
+            ffmpeg -v error -ss "$((10#$t))" -i "$video" -frames:v 1 -vf scale=240:135 "qa/ffmpeg-$t.jpg"
+          done
+          ffmpeg -v error -framerate 1 -pattern_type glob -i 'qa/ffmpeg-*.jpg' -vf tile=2x3 -frames:v 1 -q:v 7 qa/contact-sheet.jpg
+          ffmpeg -v error -ss 8 -i "$video" -t 8 -map 0:v:0 -f framemd5 qa/chase-frames.md5
+          echo "HELI_CONTACT_SHEET $(base64 -w0 qa/contact-sheet.jpg)"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('qa')
+          probe = json.loads((p/'probe.json').read_text())
+          stream = probe['streams'][0]
+          duration = float(probe['format']['duration'])
+          black = [line.strip() for line in (p/'blackdetect.log').read_text().splitlines() if 'black_start:' in line]
+          hashes = [line.rsplit(',',1)[-1].strip() for line in (p/'chase-frames.md5').read_text().splitlines() if line and not line.startswith('#')]
+          trace = json.loads((p/'trace.json').read_text())
+          chase = [row for row in trace if 8 <= row['output'] < 16]
+          moving = sum(any(label in row.get('shot','') for label in ('Helipad establishing shot','Rooftop helicopter reveal')) for row in trace) >= 8
+          finale = any(row['output'] >= 19 and 'Helicopter' in row['shot'] for row in trace)
+          print(f"HELI_DECODE {stream['width']}x{stream['height']} duration={duration:.3f} black={len(black)} unique_chase_frames={len(set(hashes))}/{len(hashes)} heli-entry_cue={moving}")
+          assert (stream['width'],stream['height']) == (1280,720) and abs(duration-20) < .05
+          assert not black, black
+          assert len(set(hashes)) >= 100 and moving
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sheru-heli-entry-720p-qa
+          path: qa/
+          if-no-files-found: warn
+          retention-days: 3
