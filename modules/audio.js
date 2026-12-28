@@ -544,6 +544,12 @@ export function createAudioLane() {
     observatoryEyepieceCap(position={}) { voice('noise',4700*(0.94+Math.random()*0.12),650,0.075*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:0.45,distance:1,...position},ambient:false}); },
     observatoryExteriorWind(position={}) { voice('noise',1350*(0.94+Math.random()*0.12),490,1.02*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.62,distance:6,...position},ambient:true}); },
     observatoryFarVent(position={}) { voice('noise',760*(0.94+Math.random()*0.12),305,0.92*(0.92+Math.random()*0.16),0.1,0,false,{position:{pan:0.64,distance:5,...position},ambient:true}); },
+    lighthouseStairTread(position={}) { voice('noise',1830*(0.94+Math.random()*0.12),390,0.19*(0.92+Math.random()*0.16),0.14,0,false,{position:{pan:-0.32,distance:2,...position},ambient:false}); },
+    lighthouseLensCoverLift(position={}) { voice('noise',2480*(0.94+Math.random()*0.12),690,0.28*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.36,distance:1,...position},ambient:false}); },
+    lighthouseWindowRainTick(position={}) { voice('noise',4460*(0.94+Math.random()*0.12),1100,0.12*(0.92+Math.random()*0.16),0.13,0,false,{position:{pan:0.43,distance:3,...position},ambient:false}); },
+    lighthouseRailingRub(position={}) { voice('noise',1740*(0.94+Math.random()*0.12),460,0.31*(0.92+Math.random()*0.16),0.12,0,false,{position:{pan:-0.42,distance:2,...position},ambient:false}); },
+    lighthouseCliffSurf(position={}) { voice('noise',1800*(0.94+Math.random()*0.12),710,0.99*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:-0.65,distance:6,...position},ambient:true}); },
+    lighthouseTowerDraft(position={}) { voice('noise',970*(0.94+Math.random()*0.12),405,0.92*(0.92+Math.random()*0.16),0.11,0,false,{position:{pan:0.66,distance:5,...position},ambient:true}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
