@@ -256,6 +256,12 @@ export function createAudioLane() {
     shoeScuff(position={}) { voice('noise',960,310,0.22,0.12,0,false,{position}); },
     distantCrow(position={}) { voice('triangle',720,410,0.38,0.075,0,false,{position}); },
     windowRattle(position={}) { voice('triangle',345,220,0.24,0.068,0,false,{position}); },
+    zipperPull(position={}) { voice('noise',2900,740,0.24,0.11,0,false,{position}); },
+    bookSetdown(position={}) { voice('sine',125,49,0.16,0.14,0,false,{position}); },
+    umbrellaOpen(position={}) { voice('noise',1100,240,0.29,0.12,0,false,{position}); },
+    bicycleBell(position={}) { voice('sine',1630,1550,0.35,0.081,0,false,{position}); },
+    looseFloorboard(position={}) { voice('triangle',310,110,0.35,0.09,0,false,{position}); },
+    porchChime(position={}) { voice('sine',1280,1220,0.58,0.07,0,false,{position}); },
     cameraShutter(position={}) {
       voice('noise',3000,900,.065,.135,0,false,{position});
       voice('noise',1900,620,.055,.08,.087,false,{position});
