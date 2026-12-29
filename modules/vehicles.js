@@ -433,7 +433,7 @@ function attachGLB(root,options={}){
  return {worldPlacement:()=>world?{...world}:null,set,state,reset,place,pause,controls,shot,handoffShot,handoffTransition,handoffSequence,appearanceState,detach,report};
 }
 // Studio World placement: metres, northwest origin; presentation roots must not be active rigs.
-const worldHomes={cars:[[22.25,24,0],[18.65,24,0],[22.25,32,0],[57,54.5,Math.PI/2]],bikes:[[18.65,32,0],[82,40,Math.PI/2]],helicopters:[[9,66,0]]};
+const worldHomes={cars:[[22.25,24,0],[18.65,24,0],[22.25,32,0],[57,52.7,Math.PI/2]],bikes:[[18.65,32,0],[82,40,Math.PI/2]],helicopters:[[9,66,0]]};
 function placeInStudioWorld(root,kind,index,{surfaceY=0,contacts=[],grounded=true}={}){
  const home=Object.hasOwn(worldHomes,kind)?worldHomes[kind][index]:null;
  if(!home||!root?.isObject3D||root.parent||!Number.isFinite(surfaceY)||!Array.isArray(contacts)||!contacts.length||[...imports].some(v=>v.root===root))return null;
