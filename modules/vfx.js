@@ -111,8 +111,8 @@ function practical(ctx, cue, p, r) {
         const gray=43+Math.floor(q(i,2)*39+h*28);
         const bx=Math.cos(a)*d+r*.38*h, by=-r*h*1.17+Math.sin(a)*d;
         const opacity=Math.sin(Math.PI*h)*(1-h)**.65*Math.min(1,fade*2);
-        puff(bx+r*.07,by+r*.10,r*(.11+.23*h),1,.82,'24,22,20',opacity*.48);
-        puff(bx-r*.06,by-r*.1,r*(.08+.17*h),1,.85,'136,127,115',opacity*.32);
+        puff(bx+r*.07,by+r*.10,r*(.11+.23*h),1,.82,'24,22,20',opacity*.61);
+        puff(bx-r*.06,by-r*.1,r*(.08+.17*h),1,.85,'136,127,115',opacity*.38);
         puff(bx,by,
           r*(.13+.31*h)*(.6+q(i,3)),1,.73+q(i,4)*.4,
           [gray,gray-3,gray-7].join(','),.56*Math.sin(Math.PI*h)*(1-h)**.65*Math.min(1,fade*2));
@@ -145,7 +145,7 @@ function practical(ctx, cue, p, r) {
         const px=t=>Math.cos(a)*speed*drift(t), py=t=>Math.sin(a)*speed*drift(t)+r*t*t*.87;
         if(sparks) {
           const back=Math.max(0,age-.02-q(i,2)*.075);
-          ctx.strokeStyle='rgba(255,'+Math.floor(237-149*cool)+','+Math.floor(209-180*cool)+','+light*.99+')';
+          ctx.strokeStyle='rgba(255,'+Math.floor(251-163*cool)+','+Math.floor(242-213*cool)+','+light*.99+')';
           ctx.lineWidth=.7+q(i,4)*2.05;
           ctx.beginPath();ctx.moveTo(px(back),py(back));ctx.lineTo(px(age),py(age));ctx.stroke();
           if(cool<.35) puff(px(age),py(age),1.3+q(i,4),1,1,'255,250,224',light*.85);
@@ -153,7 +153,9 @@ function practical(ctx, cue, p, r) {
           const w=r*(.014+q(i,2)*.065);
           ctx.save();ctx.translate(px(age),py(age));ctx.rotate(i+p*(q(i,3)-.5)*16);
           ctx.fillStyle='rgba(75,62,50,'+Math.min(1,light*3)+')';
-          ctx.beginPath();ctx.moveTo(-w,-w*.36);ctx.lineTo(w,-w*.65);ctx.lineTo(w*.34,w);ctx.lineTo(-w*.67,w*.52);ctx.closePath();ctx.fill();ctx.restore();
+          ctx.beginPath();ctx.moveTo(-w,-w*.36);ctx.lineTo(w,-w*.65);ctx.lineTo(w*.34,w);ctx.lineTo(-w*.67,w*.52);ctx.closePath();ctx.fill();
+          ctx.fillStyle='rgba(153,125,94,'+light*.72+')';
+          ctx.beginPath();ctx.moveTo(-w,-w*.36);ctx.lineTo(w,-w*.65);ctx.lineTo(w*.17,w*.05);ctx.lineTo(-w*.67,w*.52);ctx.closePath();ctx.fill();ctx.restore();
         }
       }
     } else if(type==='muzzle-flash') {
