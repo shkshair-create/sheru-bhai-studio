@@ -217,13 +217,70 @@ detail('Gali hanging laundry',89,41.55,slabTop84,box=>{
     for(const dx of [-w*.36,w*.36])box('cedar',x+dx,height(x),.012,.022,.052,.017);
   }
 });
+// Batch 85: warm wall vignette on the east side of the walking strip.
+finish.plaster85 = new THREE.MeshStandardMaterial({color:0x9d7c60,roughness:.94});
+finish.amber85 = new THREE.MeshStandardMaterial({color:0xffc577,emissive:0xffa047,emissiveIntensity:1.7,roughness:.38});
+finish.frame85 = new THREE.MeshStandardMaterial({color:0x526452,roughness:.79,metalness:.15});
+const ground85 = -.015;
+detail('Gali plaster wall and stone skirting',92.10,43.65,ground85,box=>{
+  box('plaster85',0,1.29,0,.24,2.58,3.75);
+  box('limestone',-.135,.15,0,.043,.30,3.75);
+});
+function lantern85(name,z){
+  detail(name,91.98,z,ground85,box=>{
+    box('iron',-.022,1.91,0,.045,.235,.12);
+    box('iron',-.136,1.99,0,.235,.037,.043);
+    box('amber85',-.228,1.79,0,.16,.20,.16);
+    for(const y of [1.672,1.902])box('iron',-.228,y,0,.208,.038,.208);
+    for(const dx of [-.084,.084])for(const dz of [-.084,.084])box('iron',-.228+dx,1.79,dz,.016,.21,.016);
+  });
+}
+lantern85('Gali wall lantern north',42.55);
+lantern85('Gali wall lantern south',44.75);
+// Separate emitter meshes from actual light pools; no shadows or post-processing.
+detail('Gali amber wall light pools',91.70,43.65,ground85,()=>{
+  const group=dressing.children.at(-1);
+  for(const z of [-1.10,1.10]){
+    const glow=new THREE.PointLight(0xffae52,10,3.2,2);
+    glow.position.set(-.16,1.70,z);group.add(glow);
+  }
+});
+detail('Gali old leaning bicycle',91.80,43.62,ground85,()=>{
+  const root=dressing.children.at(-1),bike=new THREE.Group();root.add(bike);
+  root.rotation.y=Math.PI/2;
+  bike.rotation.x=.16;bike.position.y=.004;
+  const tire=.297, thick=.024;
+  for(const x of [-.55,.55]){
+    const wheel=new THREE.Mesh(new THREE.TorusGeometry(tire,thick,8,24),finish.rubber);
+    wheel.position.set(x,.321,0);bike.add(wheel);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.273,.009,6,24),finish.zinc);
+    rim.position.copy(wheel.position);bike.add(rim);
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4;
+      span84(bike,finish.zinc,new THREE.Vector3(x,.321,0),new THREE.Vector3(x+.271*Math.cos(a),.321+.271*Math.sin(a),0),.0035);
+    }
+  }
+  const nodes=[[-.55,.321,0],[-.23,.84,0],[.34,.75,0],[.04,.39,0],[.55,.321,0],[.31,.98,0]];
+  for(const [i,j] of [[0,1],[0,3],[1,2],[1,3],[2,3],[2,4],[2,5]]) span84(bike,finish.frame85,new THREE.Vector3(...nodes[i]),new THREE.Vector3(...nodes[j]),.018);
+  const saddle=new THREE.Mesh(new THREE.BoxGeometry(.16,.046,.13),finish.rubber);saddle.position.set(-.24,.88,0);bike.add(saddle);
+  span84(bike,finish.iron,new THREE.Vector3(.31,.98,-.23),new THREE.Vector3(.31,.98,.23),.014);
+});
+detail('Gali lidded milk can',91.38,44.74,ground85,box=>{
+  const group=dressing.children.at(-1);
+  for(const [top,bottom,height,y] of [[.142,.155,.30,.15],[.093,.142,.10,.35],[.096,.096,.028,.414]]){
+    const part=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,14),finish.zinc);part.position.y=y;group.add(part);
+  }
+  box('iron',0,.452,0,.094,.028,.03);
+  for(const x of [-.159,.159])box('iron',x,.28,0,.032,.075,.059);
+});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
-function select(s){activeShot=s;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
+const dayBackground=scene.background,daySun=sun.intensity;
+function select(s){activeShot=s;const warm=s[0]==='Gali lantern wall';scene.background=warm?new THREE.Color(0x74676b):dayBackground;sun.intensity=warm?.42:daySun;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
 for(const shot of shots){const button=document.createElement('button');button.textContent=shot[0];button.onclick=()=>select(shot);nav.append(button);}function renderPortrait() {
   renderer.setPixelRatio(1);
   renderer.setSize(captureWidth,captureHeight,false);
