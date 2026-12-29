@@ -57,6 +57,50 @@ detail('Tree-line maintenance tool box',29.4,24.7,-.02,box=>{
   box('cedar',0,.406,0,.59,.045,.39);
   box('iron',0,.35,.181,.065,.08,.018);
 });
+// Batch 82: street furniture and market fixtures for Aakhri Gali.
+finish.zinc = new THREE.MeshStandardMaterial({color:0x787c76,roughness:.63,metalness:.42});
+finish.canvas = new THREE.MeshStandardMaterial({color:0x9a563f,roughness:.97});
+finish.rubber = new THREE.MeshStandardMaterial({color:0x35342e,roughness:.95});
+// Main Street north shoulder; the carriageway spans Z=46–56.
+detail('Main Street timber bench',53,45.15,-.12,box=>{
+  for(const x of [-.58,.58])box('iron',x,.22,0,.08,.44,.41);
+  for(const z of [-.13,0,.13])box('cedar',0,.45,z,1.45,.048,.115);
+  for(const x of [-.53,.53])box('iron',x,.65,-.16,.055,.4,.055);
+  box('cedar',0,.74,-.17,1.45,.16,.043);
+});
+detail('Main Street litter bin',54.4,45.15,-.12,box=>{
+  box('iron',0,.05,0,.35,.10,.35);
+  box('zinc',0,.35,0,.31,.53,.31);
+  box('iron',0,.62,0,.34,.06,.34);
+  box('iron',0,.48,.16,.17,.07,.02);
+});
+detail('Main Street direction sign',55.5,45.15,-.12,box=>{
+  box('limestone',0,.06,0,.23,.12,.23);
+  box('iron',0,.83,0,.06,1.54,.06);
+  box('zinc',0,1.58,0,.55,.21,.045);
+  box('iron',.06,1.58,.027,.30,.034,.012);
+  box('iron',.21,1.58,.027,.045,.10,.012);
+});
+// Bazaar fixtures sit on the market slab, clear of its access edge.
+detail('Bazaar canvas produce stall',77,36,-.015,box=>{
+  for(const x of [-.78,.78])for(const z of [-.32,.32])box('cedar',x,1.05,z,.07,2.10,.07);
+  box('cedar',0,.91,0,1.63,.085,.77);
+  box('canvas',0,2.12,0,1.88,.055,1.05);
+  box('canvas',0,2.04,.51,1.88,.17,.035);
+});
+detail('Bazaar slatted produce crate',78.4,36.24,-.015,box=>{
+  for(const x of [-.23,.23])box('cedar',x,.027,0,.075,.054,.40);
+  box('cedar',0,.072,0,.54,.045,.40);
+  for(const y of [.12,.195,.27]){
+    for(const z of [-.19,.19])box('cedar',0,y,z,.54,.060,.035);
+    for(const x of [-.25,.25])box('cedar',x,y,0,.035,.060,.36);
+  }
+});
+detail('Bazaar platform weighing scale',77.44,35.97,.9375,box=>{
+  box('iron',0,.031,0,.30,.062,.26);
+  box('zinc',0,.083,0,.34,.038,.29);
+  box('rubber',0,.107,.144,.16,.042,.015);
+});
 // Batch 83: Aakhri Gali shopfront dressing. Keep X=88–90 open for blocking.
 finish.lanternGlass = new THREE.MeshStandardMaterial({color:0xc49253,roughness:.42,emissive:0x7a451b,emissiveIntensity:.25});
 finish.coir = new THREE.MeshStandardMaterial({color:0x826347,roughness:1});
@@ -104,7 +148,7 @@ const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 function select(s){activeShot=s;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
 for(const shot of shots){const button=document.createElement('button');button.textContent=shot[0];button.onclick=()=>select(shot);nav.append(button);}function renderPortrait() {
