@@ -430,5 +430,23 @@ function attachGLB(root,options={}){
  function detach(options={}){if(disposed||options?.restorePose&&options?.restorePlacement)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}for(const light of beams){root.remove(light,light.target);light.dispose?.();}for(const [n,old,next,cs,rs] of appearanceOriginal){n.material=old;n.castShadow=cs;n.receiveShadow=rs;for(const m of [].concat(next))if(m&&!([].concat(old)).includes(m))m.dispose();}if(options?.restorePose){root.position.copy(original.p);root.quaternion.copy(original.q);}else if(options?.restorePlacement){root.position.set(pose0.px,pose0.height,pose0.pz);root.rotation.set(pose0.x,pose0.y,pose0.z,root.rotation.order);}return true;}
  return {set,state,reset,place,pause,controls,shot,handoffShot,handoffTransition,handoffSequence,appearanceState,detach,report};
 }
-window.SheruVehicles={attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
+// Studio World placement: metres, northwest origin; presentation roots must not be active rigs.
+const worldHomes={cars:[[15.35,24,0],[18.65,24,0],[15.35,32,0],[57,54.5,Math.PI/2]],bikes:[[18.65,32,0],[82,40,Math.PI/2]],helicopters:[[9,66,0]]};
+function placeInStudioWorld(root,kind,index,{surfaceY=0,contacts=[],grounded=true}={}){
+ const home=Object.hasOwn(worldHomes,kind)?worldHomes[kind][index]:null;
+ if(!home||!root?.isObject3D||root.parent||!Number.isFinite(surfaceY)||!Array.isArray(contacts)||!contacts.length||[...imports].some(v=>v.root===root))return null;
+ const members=new Set();root.traverse(n=>members.add(n));if(contacts.some(n=>!members.has(n)))return null;
+ const snapshot=root.position.clone(),turn=root.quaternion.clone(),scale=root.scale.clone();
+ const rollback=()=>{root.position.copy(snapshot);root.quaternion.copy(turn);root.scale.copy(scale);root.updateMatrixWorld(true);return null;};
+ const length=kind==='cars'?(index===1?4.8:4.5):kind==='bikes'?2.1:10;
+ root.position.set(home[0],0,home[1]);root.rotation.y=home[2];root.updateMatrixWorld(true);
+ const bounds=new T.Box3().setFromObject(root,true),size=bounds.getSize(new T.Vector3()),span=kind==='helicopters'?Math.max(size.x,size.z):Math.abs(Math.sin(home[2]))>.5?size.x:size.z;
+ if(!(span>0&&Number.isFinite(span)))return rollback();
+ root.scale.multiplyScalar(length/span);root.updateMatrixWorld(true);
+ const floors=contacts.map(n=>new T.Box3().setFromObject(n,true).min.y);
+ if(floors.some(y=>!Number.isFinite(y))||Math.max(...floors)-Math.min(...floors)>.005)return rollback();
+ root.position.y=surfaceY-Math.min(...floors)+(grounded?0:1.5);root.updateMatrixWorld(true);
+ return {x:home[0],y:root.position.y,z:home[1],yaw:home[2],length,surfaceY};
+}
+window.SheruVehicles={placeInStudioWorld,attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
