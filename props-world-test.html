@@ -781,7 +781,7 @@ function driveFrame(result,p){
     w.tire.quaternion.copy(w.rotation);w.tire.rotateOnAxis(w.axis,-travel/w.radius);
     w.stamp.position.x=w.x+travel-2;
   }
-  camera.position.set(74.2+(travel-2)*.88,1.57,46.8);camera.lookAt(71+(travel-2)*.88,.58,42);
+  camera.position.set(74.65+(travel-2)*.98,1.65,47.55);camera.lookAt(71+(travel-2)*.98,.58,42);
   if(captureOnly)renderPortrait();else render();
 }
 async function playScooter(){
@@ -832,7 +832,7 @@ async function showBazaarScooter(){
       return result;
     })();
     const result=await scooterPending;++driveToken;select(scooterShot);
-    driveFrame(result,params.get('drive-frame')==='mid'?.47:.5);
+    driveFrame(result,params.get('drive-frame')==='end'?1:params.get('drive-frame')==='mid'?.47:.5);
     return result;
   }catch(error){scooterPending=undefined;info.textContent='Bazaar scooter unavailable: '+error.message;}
   finally{scooterButton.disabled=false;}
