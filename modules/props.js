@@ -4,12 +4,36 @@
 (function () {
   'use strict';
   const textureCaches = new WeakMap();
+  // Studio World uses metres from the northwest corner (+X east, +Z south).
+  // Opt in with {world: true}; legacy scenes keep their local coordinates.
+  const worldOrigin = [19, 0, 19];
+  const worldAnchors = {
+    heroReception: [10, 0, 11],
+    heroGate: [20.5, 0, 34.7],
+    bollards: [[16.7,0,27],[24.3,0,27],[16.7,0,33],[24.3,0,33]],
+    welcome: [16.25, 0, 33],
+    hospitality: [25.9, 0, 13.5],
+    service: [25.2, 0, 16.5]
+  };
+  function localWorldAnchor(anchor) {
+    if (Array.isArray(anchor[0])) return anchor.map(localWorldAnchor);
+    return anchor.map((value, axis) => value - worldOrigin[axis]);
+  }
   function install(THREE, scene, layout = {}) {
     const name = 'SheruProps';
     const existing = scene.getObjectByName(name);
     if (existing) return existing;
     const root = new THREE.Group();
     root.name = name;
+    if (layout.world === true) {
+      const defaults = {};
+      for (const [key, anchor] of Object.entries(worldAnchors)) defaults[key] = localWorldAnchor(anchor);
+      for (const key of ['helipad','lamps','pots','chairs','benches','bollards','mat','gaddi','hospitality','welcome','dakhni','service','potting','watering','gardenTools','tea','reading','heroGate','heroReception','heroStage']) {
+        if (layout[key]) defaults[key] = localWorldAnchor(layout[key]);
+      }
+      layout = {...layout, ...defaults};
+      root.position.set(...worldOrigin);
+    }
     const box = new THREE.BoxGeometry();
     const ring = new THREE.RingGeometry(0.94, 1, 32).rotateX(-Math.PI / 2);
     const pot = new THREE.CylinderGeometry(0.5, 0.34, 1, 10);
@@ -492,6 +516,9 @@
     const [ix,iy,iz] = layout.heroReception || [-6.1,0,-7.32];
     // 3. Mansion reception console with panelled cedar front.
     piece('cedar',box,0x855d3d,ix,iy+.49,iz,1.51,.89,.36);
+    if (layout.world === true) {
+      piece('cedar',box,0x855d3d,ix,iy+.0225,iz,1.46,.045,.33);
+    }
     piece('threshold',box,0x5b544d,ix,iy+.966,iz,1.65,.076,.46);
     for (const x of [-.49,0,.49]) {
       piece('cedar',box,0x855d3d,ix+x,iy+.55,iz+.19,.39,.54,.038);
