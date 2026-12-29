@@ -263,8 +263,16 @@ if(params.get('vfx')==='1'&&!captureOnly) import('./modules/vfx.js').then(({draw
  const layer=document.createElement('canvas'),g=layer.getContext('2d'),p=new THREE.Vector3();
  view.style.position='relative';Object.assign(layer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});view.append(layer);
  const cues=[['explosion',.1,36,'driveway'],['smoke',.22,40,'driveway'],['fire',.3,30,'driveway'],['sparks',.18,38,'main-street'],['debris',.17,37,'main-street']].map(([type,start,radius,estateAnchor],i)=>({type,start,radius,estateAnchor,worldX:20.5,worldY:.25,seed:42+i}));
- // No verified visible muzzle source in the estate proxy; omit that cue.
- function draw(target,time,w,h){camera.updateMatrixWorld();drawVfx(target,time,cues,({x,y,z})=>{p.set(x,y,z).project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2,visible:Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))<=1}})}
+ // Inert VFX marker at the driveway shoulder; no weapon or projectile simulation.
+ const flashSource=new THREE.Mesh(new THREE.BoxGeometry(.28,.32,.28),new THREE.MeshStandardMaterial({color:0x6b5750}));
+ flashSource.name='Muzzle flash VFX marker';flashSource.position.set(16.6,.17,28.5);scene.add(flashSource);render();
+ const flashTip=new THREE.Vector3(16.6,.36,28.5),flashAim=new THREE.Vector3(17.6,.36,28.5),aim=new THREE.Vector3();
+ function flashCue(w,h){
+  p.copy(flashTip).project(camera);aim.copy(flashAim).project(camera);
+  if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1)return [];
+  return [{type:'muzzle-flash',start:.40,x:(p.x+1)*w/2,y:(1-p.y)*h/2,radius:Math.min(w,h)*.075,angle:Math.atan2((p.y-aim.y)*h,(aim.x-p.x)*w),sourceVisible:true,seed:57}];
+ }
+ function draw(target,time,w,h){camera.updateMatrixWorld();drawVfx(target,time,[...cues,...flashCue(w,h)],({x,y,z})=>{p.set(x,y,z).project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2,visible:Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))<=1}})}
  let start=performance.now(),held=null,current=0;
  const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='4';seek.step='.01';seek.setAttribute('aria-label','Seek estate VFX');seek.oninput=()=>{held=Number(seek.value)};
  const replay=document.createElement('button');replay.textContent='Replay estate VFX';replay.onclick=()=>{held=null;start=performance.now()};
