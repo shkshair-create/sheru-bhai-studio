@@ -1,0 +1,1 @@
+export function buildSouthCommons(box){const ground=box(0,80,100,80,.04,-.09,0x626953);const roads=[[8,56,10,62],[88,56,10,62],[0,108,100,10],[35,118,6,35]].map(([x,z,w,d],i)=>box(x,z,w,d,.025,-.025+i*.002,0x45474a));const transit=box(50,86,30,19,.025,-.025,0x9c9489);return [ground,...roads,transit]}
