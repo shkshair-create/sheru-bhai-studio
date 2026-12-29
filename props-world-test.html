@@ -797,7 +797,7 @@ function exportPNG() {
   const name=activeShot[0].toLowerCase().replaceAll(' ','-');
   try {
     let frame;
-    if(name==='bazaar-scooter'||name==='bazaar-sedan'||name==='transit-scale'){
+    if(name==='bazaar-scooter'||name==='bazaar-sedan'||name==='transit-scale'||name==='rickshaw-scale'){
       renderer.setPixelRatio(1);
       renderer.setSize(captureWidth,captureHeight,false);
       camera.aspect=captureWidth/captureHeight;
@@ -1012,6 +1012,12 @@ const sign=document.createElement('canvas');sign.width=512;sign.height=96;const 
 const ground=-.12,person=new THREE.Group();person.position.set(47,ground,67);const cloth=new THREE.MeshStandardMaterial({color:0x304252}),skin=new THREE.MeshStandardMaterial({color:0xbc845d});function body(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);person.add(o);}
 body(new THREE.CapsuleGeometry(.12,.28,4,8),cloth,0,1.14,0);body(new THREE.SphereGeometry(.125,12,8),skin,0,1.575,0);for(const x of [-.085,.085])body(new THREE.CapsuleGeometry(.068,.64,4,8),cloth,x,.388,0);for(const x of [-.17,.17])body(new THREE.CapsuleGeometry(.047,.38,4,8),cloth,x,1.06,0);scene.add(person);})();await busAsset;select(busShot);if(captureOnly)renderPortrait();}catch(error){busAsset=undefined;info.textContent='Transit scale unavailable: '+error.message;}finally{busButton.disabled=false;}}
 busButton.onclick=showBus;if(params.get('bus')==='1')showBus();
+
+const autoShot=['Rickshaw scale',[75,1.65,50],[71.2,.8,42],'Bazaar · CC0 Innerscene rickshaw · 1.70 m reference'];
+const autoBtn=document.createElement('button');autoBtn.textContent='Show rickshaw scale test';nav.append(autoBtn);let autoPending;
+async function showAuto(){autoBtn.disabled=true;try{autoPending??=(async()=>{await loadRiderScooterScript();const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const {scene:model}=await new GLTFLoader().loadAsync('./three-wheel-auto-rickshaw-with-green-body-and-yellow-canvas-.glb');model.rotation.y=Math.PI/2;model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model,true),d=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());if(Math.abs(d.y-1.710)>.03||Math.abs(Math.max(d.x,d.z)-2.919)>.05)throw Error('Unexpected rickshaw dimensions: '+d.toArray().join(' × '));model.position.set(71-c.x,-.015-b.min.y,42-c.z);scene.add(model);const person=new THREE.Group();person.position.set(73,-.015,42);const cloth=new THREE.MeshStandardMaterial({color:0x304252}),skin=new THREE.MeshStandardMaterial({color:0xbd865f});function limb(geo,mat,x,y){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,0);person.add(m);}limb(new THREE.SphereGeometry(.125,12,8),skin,0,1.575);limb(new THREE.CapsuleGeometry(.14,.34,4,8),cloth,0,1.1);for(const x of [-.09,.09])limb(new THREE.CapsuleGeometry(.065,.69,4,8),cloth,x,.41);for(const x of [-.19,.19])limb(new THREE.CapsuleGeometry(.045,.40,4,8),cloth,x,1.07);scene.add(person);})();await autoPending;select(autoShot);if(captureOnly)renderPortrait();}catch(e){autoPending=undefined;info.textContent='Rickshaw unavailable: '+e.message;}finally{autoBtn.disabled=false;}}
+autoBtn.onclick=showAuto;if(params.get('rickshaw')==='1')showAuto();
+
 
 
 // Load the original CC0 1K glTF and its published dependencies on demand.
