@@ -9,11 +9,59 @@ slab(0,0,100,80,0x526446,-.12);slab(6,6,30,29,0x777d52,-.02);slab(17,17,7,29,0x7
 slab(8,9,8,8,0xc4aa8c);slab(8,9,8,.18,0xd3bc9e,2.5,2.5);slab(8,9,.18,8,0xd3bc9e,2.5,2.5);
 for(const [x,z,w,d] of [[16,33,9,2],[24.5,12,3,6],[15.9,26,1.1,7.8],[24,26,1.1,7.8]])slab(x,z,w,d,0x9c9280);
 const root=SheruProps.install(THREE,scene,{world:true,materialQuality:'mobile'});
+// Batch 81: Aakhri Gali exterior dressing, inspection scene only.
+const dressing = new THREE.Group(); dressing.name = 'Aakhri Gali · Batch 81'; scene.add(dressing);
+const finish = {
+  limestone:new THREE.MeshStandardMaterial({color:0x9d8b74,roughness:.88}),
+  iron:new THREE.MeshStandardMaterial({color:0x423f39,roughness:.6,metalness:.45}),
+  cedar:new THREE.MeshStandardMaterial({color:0x76543b,roughness:.87}),
+  clay:new THREE.MeshStandardMaterial({color:0x966044,roughness:.93}),
+  leaf:new THREE.MeshStandardMaterial({color:0x576340,roughness:.96})
+};
+function detail(name,x,z,base,build){
+  const group=new THREE.Group();group.name=name;group.position.set(x,base,z);dressing.add(group);
+  const box=(material,x,y,z,w,h,d)=>{
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),finish[material]);mesh.position.set(x,y,z);group.add(mesh);
+  };
+  build(box);
+}
+// Gate flanks, outside the pillar footprints and clear of the carriageway.
+detail('Gate shoe scraper',15.6,34.2,-.02,box=>{
+  for(const x of [-.16,.16])box('limestone',x,.055,0,.12,.11,.26);
+  box('iron',0,.106,0,.31,.024,.04);
+});
+detail('Gate parcel drop box',25.45,34.1,0,box=>{
+  box('limestone',0,.07,0,.48,.14,.42);
+  box('iron',0,.46,0,.38,.64,.32);
+  box('iron',0,.78,0,.43,.06,.37);
+  box('cedar',0,.59,.165,.22,.055,.02);
+});
+// Driveway shoulder, outside X=[17,24].
+detail('Driveway drain grate',16.65,30.6,0,box=>{
+  box('limestone',0,.018,0,.38,.036,.62);
+  for(const z of [-.22,-.15,-.08,-.01,.06,.13,.20])box('iron',0,.039,z,.30,.008,.022);
+});
+detail('Driveway wheel deflector',24.76,29.7,0,box=>{
+  box('limestone',0,.047,0,.30,.094,.88);
+  box('limestone',0,.116,0,.25,.044,.78);
+});
+// Estate tree-line edge, away from the drive and reception footprint.
+detail('Tree-line clay planter',28.3,24.1,-.02,box=>{
+  box('clay',0,.19,0,.46,.38,.46);
+  box('clay',0,.37,0,.52,.075,.52);
+  for(const [x,z,h] of [[-.12,-.07,.30],[.1,-.05,.39],[0,.13,.32]])box('leaf',x,.405+h/2,z,.18,h,.16);
+});
+detail('Tree-line maintenance tool box',29.4,24.7,-.02,box=>{
+  for(const x of [-.20,.20])box('cedar',x,.04,0,.075,.08,.32);
+  box('cedar',0,.235,0,.55,.31,.35);
+  box('cedar',0,.406,0,.59,.045,.39);
+  box('iron',0,.35,.181,.065,.08,.018);
+});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 function select(s){activeShot=s;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
 for(const shot of shots){const button=document.createElement('button');button.textContent=shot[0];button.onclick=()=>select(shot);nav.append(button);}function renderPortrait() {
