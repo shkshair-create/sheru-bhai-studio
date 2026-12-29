@@ -626,6 +626,58 @@ detail('Clinic waiting area waste bin',62.86,132.24,pad90,box=>{
   box('zinc',0,.418,0,.28,.025,.25);
   box('tool90',0,.432,0,.13,.006,.067);
 });
+// Batch 92: Housing court and service yard, on the South Commons lot plan.
+slab(43,125,5,24,0x8b8275,pad90);
+detail('Service yard return crates',44,136,pad90,box=>{
+  for(const [x,y] of [[-.29,0],[.29,0],[-.29,.29]]){
+    box('cedar',x,y+.033,0,.51,.066,.36);
+    for(const z of [-.17,.17])for(const h of [.09,.18,.25])box('doorLight87',x,y+h,z,.51,.06,.026);
+    for(const dx of [-.229,.229])box('cedar',x+dx,y+.16,0,.052,.26,.34);
+  }
+});
+detail('Service yard ribbed water tank',46.55,134,pad90,box=>{
+  box('limestone',0,.065,0,1.12,.13,1.12);
+  const group=dressing.children.at(-1);
+  function ring(radius,height,y,material){
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,height,16),material);
+    mesh.position.y=y;
+    group.add(mesh);
+  }
+  ring(.46,1.06,.66,finish.notice90);
+  for(const y of [.23,.46,.69,.92,1.13])ring(.471,.032,y,finish.notice90);
+  ring(.17,.058,1.219,finish.tool90);
+  box('zinc',.48,.31,0,.16,.034,.038);
+});
+detail('Housing court clothesline',17.6,138.15,pad90,box=>{
+  for(const x of [-1.37,1.37]){
+    box('limestone',x,.04,0,.19,.08,.19);
+    box('cedar',x,.98,0,.064,1.84,.064);
+  }
+  const group=dressing.children.at(-1);
+  const point=(x,y)=>new THREE.Vector3(x,y,0);
+  span84(group,finish.coir,point(-1.37,1.86),point(0,1.79),.008);
+  span84(group,finish.coir,point(0,1.79),point(1.37,1.86),.008);
+  box('linen',-.57,1.60,0,.51,.43,.022);
+  box('cloth89',.51,1.57,0,.39,.48,.024);
+});
+detail('Housing court wash basin',16.85,136,pad90,box=>{
+  box('limestone',0,.075,0,.66,.15,.46);
+  box('zinc',0,.16,0,.53,.04,.37);
+  for(const z of [-.183,.183])box('zinc',0,.215,z,.55,.11,.028);
+  for(const x of [-.26,.26])box('zinc',x,.215,0,.03,.11,.35);
+});
+detail('Housing court laundry stool',18.6,136.42,pad90,box=>{
+  for(const x of [-.145,.145])for(const z of [-.12,.12])box('cedar',x,.172,z,.048,.344,.048);
+  box('doorLight87',0,.366,0,.38,.044,.32);
+});
+detail('Service yard hand truck',44.15,132.65,pad90,box=>{
+  for(const x of [-.18,.18]){
+    box('iron',x,.49,0,.038,.98,.042);
+    box('tool90',x,.092,0,.069,.184,.17);
+  }
+  box('zinc',0,.053,.14,.41,.038,.29);
+  box('tool90',0,.985,0,.43,.044,.048);
+});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
