@@ -460,15 +460,25 @@ for(const shot of shots){const button=document.createElement('button');button.te
 function exportPNG() {
   const name=activeShot[0].toLowerCase().replaceAll(' ','-');
   try {
-    renderPortrait();
-    renderer.domElement.toBlob(blob=>{
+    let frame;
+    if(name==='bazaar-scooter'){
+      renderer.setPixelRatio(1);
+      renderer.setSize(captureWidth,captureHeight,false);
+      camera.aspect=captureWidth/captureHeight;
+      camera.updateProjectionMatrix();
+      frame=window.SheruVehicles.captureVehicleFrame(renderer,scene,camera);
+    }else{
+      renderPortrait();
+      frame=renderer.domElement;
+    }
+    frame.toBlob(blob=>{
       if(!blob){info.textContent='PNG capture failed';return;}
       const url=URL.createObjectURL(blob);
       const link=document.createElement('a');link.href=url;
       link.download='props-'+name+'-390x844.png';link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     },'image/png');
-  } finally {
+  } catch(error){info.textContent='PNG capture rejected: '+error.message;} finally {
     if(!captureOnly){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));render();}
   }
 }
@@ -567,7 +577,7 @@ vehiclePNG.onclick=()=>showVehiclePlacement().then(()=>{
 });
 if(params.get('shot')==='vehicle-placement')showVehiclePlacement();
 // Lazy, opt-in Rider integration. The standalone page owns this scene and renderer.
-const scooterShot=['Bazaar scooter',[73.3,1.55,44.9],[71,.52,42],'Bazaar · Rider scooter'];
+const scooterShot=['Bazaar scooter',[74.2,1.57,46.8],[71,.58,42],'Bazaar · Rider scooter'];
 const scooterButton=document.createElement('button');scooterButton.textContent='Load Bazaar scooter';nav.append(scooterButton);
 let scooterPending;
 function loadRiderScooterScript(){
