@@ -433,7 +433,7 @@ function attachGLB(root,options={}){
  return {worldPlacement:()=>world?{...world}:null,set,state,reset,place,pause,controls,shot,handoffShot,handoffTransition,handoffSequence,appearanceState,detach,report};
 }
 // Studio World placement: metres, northwest origin; presentation roots must not be active rigs.
-const worldHomes={cars:[[22.25,24,0],[18.65,24,0],[22.25,32,0],[57,52.7,Math.PI/2]],bikes:[[18.65,32,0],[82,40,Math.PI/2]],helicopters:[[9,66,0]]};
+const worldHomes={cars:[[22.25,24,0],[18.65,24,0],[22.25,32,0],[57,52.7,Math.PI/2]],bikes:[[18.65,32,0],[82,40,Math.PI/2],[71,42,Math.PI/2]],helicopters:[[9,66,0]]};
 function placeInStudioWorld(root,kind,index,{surfaceY=0,contacts=[],grounded=true}={}){
  const home=Object.hasOwn(worldHomes,kind)?worldHomes[kind][index]:null;
  if(!home||!root?.isObject3D||root.parent||!Number.isFinite(surfaceY)||!Array.isArray(contacts)||!contacts.length||[...imports].some(v=>v.root===root))return null;
@@ -450,5 +450,7 @@ function placeInStudioWorld(root,kind,index,{surfaceY=0,contacts=[],grounded=tru
  root.position.y=surfaceY-Math.min(...floors)+(grounded?0:1.5);root.updateMatrixWorld(true);
  return {x:home[0],y:root.position.y,z:home[1],yaw:home[2],length,surfaceY};
 }
-window.SheruVehicles={placeInStudioWorld,attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
+// Free CC0 scooter asset for bazaar-side lanes; loading remains opt-in.
+function studioWorldScooter(){return {url:'https://tevy.dev/models/motor-scooter/v1/lod2.glb',license:'CC0-1.0',options:{world:true,worldKind:'bikes',worldIndex:2,worldContacts:['wheel_F','wheel_R'],surfaceY:-.015}};}
+window.SheruVehicles={studioWorldScooter,placeInStudioWorld,attachGLB,horn,speedLimit,hold,hazardLights,resetTake,audioMix,cameraPreset,driveOff,pickBike,helicopterApproach,brakeCue,pose,camera,lampState,helicopter,telemetry(){return units.map(v=>({type:v.bike?'bike':'car',index:v.i,speed:v.speed,rpm:Math.round(v.rpm)}))},set(values){for(const k of Object.keys(cue))if(Object.hasOwn(values,k)&&[true,false].includes(values[k]))cue[k]=values[k];if(values.flight===null)cue.flight=null;if(Object.hasOwn(values,'drive')&&!values.drive)carCues.clear();if(Object.hasOwn(values,'flight')){approach=null;h.position.x=-6;h.position.z=-9;}return {...cue}},state(){return {...cue}}};
 })();
