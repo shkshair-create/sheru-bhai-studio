@@ -122,9 +122,9 @@ if(params.get('vfx')==='1'&&!captureOnly) import('./modules/vfx.js').then(({draw
 function parseInspectionCars(source){
   const match=source.match(/const\s+worldHomes\s*=\s*\{\s*cars\s*:\s*(\[.*?\])\s*,\s*bikes\s*:/s);
   if(!match)throw Error('Vehicle anchor table missing');
-  const cars=JSON.parse(match[1]);
+  const cars=match[1].slice(1,-1).split('],').map(row=>row.trim().replace(/^\[/,'').replace(/\]$/,''));
   return [0,2].map(i=>{
-    const p=cars[i];
+    const p=cars[i]?.split(',').map(value=>value.trim()?Number(value):NaN);
     if(!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite))throw Error('Invalid car anchor '+i);
     return p;
   });
