@@ -150,6 +150,8 @@ function attachGLB(root,options={}){
  if(!root?.isObject3D||!root.rotation||!root.position||typeof root.traverse!=='function')throw new TypeError('Pass the loaded GLB scene or vehicle Object3D.');
  if([...imports].some(x=>x.root===root))throw new Error('Vehicle is already registered.');
  const nodes=[];root.traverse(n=>{if(n!==root)nodes.push(n)});
+ const world=options.world===true?placeInStudioWorld(root,options.worldKind,options.worldIndex,{surfaceY:options.surfaceY,contacts:Array.isArray(options.worldContacts)?options.worldContacts.map(n=>typeof n==='string'?nodes.find(o=>o.name===n):n):[]}):null;
+ if(options.world===true&&!world)throw new RangeError('Studio World placement requires a valid anchor and level wheel or skid contacts.');
  const appearance=options.appearance||{}, appearanceOriginal=[];
  const supportsClearcoatNormal=m=>Boolean(m?.isMeshPhysicalMaterial&&m.clearcoatNormalMap);
  const clearcoatNormalStrength=Number.isFinite(appearance.clearcoatNormalStrength)?Math.max(0,Math.min(1,appearance.clearcoatNormalStrength)):null;
@@ -428,7 +430,7 @@ function attachGLB(root,options={}){
  }
  const record={root,step,reset};imports.add(record);
  function detach(options={}){if(disposed||options?.restorePose&&options?.restorePlacement)return false;disposed=true;imports.delete(record);if(player){player.stopAllAction();player.uncacheRoot(root);}for(const [n,initial] of tracked){n.quaternion.copy(initial.q);n.visible=initial.visible;if(n.isLight)n.intensity=initial.intensity;}for(const [n,orig,local] of materialRestore){n.material=orig;const original=Array.isArray(orig)?orig:[orig];for(const m of Array.isArray(local)?local:[local])if(m&&!original.includes(m))m.dispose?.();}for(const n of proxies){root.remove(n);n.material.dispose()}for(const light of beams){root.remove(light,light.target);light.dispose?.();}for(const [n,old,next,cs,rs] of appearanceOriginal){n.material=old;n.castShadow=cs;n.receiveShadow=rs;for(const m of [].concat(next))if(m&&!([].concat(old)).includes(m))m.dispose();}if(options?.restorePose){root.position.copy(original.p);root.quaternion.copy(original.q);}else if(options?.restorePlacement){root.position.set(pose0.px,pose0.height,pose0.pz);root.rotation.set(pose0.x,pose0.y,pose0.z,root.rotation.order);}return true;}
- return {set,state,reset,place,pause,controls,shot,handoffShot,handoffTransition,handoffSequence,appearanceState,detach,report};
+ return {worldPlacement:()=>world?{...world}:null,set,state,reset,place,pause,controls,shot,handoffShot,handoffTransition,handoffSequence,appearanceState,detach,report};
 }
 // Studio World placement: metres, northwest origin; presentation roots must not be active rigs.
 const worldHomes={cars:[[15.35,24,0],[18.65,24,0],[15.35,32,0],[57,54.5,Math.PI/2]],bikes:[[18.65,32,0],[82,40,Math.PI/2]],helicopters:[[9,66,0]]};
