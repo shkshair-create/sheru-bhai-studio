@@ -57,11 +57,54 @@ detail('Tree-line maintenance tool box',29.4,24.7,-.02,box=>{
   box('cedar',0,.406,0,.59,.045,.39);
   box('iron',0,.35,.181,.065,.08,.018);
 });
+// Batch 83: Aakhri Gali shopfront dressing. Keep X=88–90 open for blocking.
+finish.lanternGlass = new THREE.MeshStandardMaterial({color:0xc49253,roughness:.42,emissive:0x7a451b,emissiveIntensity:.25});
+finish.coir = new THREE.MeshStandardMaterial({color:0x826347,roughness:1});
+detail('Gali shopfront lantern',87.05,37.55,-.015,box=>{
+  box('limestone',0,.052,0,.28,.104,.26);
+  box('cedar',0,.74,0,.08,1.38,.08);
+  box('iron',.095,1.39,0,.26,.035,.04);
+  box('lanternGlass',.19,1.22,0,.145,.19,.145);
+  for(const y of [1.11,1.33])box('iron',.19,y,0,.19,.032,.19);
+  for(const x of [.113,.267])for(const z of [-.077,.077])box('iron',x,1.22,z,.016,.20,.016);
+});
+detail('Gali stacked delivery crates',87.1,38.22,-.015,box=>{
+  for(const level of [0,.29]){
+    for(const x of [-.19,.19])box('cedar',x,level+.033,0,.065,.066,.34);
+    box('cedar',0,level+.066,0,.45,.042,.34);
+    for(const y of [.115,.183,.251]){
+      for(const z of [-.162,.162])box('cedar',0,level+y,z,.45,.052,.024);
+      for(const x of [-.213,.213])box('cedar',x,level+y,0,.024,.052,.31);
+    }
+  }
+});
+detail('Gali coir doorstep mat',87.37,39.04,-.015,box=>{
+  box('coir',0,.013,0,.64,.026,.39);
+  for(const z of [-.175,.175])box('rubber',0,.026,z,.63,.008,.029);
+});
+detail('Gali stone doorstop',86.99,39.22,-.015,box=>{
+  box('limestone',0,.04,0,.195,.08,.125);
+  box('iron',0,.088,0,.057,.016,.048);
+});
+detail('Gali covered clay water pot',90.88,38.02,-.015,box=>{
+  const group=dressing.children.at(-1);
+  const vessel=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.34,12),finish.clay);
+  vessel.position.set(0,.17,0);group.add(vessel);
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.035,12),finish.clay);
+  lid.position.set(0,.35,0);group.add(lid);
+  box('cedar',0,.381,0,.056,.028,.056);
+});
+detail('Gali wall-side broom',91.1,38.68,-.015,box=>{
+  box('coir',0,.103,0,.22,.206,.078);
+  box('iron',0,.22,0,.105,.045,.065);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(.033,.76,.033),finish.cedar);
+  handle.position.set(.065,.60,0);handle.rotation.z=-.17;dressing.children.at(-1).add(handle);
+});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 function select(s){activeShot=s;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
 for(const shot of shots){const button=document.createElement('button');button.textContent=shot[0];button.onclick=()=>select(shot);nav.append(button);}function renderPortrait() {
