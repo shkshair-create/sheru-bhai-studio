@@ -172,6 +172,7 @@ function attachGLB(root,options={}){
   normalMapped:materials.filter(m=>m.normalMap).length,
   clearcoatNormalMapped:materials.filter(supportsClearcoatNormal).length,
   clearcoatNormalOverride:clearcoatNormalFinishes.length?clearcoatNormalStrength:null,
+  clearcoatNormalAffectedSlots:clearcoatNormalStrength===null?0:clearcoatNormalFinishes.length,
   clearcoatNormalFinishes:clearcoatNormalFinishes.map(f=>({...f})),
   environmentMapped:materials.filter(m=>m.envMap).length,
   shadowCasters:meshes.filter(n=>n.castShadow).length,
