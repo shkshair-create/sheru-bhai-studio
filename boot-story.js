@@ -1,0 +1,1 @@
+export function openStory(target){const a=document.createElement('a');a.href=new URL('./legacy-studio.html',import.meta.url);a.textContent='Open the full studio and select Play story';target.replaceChildren(a);a.focus()}
