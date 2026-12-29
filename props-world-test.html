@@ -57,55 +57,11 @@ detail('Tree-line maintenance tool box',29.4,24.7,-.02,box=>{
   box('cedar',0,.406,0,.59,.045,.39);
   box('iron',0,.35,.181,.065,.08,.018);
 });
-// Batch 82: street furniture and market fixtures for Aakhri Gali.
-finish.zinc = new THREE.MeshStandardMaterial({color:0x787c76,roughness:.63,metalness:.42});
-finish.canvas = new THREE.MeshStandardMaterial({color:0x9a563f,roughness:.97});
-finish.rubber = new THREE.MeshStandardMaterial({color:0x35342e,roughness:.95});
-// Main Street north shoulder; the carriageway spans Z=48–54.
-detail('Main Street timber bench',53,47.1,-.12,box=>{
-  for(const x of [-.58,.58])box('iron',x,.22,0,.08,.44,.41);
-  for(const z of [-.13,0,.13])box('cedar',0,.45,z,1.45,.048,.115);
-  for(const x of [-.53,.53])box('iron',x,.65,-.16,.055,.4,.055);
-  box('cedar',0,.74,-.17,1.45,.16,.043);
-});
-detail('Main Street litter bin',54.4,47.0,-.12,box=>{
-  box('iron',0,.05,0,.35,.10,.35);
-  box('zinc',0,.35,0,.31,.53,.31);
-  box('iron',0,.62,0,.34,.06,.34);
-  box('iron',0,.48,.16,.17,.07,.02);
-});
-detail('Main Street direction sign',55.5,46.9,-.12,box=>{
-  box('limestone',0,.06,0,.23,.12,.23);
-  box('iron',0,.83,0,.06,1.54,.06);
-  box('zinc',0,1.58,0,.55,.21,.045);
-  box('iron',.06,1.58,.027,.30,.034,.012);
-  box('iron',.21,1.58,.027,.045,.10,.012);
-});
-// Bazaar fixtures sit on the market slab, clear of its access edge.
-detail('Bazaar canvas produce stall',77,36,-.015,box=>{
-  for(const x of [-.78,.78])for(const z of [-.32,.32])box('cedar',x,1.05,z,.07,2.10,.07);
-  box('cedar',0,.91,0,1.63,.085,.77);
-  box('canvas',0,2.12,0,1.88,.055,1.05);
-  box('canvas',0,2.04,.51,1.88,.17,.035);
-});
-detail('Bazaar slatted produce crate',78.4,36.24,-.015,box=>{
-  for(const x of [-.23,.23])box('cedar',x,.027,0,.075,.054,.40);
-  box('cedar',0,.072,0,.54,.045,.40);
-  for(const y of [.12,.195,.27]){
-    for(const z of [-.19,.19])box('cedar',0,y,z,.54,.060,.035);
-    for(const x of [-.25,.25])box('cedar',x,y,0,.035,.060,.36);
-  }
-});
-detail('Bazaar platform weighing scale',77.44,35.97,.9375,box=>{
-  box('iron',0,.031,0,.30,.062,.26);
-  box('zinc',0,.083,0,.34,.038,.29);
-  box('rubber',0,.107,.144,.16,.042,.015);
-});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Main Street',[54.3,3.3,54.6],[54.3,.75,47.0],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 function select(s){activeShot=s;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
 for(const shot of shots){const button=document.createElement('button');button.textContent=shot[0];button.onclick=()=>select(shot);nav.append(button);}function renderPortrait() {
@@ -152,68 +108,14 @@ if(params.get('vfx')==='1'&&!captureOnly) import('./modules/vfx.js').then(({draw
  let start=performance.now(),held=null,current=0;
  const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='4';seek.step='.01';seek.setAttribute('aria-label','Seek estate VFX');seek.oninput=()=>{held=Number(seek.value)};
  const replay=document.createElement('button');replay.textContent='Replay estate VFX';replay.onclick=()=>{held=null;start=performance.now()};
- const save=document.createElement('button');save.textContent='Download VFX frame';save.onclick=async()=>{save.disabled=true;const time=held??current;try{
+ const save=document.createElement('button');save.textContent='Download VFX frame';save.onclick=async()=>{save.disabled=true;const time=held??current,position=camera.position.clone(),rotation=camera.quaternion.clone();try{
+  camera.position.set(19,51,65);camera.lookAt(19,0,34);
   renderPortrait();const pending=new Promise(resolve=>renderer.domElement.toBlob(resolve,'image/png'));
   const canvas=document.createElement('canvas');canvas.width=captureWidth;canvas.height=captureHeight;const ctx=canvas.getContext('2d');
   // Decode and composite before restoring the capture camera aspect.
   const blob=await pending;if(!blob)throw Error('Empty estate capture');const image=await createImageBitmap(blob);ctx.drawImage(image,0,0);image.close();draw(ctx,time,canvas.width,canvas.height);
   const result=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!result)throw Error('Empty VFX capture');const url=URL.createObjectURL(result);const link=document.createElement('a');link.href=url;link.download='estate-vfx-'+time.toFixed(2)+'s.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
- }catch(error){info.textContent=error.message}finally{renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));render();save.disabled=false}};
+ }catch(error){info.textContent=error.message}finally{camera.position.copy(position);camera.quaternion.copy(rotation);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));render();save.disabled=false}};
  nav.append(seek,replay,save);function loop(ms){current=held??Math.min(4,Math.max(0,(ms-start)/1000));if(held===null)seek.value=current;const c=renderer.domElement;if(layer.width!==c.width||layer.height!==c.height){layer.width=c.width;layer.height=c.height}g.clearRect(0,0,layer.width,layer.height);draw(g,current,layer.width,layer.height);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 }).catch(()=>{info.textContent='Estate VFX could not load'});
-
-// Inspection-only proxies use the deployed anchor table, without starting the live vehicle rig.
-function parseInspectionCars(source){
-  const match=source.match(/const\s+worldHomes\s*=\s*\{\s*cars\s*:\s*(\[.*?\])\s*,\s*bikes\s*:/s);
-  if(!match)throw Error('Vehicle anchor table missing');
-  const cars=JSON.parse(match[1]);
-  return [0,2].map(i=>{
-    const p=cars[i];
-    if(!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite))throw Error('Invalid car anchor '+i);
-    return p;
-  });
-}
-const vehicleShot=['Vehicle placement',[16,12,29],[22,0,28],'Driveway car placement'];
-const vehicleButton=document.createElement('button');vehicleButton.textContent=vehicleShot[0];nav.append(vehicleButton);
-const vehicleRoots=[];
-function makeInspectionCar(color){
-  const group=new THREE.Group();
-  function box(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));m.position.set(x,y,z);group.add(m);}
-  box(1.76,.52,3.8,0,.55,0,color);box(1.43,.49,1.65,0,1.01,-.23,0x2a4153);
-  for(const x of [-.84,.84])for(const z of [-1.12,1.12]){
-    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.18,20),new THREE.MeshStandardMaterial({color:0x16191d}));
-    wheel.rotation.z=Math.PI/2;wheel.position.set(x,.33,z);group.add(wheel);
-  }
-  for(const x of [-.64,.64])box(.32,.16,.04,x,.58,1.91,0xfff3be);
-  return group;
-}
-function runtimeVehicleStatus(){return vehicleRoots.map((car,i)=>{
-  const p=car.getWorldPosition(new THREE.Vector3());
-  return 'Car '+[0,2][i]+': X='+p.x.toFixed(2)+' m, Z='+p.z.toFixed(2)+' m';
-}).join(' · ');}
-let vehiclesPromise;
-function showVehiclePlacement(){
-  vehiclesPromise??=fetch('modules/vehicles.js').then(r=>{if(!r.ok)throw Error('Vehicle source HTTP '+r.status);return r.text();}).then(source=>{
-    parseInspectionCars(source).forEach(([x,z,yaw],i)=>{const car=makeInspectionCar([0xe4a344,0x3699df][i]);car.position.set(x,-.005,z);car.rotation.y=yaw;scene.add(car);vehicleRoots.push(car);});
-  });
-  return vehiclesPromise.then(()=>{select(vehicleShot);info.textContent=runtimeVehicleStatus()+' · Inspection proxy cars';if(captureOnly)renderPortrait();})
-    .catch(error=>{info.textContent='Vehicle placement unavailable: '+error.message;});
-}
-vehicleButton.onclick=showVehiclePlacement;
-const vehiclePNG=document.createElement('button');vehiclePNG.textContent='Download vehicle PNG (390 × 844)';nav.append(vehiclePNG);
-vehiclePNG.onclick=()=>showVehiclePlacement().then(()=>{
-  if(vehicleRoots.length!==2)return;
-  try{
-    renderPortrait();
-    const frame=document.createElement('canvas');frame.width=captureWidth;frame.height=captureHeight;
-    const ctx=frame.getContext('2d',{willReadFrequently:true});ctx.drawImage(renderer.domElement,0,0);
-    const pixels=ctx.getImageData(0,0,frame.width,frame.height).data;
-    let lit=0;const colors=new Set();
-    for(let i=0;i<pixels.length;i+=4){const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];if(Math.max(r,g,b)>24)lit++;colors.add((r>>4)*256+(g>>4)*16+(b>>4));}
-    if(lit<frame.width*frame.height*.05||colors.size<8)throw Error('Vehicle PNG failed non-black frame check');
-    vehiclePNG.dataset.frameCheck=lit+' lit pixels; '+colors.size+' color buckets';
-    const link=document.createElement('a');link.href=frame.toDataURL('image/png');link.download='driveway-vehicle-placement-390x844.png';link.click();
-  }catch(error){info.textContent=error.message;}finally{if(!captureOnly){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));render();}}
-});
-if(params.get('shot')==='vehicle-placement')showVehiclePlacement();
 </script></html>
