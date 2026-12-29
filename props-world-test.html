@@ -939,14 +939,14 @@ async function showBazaarScooter(){
 scooterButton.onclick=showBazaarScooter;
 if(params.get('scooter')==='1')showBazaarScooter();
 
-const sedanShot=['Bazaar sedan',[88,3.0,47.8],[84,.72,42],'Bazaar · Kenney sedan'];
+const sedanShot=['Bazaar sedan',[75.3,3.0,51.7],[71.5,.75,43],'Bazaar · Kenney sedan'];
 const sedanPlay=document.createElement('button');sedanPlay.textContent='Play Bazaar sedan drive-by';nav.append(sedanPlay);
 let sedanAsset,sedanRun=0;
 async function prepareSedan(){
  await loadRiderScooterScript();const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
  const {scene:car}=await new GLTFLoader().loadAsync('https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/6eff5b79357bff6bf9b578f7a50b29d8cb42ed74/packs/kenney-car-kit/models/sedan/sedan.glb');
  const box=new THREE.Box3().setFromObject(car,true),size=box.getSize(new THREE.Vector3());car.scale.setScalar(4.2/size.z);
- car.rotation.y=Math.PI/2;car.position.set(84,0,42);car.updateMatrixWorld(true);
+ car.rotation.y=Math.PI/2;car.position.set(71.5,0,43);car.updateMatrixWorld(true);
  const names=['wheel-front-right','wheel-front-left','wheel-back-right','wheel-back-left'];
  const wheels=names.map(name=>{const tire=car.getObjectByName(name);if(!tire)throw Error('Missing '+name);const b=new THREE.Box3().setFromObject(tire,true);return {tire,floor:b.min.y,radius:b.getSize(new THREE.Vector3()).y*.5,hub:tire.getWorldPosition(new THREE.Vector3()),rotation:tire.quaternion.clone()};});
  const low=Math.min(...wheels.map(w=>w.floor)),high=Math.max(...wheels.map(w=>w.floor));if(high-low>.005)throw Error('Sedan tires are not level');
@@ -956,7 +956,7 @@ async function prepareSedan(){
  for(const w of wheels){w.shadow=new THREE.Mesh(geo,mat);w.shadow.rotation.x=-Math.PI/2;w.shadow.position.set(w.hub.x,-.014,w.hub.z);scene.add(w.shadow);}
  return {car,wheels};
 }
-function sedanFrame(a,p){const d=5*p*p*(3-2*p);a.car.position.x=81.5+d;for(const w of a.wheels){w.tire.quaternion.copy(w.rotation);w.tire.rotateX(-d/w.radius);w.shadow.position.x=w.hub.x+d-2.5;}camera.position.set(88+d-2.5,3,47.8);camera.lookAt(84+d-2.5,.72,42);if(captureOnly)renderPortrait();else render();}
+function sedanFrame(a,p){const d=5*p*p*(3-2*p);a.car.position.x=69+d;for(const w of a.wheels){w.tire.quaternion.copy(w.rotation);w.tire.rotateX(-d/w.radius);w.shadow.position.x=w.hub.x+d-2.5;}camera.position.set(75.3+d-2.5,3,51.7);camera.lookAt(71.5+d-2.5,.75,43);if(captureOnly)renderPortrait();else render();}
 async function showSedan(play){sedanPlay.disabled=true;try{sedanAsset??=prepareSedan();const a=await sedanAsset;const id=++sedanRun;select(sedanShot);if(!play){sedanFrame(a,.52);return;}const started=performance.now();function tick(now){if(id!==sedanRun||activeShot!==sedanShot)return;const p=Math.min(1,(now-started)/7000);sedanFrame(a,p);if(p<1)requestAnimationFrame(tick);}requestAnimationFrame(tick);}catch(e){sedanAsset=undefined;info.textContent='Bazaar sedan unavailable: '+e.message;}finally{sedanPlay.disabled=false;}}
 sedanPlay.onclick=()=>showSedan(true);if(params.get('sedan')==='1')showSedan(false);
 
