@@ -3,6 +3,7 @@ const TAU = Math.PI * 2;
 const unit = x => Math.max(0, Math.min(1, x));
 const noise = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+
 // Map playback seconds to scene seconds. Each window is {start, duration, rate}
 // in playback time; callers must supply non-overlapping windows.
 export function sceneTimeAt(time, windows = []) {
@@ -12,19 +13,39 @@ export function sceneTimeAt(time, windows = []) {
   }, time);
 }
 
+
 // Draw after the scene. Coordinates and radius are in the caller's canvas units.
 // Cues: {type: 'blast' | 'bullet-time', start, duration?, x, y, radius?, seed?}.
 // Pure in time: renders the same frame during playback, scrubbing or export.
-export function drawVfx(ctx, time, cues = []) {
+// Estate world coordinates (X/Y/Z). The scene owns the camera and visibility.
+// project({x,y,z}, sceneTime, cue) returns canvas {x,y,visible}, or null.
+function estateCue(cue, time, project) {
+  if (!cue.estateAnchor) return cue;
+  if (typeof project !== 'function') return null;
+  const y = cue.worldY ?? 0;
+  const point = cue.estateAnchor === 'driveway' ? {x:17,y,z:17}
+    : cue.estateAnchor === 'main-street' ? {x:cue.worldX,y,z:51} : null;
+  if (!point || !Object.values(point).every(Number.isFinite)) return null;
+  const screen = project(point,time,cue);
+  if (!screen || screen.visible === false) return null;
+  return {...cue,x:screen.x,y:screen.y,
+    sourceVisible:cue.sourceVisible === true && screen.visible === true};
+}
+
+export function drawVfx(ctx, time, cues = [], project) {
   ctx.save();
   try {
-    for (const cue of cues) {
-      const {type, start, x, y, radius = 72, seed = 1, duration = type === 'blast' ? 0.8 : 1.2} = cue;
+    for (const input of cues) {
+      const cue = estateCue(input, time, project);
+      if (!cue) continue;
+      const {type, start, x, y, radius = 72, seed = 1, duration = practicalDuration[type] ?? (type === 'blast' ? 0.8 : 1.2)} = cue;
       if (![time, start, x, y, radius, duration, seed].every(Number.isFinite) || radius <= 0 || duration <= 0) continue;
       const p = (time - start) / duration;
       if (p < 0 || p >= 1) continue;
       const fade = (1 - p) ** 2;
-      if (type === 'blast') {
+      if (Object.hasOwn(practicalDuration, type)) {
+        practical(ctx, cue, p, radius);
+      } else if (type === 'blast') {
         const r = radius * (0.15 + p);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
         glow.addColorStop(0, 'rgba(255,245,198,' + fade + ')');
@@ -47,6 +68,125 @@ export function drawVfx(ctx, time, cues = []) {
           ctx.stroke();
         }
       }
+    }
+  } finally { ctx.restore(); }
+}
+
+
+// Batch 1. Optional plateFrames: preloaded, alpha-matted practical footage
+// frames (CanvasImageSource[]), plateFps, plateWidth, plateHeight. Never sample
+// a live video clock. No new repo assets are needed to use the procedural fallback.
+const practicalDuration = Object.freeze({explosion: 1.25, smoke: 3, fire: 2,
+  sparks: 0.65, debris: 1.1, 'muzzle-flash': 0.075});
+
+function practical(ctx, cue, p, r) {
+  const {x,y,type,seed=1,angle=0,plateFrames,plateFps=24,plateWidth,plateHeight} = cue;
+  ctx.save();
+  try {
+    if (cue.occlusionPath) ctx.clip(cue.occlusionPath);
+    if (type==='muzzle-flash' && cue.sourceVisible !== true) return;
+    ctx.globalAlpha *= Number.isFinite(cue.exposure) ? unit(cue.exposure) : 1;
+    ctx.translate(x,y);
+    ctx.rotate(Number.isFinite(angle) ? angle : 0);
+    r *= Number.isFinite(cue.depthScale) ? Math.max(.05, Math.min(2,cue.depthScale)) : 1;
+    const seconds = p * (cue.duration ?? practicalDuration[type]);
+    if (Array.isArray(plateFrames) && Number.isFinite(plateFps) && plateFps > 0 && plateFrames.length) {
+      const frame = plateFrames[Math.min(plateFrames.length-1,Math.floor(seconds*plateFps))];
+      const w = plateWidth ?? 2*r, h = plateHeight ?? 2*r;
+      if (frame && Number.isFinite(w) && Number.isFinite(h) && w>0 && h>0) {
+        ctx.drawImage(frame,-w/2,-h/2,w,h);
+        return;
+      }
+    }
+    const q=(i,j)=>noise(seed+i*13+j*109);
+    const puff=(px,py,sz,sx,sy,tone,a)=>{
+      ctx.save(); ctx.translate(px,py); ctx.scale(sx,sy);
+      const g=ctx.createRadialGradient(0,0,0,0,0,sz);
+      g.addColorStop(0,'rgba('+tone+','+unit(a)+')');
+      g.addColorStop(.55,'rgba('+tone+','+unit(a*.58)+')');
+      g.addColorStop(1,'rgba('+tone+',0)');
+      ctx.fillStyle=g; ctx.fillRect(-sz,-sz,sz*2,sz*2); ctx.restore();
+    };
+    const fade=(1-p)**1.4;
+    function spill(strength, spread) {
+      ctx.save();
+      if (cue.surfacePath) ctx.clip(cue.surfacePath);
+      ctx.globalCompositeOperation='screen';
+      puff(0,r*.07,r*spread,1,.27,'255,144,56',strength);
+      puff(0,r*.03,r*spread*.56,1,.37,'255,207,120',strength*.63);
+      ctx.restore();
+    }
+    if(type==='explosion') spill(.83*Math.exp(-p*7),1.65);
+    if(type==='fire') spill(.34*Math.min(1,p*14,(1-p)*8),.93);
+    const flicker=(i,t)=>.76+.24*Math.sin(t*39+i*2.13)*Math.sin(t*61+i*.73);
+    if (type==='smoke' || type==='explosion') {
+      const burst=type==='explosion';
+      for(let i=0;i<34;i++) {
+        const h=unit((p-q(i,0)*.27)/.73);
+        if(!h) continue;
+        const a=q(i,1)*TAU, d=r*(.12+.78*h)*(burst ? 1 : .48);
+        const gray=43+Math.floor(q(i,2)*39+h*28);
+        const bx=Math.cos(a)*d+r*.38*h, by=-r*h*1.17+Math.sin(a)*d;
+        const opacity=Math.sin(Math.PI*h)*(1-h)**.65*Math.min(1,fade*2);
+        puff(bx+r*.07,by+r*.10,r*(.11+.23*h),1,.82,'24,22,20',opacity*.61);
+        puff(bx-r*.06,by-r*.1,r*(.08+.17*h),1,.85,'136,127,115',opacity*.38);
+        puff(bx,by,
+          r*(.13+.31*h)*(.6+q(i,3)),1,.73+q(i,4)*.4,
+          [gray,gray-3,gray-7].join(','),.56*Math.sin(Math.PI*h)*(1-h)**.65*Math.min(1,fade*2));
+      }
+      if(burst && p<.34) puff(0,-r*p*.6,r*(.25+p*.45),1,.85,'255,245,208',.94*(1-p/.34));
+      if(burst && p<.46) for(let i=0;i<15;i++) {
+        const a=q(i,6)*TAU, d=r*(.07+p)*q(i,7);
+        puff(Math.cos(a)*d,Math.sin(a)*d-r*p*.45,r*(.12+q(i,8)*.27),1,.87,
+          i%3===0?'255,229,172':'242,102,36',.63*(1-p/.46)**2);
+      }
+    } else if (type==='fire') {
+      for(let i=0;i<27;i++) {
+        const age=(p*(1.2+q(i,0)*1.8)+q(i,1))%1;
+        const a=Math.sin(Math.PI*age)*Math.min(1,p*15,(1-p)*9);
+        const dx=(q(i,2)-.5)*r*.73*(1-age*.61)+Math.sin(age*7+i)*r*.15;
+        if(age<.43) puff(dx,-age*r*1.1,r*(.05+.045*q(i,3)),.75,1.32,'255,239,152',a*.88);
+        puff(dx,-age*r*1.34,r*(.08+.13*q(i,3)),.7,1.8,
+          age<.37?'255,207,106':'239,97,31',a*.73*flicker(i,p));
+      }
+    } else if (type==='sparks' || type==='debris') {
+      const sparks=type==='sparks';
+      if(sparks && p<.19) {spill(.52*(1-p/.19),.82); puff(0,0,r*.19,1,.74,'255,250,226',.95*(1-p/.19));}
+      for(let i=0;i<(sparks?68:18);i++) {
+        const a=-Math.PI*q(i,0), speed=r*(.4+q(i,1)*1.55);
+        const birth=q(i,5)*.10, life=.22+q(i,6)*.78;
+        const age=p-birth;
+        if (age<0 || age>=life) continue;
+        const cool=unit(age/life), light=(1-cool)**1.7;
+        const drift=t=>1-Math.exp(-t*1.8);
+        const px=t=>Math.cos(a)*speed*drift(t), py=t=>Math.sin(a)*speed*drift(t)+r*t*t*.87;
+        if(sparks) {
+          const back=Math.max(0,age-.02-q(i,2)*.075);
+          ctx.strokeStyle='rgba(255,'+Math.floor(251-163*cool)+','+Math.floor(242-213*cool)+','+light*.99+')';
+          ctx.lineWidth=.7+q(i,4)*2.05;
+          ctx.beginPath();ctx.moveTo(px(back),py(back));ctx.lineTo(px(age),py(age));ctx.stroke();
+          if(cool<.35) puff(px(age),py(age),1.3+q(i,4),1,1,'255,250,224',light*.85);
+        } else {
+          const w=r*(.014+q(i,2)*.065);
+          ctx.save();ctx.translate(px(age),py(age));ctx.rotate(i+p*(q(i,3)-.5)*16);
+          ctx.fillStyle='rgba(75,62,50,'+Math.min(1,light*3)+')';
+          ctx.beginPath();ctx.moveTo(-w,-w*.36);ctx.lineTo(w,-w*.65);ctx.lineTo(w*.34,w);ctx.lineTo(-w*.67,w*.52);ctx.closePath();ctx.fill();
+          ctx.fillStyle='rgba(153,125,94,'+light*.72+')';
+          ctx.beginPath();ctx.moveTo(-w,-w*.36);ctx.lineTo(w,-w*.65);ctx.lineTo(w*.17,w*.05);ctx.lineTo(-w*.67,w*.52);ctx.closePath();ctx.fill();ctx.restore();
+        }
+      }
+    } else if(type==='muzzle-flash') {
+      const a=(1-p)**5;
+      for(let i=0;i<8;i++) puff(r*(.14+q(i,0)*.55),r*(q(i,1)-.5)*.22,
+        r*(.10+q(i,2)*.16),1.75,.35+q(i,3)*.36,i%2?'255,225,163':'255,151,64',a*.71);
+      puff(r*.13,0,r*.21,1.7,.63,'255,249,221',a*.93);
+      ctx.fillStyle='rgba(255,250,229,'+a*.72+')';
+      ctx.beginPath();ctx.moveTo(0,0);
+      for(let i=0;i<15;i++){
+        const u=i/14, sign=i%2?1:-1;
+        ctx.lineTo(r*(.05+u*(.34+q(i,8)*.33)),sign*r*(.025+q(i,9)*.11)*(1-u));
+      }
+      ctx.closePath();ctx.fill();
     }
   } finally { ctx.restore(); }
 }
