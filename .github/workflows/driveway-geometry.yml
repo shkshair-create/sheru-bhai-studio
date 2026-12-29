@@ -18,13 +18,10 @@ jobs:
         run: |
           node --check modules/vehicles.js
           python3 - <<'PY'
-          import re
           from pathlib import Path
           vehicles = Path('modules/vehicles.js').read_text()
           scene = Path('props-world-test.html').read_text()
-          homes = re.search(r'worldHomes={cars:[(.*?)],bikes:', vehicles).group(1)
-          cars = [tuple(map(float, m)) for m in re.findall(r'[([d.]+),([d.]+),(0)]', homes)]
-          assert cars[0] == (22.25, 24, 0) and cars[2] == (22.25, 32, 0), cars
+          assert "worldHomes={cars:[[22.25,24,0],[18.65,24,0],[22.25,32,0]," in vehicles
           assert 'slab(17,17,7,29,' in scene
           assert 'slab(0,46,100,10,' in scene
           assert 22.25 - .93 - 17 >= .18 and 24 - (22.25 + .93) >= .18
