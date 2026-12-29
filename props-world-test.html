@@ -442,11 +442,52 @@ detail('Gali galvanized utility pail',87.21,45.23,floor88,()=>{
   const point=t=>new THREE.Vector3(Math.cos(t)*.156,.23+Math.sin(t)*.145,0);
   for(let i=0;i<10;i++)span84(group,finish.iron,point(i*Math.PI/10),point((i+1)*Math.PI/10),.007);
 });
+// Batch 89: Episode 4 repair nook on the Bazaar slab.
+const radio89={url:"https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",files:{
+  "vintage_radio_transceiver_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_nor_gl_1k.jpg",
+  "vintage_radio_transceiver_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_diff_1k.jpg",
+  "vintage_radio_transceiver_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_arm_1k.jpg",
+  "vintage_radio_transceiver_accessories_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+  "vintage_radio_transceiver_accessories_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_diff_1k.jpg",
+  "vintage_radio_transceiver_accessories_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_arm_1k.jpg",
+  "vintage_radio_transceiver.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_radio_transceiver/vintage_radio_transceiver.bin"
+},x:83.45,z:34.85,y:.885};
+finish.enamel89=new THREE.MeshStandardMaterial({color:0x697d75,roughness:.68});
+finish.cloth89=new THREE.MeshStandardMaterial({color:0x88745a,roughness:1});
+const floor89=-.015;
+detail('Episode 4 radio repair counter',83.45,34.85,floor89,box=>{
+  for(const x of [-.435,.435])for(const z of [-.47,.47])box('cedar',x,.42,z,.075,.84,.075);
+  box('doorLight87',0,.865,0,1.03,.07,1.08);
+  box('cedar',0,.755,.487,.94,.12,.071);
+  box('cedar',0,.23,0,.92,.05,.9);
+});
+detail('Repair nook enamel parts bowl',83.05,35.17,radio89.y,()=>{
+  const group=dressing.children.at(-1),mat=finish.enamel89.clone();mat.side=THREE.DoubleSide;
+  const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.072,.037,.052,16,1,true),mat);bowl.position.y=.027;group.add(bowl);
+  const foot=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.012,16),finish.enamel89);foot.position.y=.006;group.add(foot);
+});
+detail('Repair nook folded work cloth',83.79,35.19,radio89.y,box=>{
+  box('cloth89',0,.014,0,.19,.028,.16);
+  box('linen',.003,.029,.005,.18,.008,.14);
+});
+detail('Repair nook timber parts box',83.44,34.96,floor89+.255,box=>{
+  box('door87',0,.105,0,.37,.21,.27);box('doorLight87',0,.216,0,.39,.038,.29);
+  box('iron',0,.196,.141,.056,.052,.014);
+});
+detail('Repair nook low cane stool',84.22,35.25,floor89,box=>{
+  for(const x of [-.134,.134])for(const z of [-.134,.134])box('cedar',x,.176,z,.048,.352,.048);
+  box('cedar',0,.359,0,.355,.063,.355);
+  for(let z=-.137;z<=.14;z+=.027)box('coir',0,.395,z,.29,.013,.022);
+});
+function radioFile89(url){
+  const basename=new URL(url,radio89.url).pathname.split('/').at(-1);
+  return radio89.files[basename]||url;
+}
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall'],['Gali laundry lane',[89.2,3.1,56.6],[89.2,1.47,43.5],'Aakhri Gali · Wires, laundry and home details'],['Gali old doorway',[91.1,1.95,46.15],[86.58,1.04,43.27],'Aakhri Gali · Old doorway and cricket poster'],['Gali cooler corner',[89.4,2.72,48.5],[90.48,1.08,44.55],'Aakhri Gali · Cooler drain and corner bench']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall'],['Gali laundry lane',[89.2,3.1,56.6],[89.2,1.47,43.5],'Aakhri Gali · Wires, laundry and home details'],['Gali old doorway',[91.1,1.95,46.15],[86.58,1.04,43.27],'Aakhri Gali · Old doorway and cricket poster'],['Gali cooler corner',[89.4,2.72,48.5],[90.48,1.08,44.55],'Aakhri Gali · Cooler drain and corner bench'],['Episode 4 radio',[85.4,1.85,37.6],[83.48,1.00,34.85],'Aakhri Gali · Episode 4 radio repair nook']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 const dayBackground=scene.background,daySun=sun.intensity;
 function select(s){activeShot=s;const warm=s[0]==='Gali lantern wall';scene.background=warm?new THREE.Color(0x74676b):dayBackground;sun.intensity=warm?.42:daySun;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
@@ -601,4 +642,34 @@ async function showBazaarScooter(){
 }
 scooterButton.onclick=showBazaarScooter;
 if(params.get('scooter')==='1')showBazaarScooter();
+// Load the original CC0 1K glTF and its published dependencies on demand.
+const radioButton89=document.createElement('button');radioButton89.textContent='Load Episode 4 radio';nav.append(radioButton89);
+let radioPending89;
+async function showRadio89(){
+  radioButton89.disabled=true;info.textContent='Loading Poly Haven Episode 4 radio…';
+  try{
+    radioPending89??=(async()=>{
+      const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+      const manager=new THREE.LoadingManager();manager.setURLModifier(radioFile89);
+      const {scene:model}=await new GLTFLoader(manager).loadAsync(radio89.url);
+      model.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(model,true),size=bounds.getSize(new THREE.Vector3());
+      const body=model.getObjectByName('vintage_radio_transceiver')||model;
+      const bodySize=new THREE.Box3().setFromObject(body,true).getSize(new THREE.Vector3());
+      const scale=Math.min(.64/Math.max(size.x,size.z),.46/Math.max(bodySize.x,bodySize.z));
+      if(!Number.isFinite(scale)||scale<=0)throw new Error('Invalid radio dimensions');
+      const center=bounds.getCenter(new THREE.Vector3()),mount=new THREE.Group();
+      mount.name='Episode 4 · Poly Haven Vintage Radio Transceiver';
+      model.scale.multiplyScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+      mount.position.set(radio89.x,radio89.y,radio89.z);mount.rotation.y=Math.PI;mount.add(model);scene.add(mount);
+      return mount;
+    })();
+    await radioPending89;select(shots.find(shot=>shot[0]==='Episode 4 radio'));
+    info.textContent='Episode 4 · Vintage Radio Transceiver · Poly Haven CC0 · 1K';
+    if(captureOnly)renderPortrait();
+  }catch(error){radioPending89=undefined;info.textContent='Episode 4 radio unavailable: '+error.message;}
+  finally{radioButton89.disabled=false;}
+}
+radioButton89.onclick=showRadio89;
+if(params.get('radio')==='1')showRadio89();
 </script></html>
