@@ -722,6 +722,27 @@ if(params.get('shot')==='vehicle-placement')showVehiclePlacement();
 const scooterShot=['Bazaar scooter',[74.2,1.57,46.8],[71,.58,42],'Bazaar · Rider scooter'];
 const scooterButton=document.createElement('button');scooterButton.textContent='Load Bazaar scooter';nav.append(scooterButton);
 let scooterPending;
+const driveButton=document.createElement('button');driveButton.textContent='Play scooter drive-by';nav.append(driveButton);let driveToken=0;
+function driveFrame(result,p){
+  const travel=4*(p*p*(3-2*p)),bob=.012*Math.sin(p*Math.PI*10)*Math.sin(p*Math.PI);
+  const root=result.root;root.position.copy(result.origin);root.position.x+=travel-2;root.position.y+=bob;root.updateMatrixWorld(true);
+  for(const w of result.driveWheels){
+    const hub=w.tire.parent.localToWorld(w.position.clone());hub.y-=bob;
+    w.tire.position.copy(w.tire.parent.worldToLocal(hub));
+    w.tire.quaternion.copy(w.rotation);w.tire.rotateOnAxis(w.axis,-travel/w.radius);
+    w.stamp.position.x=w.x+travel-2;
+  }
+  camera.position.set(74.2+(travel-2)*.88,1.57,46.8);camera.lookAt(71+(travel-2)*.88,.58,42);
+  if(captureOnly)renderPortrait();else render();
+}
+async function playScooter(){
+  const result=await showBazaarScooter();if(!result)return;
+  const token=++driveToken,start=performance.now();
+  function tick(now){if(token!==driveToken||activeShot!==scooterShot)return;const p=Math.min(1,(now-start)/6e3);driveFrame(result,p);if(p<1)requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+}
+driveButton.onclick=playScooter;
+
 function loadRiderScooterScript(){
   if(typeof window.SheruVehicles?.loadStudioWorldScooter==='function')return Promise.resolve();
   return new Promise((resolve,reject)=>{
@@ -751,15 +772,19 @@ async function showBazaarScooter(){
       const map=new THREE.CanvasTexture(ink);map.colorSpace=THREE.SRGBColorSpace;
       const material=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
       const geometry=new THREE.PlaneGeometry(.48,.32);
+      result.origin=result.root.position.clone();result.driveWheels=[];
       for(const contact of result.contact){
         const tire=result.root.getObjectByName(contact.name),center=new THREE.Box3().setFromObject(tire,true).getCenter(new THREE.Vector3());
         const stamp=new THREE.Mesh(geometry,material);stamp.name='Bazaar tire contact shadow';stamp.rotation.x=-Math.PI/2;
         stamp.position.set(center.x,contact.y+.001,center.z);scene.add(stamp);
+        const bounds=new THREE.Box3().setFromObject(tire,true),size=bounds.getSize(new THREE.Vector3());
+        result.driveWheels.push({tire,stamp,x:center.x,position:tire.position.clone(),rotation:tire.quaternion.clone(),radius:Math.max(.1,size.y/2),axis:new THREE.Vector3(0,0,1).applyQuaternion(tire.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize()});
       }
       return result;
     })();
-    await scooterPending;select(scooterShot);
-    if(captureOnly)renderPortrait();
+    const result=await scooterPending;++driveToken;select(scooterShot);
+    driveFrame(result,params.get('drive-frame')==='mid'?.47:.5);
+    return result;
   }catch(error){scooterPending=undefined;info.textContent='Bazaar scooter unavailable: '+error.message;}
   finally{scooterButton.disabled=false;}
 }
