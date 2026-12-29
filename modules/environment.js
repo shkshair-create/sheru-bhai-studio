@@ -515,7 +515,7 @@ const hills=[];for(let i=0;i<10;i++){const x=(i-4.5)*15;hills.push([x,-1,-74-i%3
 
 // Upgrade the masonry in place so existing meshes keep their material reference.
 {
-  const shelfURL = new URL('./materials.js', document.currentScript?.src || new URL('./modules/environment.js',document.baseURI));
+  const shelfURL = new URL('./modules/materials.js', document.baseURI);
   const mobile = matchMedia('(pointer: coarse)').matches;
   import(shelfURL.href).then(({applyShelfMaterial})=>applyShelfMaterial(T,masonry,'stone',{mobile})).catch(error=>console.warn('Sheru environment: original masonry retained.',error));
 }
