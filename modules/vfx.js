@@ -37,12 +37,12 @@ function estateCue(cue, time, project) {
 function drawEstateAir(ctx,time,project) {
   const gust=Math.sin(time*.92), drift=time*.32+.26*gust;
   const point=(x,y,z)=>{const p=project({x,y,z},time,{type:'estate-air'});return p&&p.visible!==false&&Number.isFinite(p.x)&&Number.isFinite(p.y)?p:null};
-  for(let i=0;i<34;i++){
+  for(let i=0;i<72;i++){
     const j=227+i*11, phase=((noise(j)+drift*.055)%1+1)%1;
     const x=12+phase*18, y=.22+noise(j+1)*1.7+.13*Math.sin(time*1.7+i), z=14+noise(j+2)*40;
     const p=point(x,y,z), q=point(x,y+.15,z);if(!p||!q)continue;
-    const a=(.10+.13*noise(j+3))*Math.sin(Math.PI*phase)**2;
-    const r=Math.max(.42,Math.min(1.55,Math.hypot(p.x-q.x,p.y-q.y)*.36));
+    const a=(.27+.25*noise(j+3))*Math.sin(Math.PI*phase)**2;
+    const r=Math.max(.78,Math.min(2.15,Math.hypot(p.x-q.x,p.y-q.y)*.52));
     ctx.fillStyle='rgba(244,211,158,'+a+')';ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();
   }
   for(let i=0;i<26;i++){
