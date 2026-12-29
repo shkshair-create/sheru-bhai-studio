@@ -678,11 +678,58 @@ detail('Service yard hand truck',44.15,132.65,pad90,box=>{
   box('zinc',0,.053,.14,.41,.038,.29);
   box('tool90',0,.985,0,.43,.044,.048);
 });
+// Batch 93: Pocket green, X 7–31 / Z 151–159 in the lot plan.
+slab(7,151,24,8,0x687c49,pad90);
+slab(14,153.2,8,4.4,0xad9e81,pad90+.001);
+const green93=pad90+.001;
+finish.lamp93=new THREE.MeshStandardMaterial({color:0xffd184,emissive:0xd6822c,emissiveIntensity:.35,roughness:.68});
+finish.leaf93=new THREE.MeshStandardMaterial({color:0x526a37,roughness:.97});
+finish.shade93=new THREE.MeshStandardMaterial({color:0x6f7941,roughness:.96});
+detail('Pocket green broad shade tree',18.1,155.9,green93,box=>{
+  box('limestone',0,.035,0,1.15,.07,1.15);
+  const group=dressing.children.at(-1);
+  const bark=finish.cedar;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.10,.20,2.46,9),bark);
+  trunk.position.y=1.30;group.add(trunk);
+  const v=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const crown=new THREE.IcosahedronGeometry(1,1);
+  for(const [x,y,z,sx,sy,sz] of [[-.86,2.84,.12,1.34,.94,1.15],[.86,2.97,-.14,1.43,1,1.24],[0,3.38,.16,1.39,1.07,1.28],[.25,2.77,.78,1.19,.89,1.07]]){
+    span84(group,bark,v(0,1.82,0),v(x,y-.35,z),.075);
+    const leaves=new THREE.Mesh(crown,x<0?finish.leaf93:finish.shade93);
+    leaves.position.set(x,y,z);leaves.scale.set(sx,sy,sz);group.add(leaves);
+  }
+});
+for(const [side,x] of [['west',15.77],['east',20.43]]){
+  detail('Pocket green '+side+' bench',x,156.75,green93,box=>{
+    for(const dx of [-.62,.62]){
+      box('iron',dx,.21,0,.064,.42,.38);
+      box('iron',dx,.65,-.19,.048,.48,.048);
+    }
+    for(const z of [-.13,0,.13])box('cedar',0,.445,z,1.56,.05,.112);
+    for(const y of [.68,.82])box('cedar',0,y,-.19,1.56,.10,.036);
+  });
+}
+detail('Pocket green lidded bin',21.35,155.65,green93,box=>{
+  box('limestone',0,.04,0,.42,.08,.42);
+  box('notice90',0,.36,0,.32,.56,.31);
+  box('iron',0,.652,0,.35,.045,.34);
+  box('tool90',0,.68,0,.124,.014,.083);
+});
+detail('Pocket green path lamp',15,154,green93,box=>{
+  box('limestone',0,.07,0,.36,.14,.36);
+  box('iron',0,1.08,0,.092,1.98,.092);
+  box('iron',0,2.09,0,.24,.06,.24);
+  box('lamp93',0,2.20,0,.185,.17,.185);
+  box('iron',0,2.31,0,.25,.05,.25);
+});
+detail('Pocket green path edging',18,153.35,green93,box=>{
+  for(const side of [-1,1])for(let i=0;i<5;i++)box('limestone',side*(1.03+i*.49),.065,0,.46,.13,.14);
+});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall'],['Gali laundry lane',[89.2,3.1,56.6],[89.2,1.47,43.5],'Aakhri Gali · Wires, laundry and home details'],['Gali old doorway',[91.1,1.95,46.15],[86.58,1.04,43.27],'Aakhri Gali · Old doorway and cricket poster'],['Gali cooler corner',[89.4,2.72,48.5],[90.48,1.08,44.55],'Aakhri Gali · Cooler drain and corner bench'],['Episode 4 radio',[85.4,1.85,37.6],[83.48,1.00,34.85],'Aakhri Gali · Episode 4 radio repair nook'],['Commons workshop',[32.0,1.9,97.0],[30.2,.77,94.22],'South Commons · Workshop tools'],['Commons transit',[63.1,2.8,102.8],[63.07,.86,96.12],'South Commons · Transit forecourt'],['Commons clinic',[60.0,2.05,137.7],[60,.91,134],'South Commons · Clinic sign'],['Commons housing',[18.75,.85,137.6],[17.8,.14,136.3],'South Commons · Housing court watering can']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall'],['Gali laundry lane',[89.2,3.1,56.6],[89.2,1.47,43.5],'Aakhri Gali · Wires, laundry and home details'],['Gali old doorway',[91.1,1.95,46.15],[86.58,1.04,43.27],'Aakhri Gali · Old doorway and cricket poster'],['Gali cooler corner',[89.4,2.72,48.5],[90.48,1.08,44.55],'Aakhri Gali · Cooler drain and corner bench'],['Episode 4 radio',[85.4,1.85,37.6],[83.48,1.00,34.85],'Aakhri Gali · Episode 4 radio repair nook'],['Commons workshop',[32.0,1.9,97.0],[30.2,.77,94.22],'South Commons · Workshop tools'],['Commons transit',[63.1,2.8,102.8],[63.07,.86,96.12],'South Commons · Transit forecourt'],['Commons clinic',[60.0,2.05,137.7],[60,.91,134],'South Commons · Clinic sign'],['Commons housing',[18.75,.85,137.6],[17.8,.14,136.3],'South Commons · Housing court watering can'],['Pocket green',[18.1,2.5,166.1],[18.1,1.72,155.8],'South Commons · Pocket green']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 const dayBackground=scene.background,daySun=sun.intensity;
 function select(s){activeShot=s;const warm=s[0]==='Gali lantern wall';scene.background=warm?new THREE.Color(0x74676b):dayBackground;sun.intensity=warm?.42:daySun;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
