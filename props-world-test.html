@@ -483,11 +483,105 @@ function radioFile89(url){
   const basename=new URL(url,radio89.url).pathname.split('/').at(-1);
   return radio89.files[basename]||url;
 }
+// Batch 90: South Commons test pads follow modules/world-expansion-01.js.
+const commons90=[
+  [
+    "Workshop row",
+    22,
+    86,
+    24,
+    16
+  ],
+  [
+    "Transit forecourt",
+    50,
+    86,
+    30,
+    19
+  ],
+  [
+    "Clinic / civic lot",
+    50,
+    123,
+    31,
+    24
+  ],
+  [
+    "Housing court",
+    7,
+    124,
+    24,
+    24
+  ]
+];
+const pad90=-.015;
+slab(0,80,100,80,0x596747,-.12);
+for(const [,x,z,width,depth] of commons90)slab(x,z,width,depth,0x9c8a74,pad90);
+slab(0,108,100,10,0x4b4c50,-.01);
+finish.notice90=new THREE.MeshStandardMaterial({color:0x395650,roughness:.77});
+finish.tool90=new THREE.MeshStandardMaterial({color:0x414441,roughness:.56,metalness:.46});
+function label90(lines,width,height,y,z){
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
+  const paint=canvas.getContext('2d');paint.fillStyle='#354b44';paint.fillRect(0,0,256,128);
+  paint.strokeStyle='#c5bd9e';paint.lineWidth=3;paint.strokeRect(7,7,242,114);
+  paint.fillStyle='#ece4cb';paint.textAlign='center';paint.font='bold 24px sans-serif';paint.fillText(lines[0],128,56);
+  paint.font='17px sans-serif';paint.fillText(lines[1],128,90);
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshStandardMaterial({map,roughness:.88}));
+  face.position.set(0,y,z);dressing.children.at(-1).add(face);
+}
+detail('South Commons workshop tool bench',30.2,94.2,pad90,box=>{
+  for(const x of [-.56,.56])for(const z of [-.26,.26])box('cedar',x,.43,z,.076,.86,.076);
+  box('doorLight87',0,.89,0,1.33,.06,.67);
+  box('cedar',0,.37,0,1.17,.052,.54);
+  box('tool90',-.44,.98,.18,.16,.12,.16);
+  for(const z of [.117,.243])box('zinc',-.44,1.057,z,.19,.035,.035);
+  box('tool90',-.36,1.005,.18,.13,.015,.015);
+});
+detail('South Commons open toolbox and hand tools',30.44,94.25,.905,box=>{
+  box('zinc',0,.014,0,.40,.028,.22);
+  for(const z of [-.103,.103])box('notice90',0,.057,z,.40,.086,.014);
+  for(const x of [-.193,.193])box('notice90',x,.057,0,.014,.086,.204);
+  box('doorLight87',-.07,.048,0,.12,.027,.031);box('tool90',.010,.049,0,.055,.032,.067);
+  box('zinc',.076,.046,-.043,.114,.018,.018);
+  box('zinc',.134,.046,-.043,.03,.018,.052);
+});
+detail('South Commons transit bench',62.18,96.2,pad90,box=>{
+  for(const x of [-.69,.69]){
+    box('iron',x,.22,0,.073,.44,.39);box('iron',x,.67,-.17,.052,.47,.052);
+  }
+  for(const z of [-.14,0,.14])box('cedar',0,.455,z,1.72,.045,.11);
+  for(const y of [.70,.84])box('cedar',0,y,-.172,1.72,.104,.04);
+});
+detail('South Commons transit information board',63.85,95.98,pad90,box=>{
+  for(const x of [-.30,.30]){
+    box('limestone',x,.07,0,.21,.14,.21);box('iron',x,.87,0,.061,1.48,.061);
+  }
+  box('notice90',0,1.51,0,.88,.47,.058);
+  label90(['SOUTH COMMONS','TRANSIT INFORMATION'],.81,.405,1.51,.03);
+});
+detail('South Commons clinic wayfinding sign',60,134,pad90,box=>{
+  for(const x of [-.30,.30]){
+    box('limestone',x,.058,0,.20,.116,.20);box('iron',x,.87,0,.055,1.51,.055);
+  }
+  box('notice90',0,1.52,0,.93,.42,.06);
+  label90(['COMMONS CLINIC','PATIENT ENTRANCE'],.87,.37,1.52,.031);
+});
+detail('South Commons housing court watering can',17.8,136.3,pad90,box=>{
+  const group=dressing.children.at(-1);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.113,.113,.22,14),finish.zinc);
+  body.position.y=.11;group.add(body);
+  const v=(x,y,z)=>new THREE.Vector3(x,y,z);
+  span84(group,finish.zinc,v(.082,.112,0),v(.27,.241,0),.025);
+  box('tool90',.273,.244,0,.032,.055,.056);
+  for(const [a,b] of [[[-.086,.14,0],[-.19,.16,0]],[[-.19,.16,0],[-.19,.074,0]],[[-.19,.074,0],[-.086,.065,0]]])span84(group,finish.tool90,v(...a),v(...b),.012);
+  box('tool90',0,.229,0,.097,.019,.038);
+});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall'],['Gali laundry lane',[89.2,3.1,56.6],[89.2,1.47,43.5],'Aakhri Gali · Wires, laundry and home details'],['Gali old doorway',[91.1,1.95,46.15],[86.58,1.04,43.27],'Aakhri Gali · Old doorway and cricket poster'],['Gali cooler corner',[89.4,2.72,48.5],[90.48,1.08,44.55],'Aakhri Gali · Cooler drain and corner bench'],['Episode 4 radio',[85.4,1.85,37.6],[83.48,1.00,34.85],'Aakhri Gali · Episode 4 radio repair nook']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall'],['Gali laundry lane',[89.2,3.1,56.6],[89.2,1.47,43.5],'Aakhri Gali · Wires, laundry and home details'],['Gali old doorway',[91.1,1.95,46.15],[86.58,1.04,43.27],'Aakhri Gali · Old doorway and cricket poster'],['Gali cooler corner',[89.4,2.72,48.5],[90.48,1.08,44.55],'Aakhri Gali · Cooler drain and corner bench'],['Episode 4 radio',[85.4,1.85,37.6],[83.48,1.00,34.85],'Aakhri Gali · Episode 4 radio repair nook'],['Commons workshop',[32.0,1.9,97.0],[30.2,.77,94.22],'South Commons · Workshop tools'],['Commons transit',[63.1,2.8,102.8],[63.07,.86,96.12],'South Commons · Transit forecourt'],['Commons clinic',[60.0,2.05,137.7],[60,.91,134],'South Commons · Clinic sign'],['Commons housing',[18.75,.85,137.6],[17.8,.14,136.3],'South Commons · Housing court watering can']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 const dayBackground=scene.background,daySun=sun.intensity;
 function select(s){activeShot=s;const warm=s[0]==='Gali lantern wall';scene.background=warm?new THREE.Color(0x74676b):dayBackground;sun.intensity=warm?.42:daySun;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
