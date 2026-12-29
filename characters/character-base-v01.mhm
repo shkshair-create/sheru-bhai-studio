@@ -1,0 +1,12 @@
+version v1.2.0
+name character-base-v01
+modifier macrodetails/Gender 1.000000
+modifier macrodetails/Age 0.590000
+modifier macrodetails-universal/Muscle 0.610000
+modifier macrodetails-universal/Weight 0.530000
+modifier macrodetails-height/Height 0.520000
+modifier macrodetails-proportions/BodyProportions 0.510000
+modifier head/head-square 0.260000
+skeleton default.mhskel
+clothesHideFaces True
+subdivide False
