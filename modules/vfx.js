@@ -32,9 +32,33 @@ function estateCue(cue, time, project) {
     sourceVisible:cue.sourceVisible === true && screen.visible === true};
 }
 
+// World-only golden-hour pass. Seeded drift and a common gust field make
+// every frame seekable; no scene assets or wall-clock state are needed.
+function drawEstateAir(ctx,time,project) {
+  const gust=Math.sin(time*.92), drift=time*.32+.26*gust;
+  const point=(x,y,z)=>{const p=project({x,y,z},time,{type:'estate-air'});return p&&p.visible!==false&&Number.isFinite(p.x)&&Number.isFinite(p.y)?p:null};
+  for(let i=0;i<34;i++){
+    const j=227+i*11, phase=((noise(j)+drift*.055)%1+1)%1;
+    const x=12+phase*18, y=.22+noise(j+1)*1.7+.13*Math.sin(time*1.7+i), z=14+noise(j+2)*40;
+    const p=point(x,y,z), q=point(x,y+.15,z);if(!p||!q)continue;
+    const a=(.10+.13*noise(j+3))*Math.sin(Math.PI*phase)**2;
+    const r=Math.max(.42,Math.min(1.55,Math.hypot(p.x-q.x,p.y-q.y)*.36));
+    ctx.fillStyle='rgba(244,211,158,'+a+')';ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();
+  }
+  for(let i=0;i<26;i++){
+    const j=809+i*9, x=12+noise(j)*18, z=51+(i%2?-1:1)*(3.4+noise(j+1)*.7);
+    const h=.14+noise(j+2)*.30, bend=.06+.045*gust+.025*Math.sin(time*1.9+i*.6);
+    const a=point(x,0,z), b=point(x+bend*.28,h*.57,z), c=point(x+bend,h,z+.025*gust);if(!a||!b||!c)continue;
+    ctx.lineWidth=Math.max(.55,Math.min(1.3,Math.hypot(c.x-a.x,c.y-a.y)*.18));
+    ctx.strokeStyle=i%3?'rgba(102,107,59,.34)':'rgba(181,155,88,.32)';
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(b.x,b.y,c.x,c.y);ctx.stroke();
+  }
+}
+
 export function drawVfx(ctx, time, cues = [], project) {
   ctx.save();
   try {
+    if (Number.isFinite(time) && typeof project === 'function' && cues.some(cue=>cue.estateAnchor)) drawEstateAir(ctx,time,project);
     for (const input of cues) {
       const cue = estateCue(input, time, project);
       if (!cue) continue;
