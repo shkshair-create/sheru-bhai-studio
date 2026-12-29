@@ -17,10 +17,27 @@ export function sceneTimeAt(time, windows = []) {
 // Draw after the scene. Coordinates and radius are in the caller's canvas units.
 // Cues: {type: 'blast' | 'bullet-time', start, duration?, x, y, radius?, seed?}.
 // Pure in time: renders the same frame during playback, scrubbing or export.
-export function drawVfx(ctx, time, cues = []) {
+// Estate world coordinates (X/Y/Z). The scene owns the camera and visibility.
+// project({x,y,z}, sceneTime, cue) returns canvas {x,y,visible}, or null.
+function estateCue(cue, time, project) {
+  if (!cue.estateAnchor) return cue;
+  if (typeof project !== 'function') return null;
+  const y = cue.worldY ?? 0;
+  const point = cue.estateAnchor === 'driveway' ? {x:17,y,z:17}
+    : cue.estateAnchor === 'main-street' ? {x:cue.worldX,y,z:51} : null;
+  if (!point || !Object.values(point).every(Number.isFinite)) return null;
+  const screen = project(point,time,cue);
+  if (!screen || screen.visible === false) return null;
+  return {...cue,x:screen.x,y:screen.y,
+    sourceVisible:cue.sourceVisible === true && screen.visible === true};
+}
+
+export function drawVfx(ctx, time, cues = [], project) {
   ctx.save();
   try {
-    for (const cue of cues) {
+    for (const input of cues) {
+      const cue = estateCue(input, time, project);
+      if (!cue) continue;
       const {type, start, x, y, radius = 72, seed = 1, duration = practicalDuration[type] ?? (type === 'blast' ? 0.8 : 1.2)} = cue;
       if (![time, start, x, y, radius, duration, seed].every(Number.isFinite) || radius <= 0 || duration <= 0) continue;
       const p = (time - start) / duration;
