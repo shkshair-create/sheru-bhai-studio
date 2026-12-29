@@ -273,11 +273,75 @@ detail('Gali lidded milk can',91.38,44.74,ground85,box=>{
   box('iron',0,.452,0,.094,.028,.03);
   for(const x of [-.159,.159])box('iron',x,.28,0,.032,.075,.059);
 });
+// Batch 86: opposing walls, domestic laundry and address details.
+const ground86 = -.015;
+const westFace86 = 86.40, eastFace86 = 91.98;
+finish.limewash86 = new THREE.MeshStandardMaterial({color:0xa38b71,roughness:.97});
+finish.ceramic86 = new THREE.MeshStandardMaterial({color:0xb19b75,roughness:.76});
+finish.linen86 = new THREE.MeshStandardMaterial({color:0xcdc1a2,roughness:.97,side:THREE.DoubleSide});
+finish.indigo86 = new THREE.MeshStandardMaterial({color:0x536a77,roughness:.94,side:THREE.DoubleSide});
+detail('Gali opposite limewashed wall',86.28,43.65,ground86,box=>{
+  box('limewash86',0,1.29,0,.24,2.58,3.75);
+  box('limestone',.136,.12,0,.045,.24,3.75);
+});
+detail('Gali wall wire anchors',89.19,42.55,ground86,box=>{
+  for(const [x,sign] of [[westFace86,1],[eastFace86,-1]]){
+    box('iron',x-89.19+sign*.016,2.46,0,.032,.17,.31);
+    for(const z of [-.088,.088])box('ceramic86',x-89.19+sign*.057,2.46,z,.092,.061,.061);
+  }
+});
+detail('Gali wall-to-wall sagging power wires',0,42.55,ground86,()=>{
+  const group=dressing.children.at(-1);
+  for(const z of [-.088,.088]){
+    const point=t=>new THREE.Vector3(westFace86+.10+(eastFace86-westFace86-.20)*t,2.46-.19*4*t*(1-t),z);
+    for(let i=0;i<12;i++)span84(group,finish.iron,point(i/12),point((i+1)/12),.009);
+  }
+});
+detail('Gali clothesline with drying garments',0,44.24,ground86,box=>{
+  const group=dressing.children.at(-1);
+  const at=t=>[westFace86+.04+(eastFace86-westFace86-.08)*t,2.48-.10*4*t*(1-t)];
+  const point=t=>new THREE.Vector3(...at(t),0);
+  for(let i=0;i<12;i++)span84(group,finish.coir,point(i/12),point((i+1)/12),.008);
+  for(const [x,dir] of [[westFace86,1],[eastFace86,-1]])box('iron',x+dir*.025,2.48,0,.05,.083,.092);
+  for(const [t,w,h,mat] of [[.13,.57,.53,'linen86'],[.23,.40,.39,'indigo86'],[.80,.49,.58,'linen86'],[.90,.33,.42,'indigo86']]){
+    const [x,y]=at(t);
+    const geo=new THREE.PlaneGeometry(w,h,6,4),position=geo.attributes.position;
+    for(let i=0;i<position.count;i++){
+      const u=position.getX(i),v=position.getY(i),hang=.5-v/h;
+      position.setZ(i,.038*Math.sin((u/w+.5)*Math.PI*5)*hang+.027*hang*hang);
+    }
+    geo.computeVertexNormals();
+    const cloth=new THREE.Mesh(geo,finish[mat]);cloth.position.set(x,y-h/2,.02);group.add(cloth);
+    for(const d of [-.35,.35])box('cedar',x+d*w,y,.017,.019,.044,.018);
+  }
+});
+detail('Gali aged Aakhri Gali 17 nameplate',westFace86,44.65,ground86,box=>{
+  box('cedar',.022,1.54,0,.046,.245,.58);
+  for(const z of [-.254,.254])box('iron',.049,1.54,z,.014,.025,.025);
+  const canvas=document.createElement('canvas');canvas.width=128;canvas.height=64;
+  const paint=canvas.getContext('2d');paint.fillStyle='#443c32';paint.fillRect(0,0,128,64);
+  paint.strokeStyle='#b49a75';paint.strokeRect(4,4,120,56);
+  paint.fillStyle='#d4c1a2';paint.font='bold 15px sans-serif';paint.textAlign='center';
+  paint.fillText('AAKHRI GALI',64,28);paint.font='bold 19px sans-serif';paint.fillText('17',64,49);
+  paint.fillStyle='#75634d';for(const [x,y] of [[10,8],[115,11],[22,52],[110,53],[6,31]])paint.fillRect(x,y,5,2);
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(.47,.208),new THREE.MeshStandardMaterial({map,roughness:.95}));
+  face.rotation.y=Math.PI/2;face.position.set(.05,1.54,0);dressing.children.at(-1).add(face);
+});
+detail('Gali galvanized wash basin',86.89,44.82,ground86,()=>{
+  const group=dressing.children.at(-1);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.24,.166,.18,20,1,true),finish.zinc.clone());
+  body.material.side=THREE.DoubleSide;body.position.y=.09;group.add(body);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.166,.165,.025,20),finish.zinc);
+  base.position.y=.013;group.add(base);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.239,.012,6,20),finish.iron);
+  rim.rotation.x=-Math.PI/2;rim.position.y=.18;group.add(rim);
+});
 const params = new URLSearchParams(location.search);
 const captureOnly = params.get('capture') === '1';
 const captureWidth = 390, captureHeight = 844;
 let activeShot;
-const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall']];
+const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[20.5,6.6,56.5],[20.5,.95,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[20.5,26,40],[20.5,.1,30],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[13.5,2.7,33.6],[16.25,.65,33],'Welcome station · (16.25, 33)'],['Hospitality',[27.2,2.8,9.9],[25.9,.67,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)'],['Tree line',[28.7,2.45,27.85],[28.85,.42,24.45],'Aakhri Gali · Estate tree-line dressing'],['Gali',[89,3.2,44.5],[89,.62,38.4],'Aakhri Gali · Shopfront lane'],['Main Street',[54.3,3.3,52.8],[54.3,.75,45.15],'Aakhri Gali · Main Street shoulder'],['Bazaar',[77.7,3.2,41.1],[77.65,1.05,36.0],'Aakhri Gali · Bazaar produce stall'],['Gali tea stop',[89,4.25,49.2],[89,1.75,40.5],'Aakhri Gali · Chai stop and overhead dressing'],['Gali lantern wall',[88.7,2.05,47.05],[91.87,.98,43.63],'Aakhri Gali · Warm lantern wall'],['Gali laundry lane',[89.2,3.1,56.6],[89.2,1.47,43.5],'Aakhri Gali · Wires, laundry and home details']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
 const dayBackground=scene.background,daySun=sun.intensity;
 function select(s){activeShot=s;const warm=s[0]==='Gali lantern wall';scene.background=warm?new THREE.Color(0x74676b):dayBackground;sun.intensity=warm?.42:daySun;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
