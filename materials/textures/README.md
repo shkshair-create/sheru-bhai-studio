@@ -38,3 +38,8 @@ Use provider-supplied 1K maps for the first mobile QA batch, without recompressi
 | brick | baseColor | `materials/textures/brick/Bricks001_1K-JPG_Color.jpg` | 895575 |
 | brick | normal | `materials/textures/brick/Bricks001_1K-JPG_NormalGL.jpg` | 977022 |
 | brick | roughness | `materials/textures/brick/Bricks001_1K-JPG_Roughness.jpg` | 400736 |
+
+
+## Studio World material QA
+
+- [PBR registry and swatches — R01](studio-world-pbr-qa-r01.md)
