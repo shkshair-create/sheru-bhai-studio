@@ -9,8 +9,45 @@ slab(0,0,100,80,0x526446,-.12);slab(6,6,30,29,0x777d52,-.02);slab(17,17,7,29,0x7
 slab(8,9,8,8,0xc4aa8c);slab(8,9,8,.18,0xd3bc9e,2.5,2.5);slab(8,9,.18,8,0xd3bc9e,2.5,2.5);
 for(const [x,z,w,d] of [[16,33,9,2],[24.5,12,3,6],[15.9,26,1.1,7.8],[24,26,1.1,7.8]])slab(x,z,w,d,0x9c9280);
 const root=SheruProps.install(THREE,scene,{world:true,materialQuality:'mobile'});
+const params = new URLSearchParams(location.search);
+const captureOnly = params.get('capture') === '1';
+const captureWidth = 390, captureHeight = 844;
+let activeShot;
 const shots=[['Map',[50,95,93],[50,0,40],'100 × 80 m · NW origin · east +X · south +Z · Main Street Z=51'],['Estate gate',[23,2.1,38],[20.5,0.65,34.7],'Estate gate · (20.5, 34.7)'],['Driveway',[21,4,38],[20.5,.25,28],'Bollards outside the 7 m driveway on both sides'],['Reception',[11.5,1.65,13.05],[10.1,.85,11],'House reception · (10, 11) · inkwell on console'],['Welcome',[18.1,1.75,35],[16.25,.62,33],'Welcome station · (16.25, 33)'],['Hospitality',[28,1.7,15.8],[25.9,.57,13.5],'Hospitality · (25.9, 13.5)'],['Service',[28,1.85,19],[25.2,.57,16.5],'Service · (25.2, 16.5)']];
 function render(){const c=renderer.domElement,w=view.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
-function select(s){camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
-for(const shot of shots){const button=document.createElement('button');button.textContent=shot[0];button.onclick=()=>select(shot);nav.append(button);}window.addEventListener('resize',render);select(shots[0]);
+function select(s){activeShot=s;camera.position.set(...s[1]);camera.lookAt(...s[2]);info.textContent=s[3]+' · Proxy geometry · 32 px textures';render();}
+for(const shot of shots){const button=document.createElement('button');button.textContent=shot[0];button.onclick=()=>select(shot);nav.append(button);}function renderPortrait() {
+  renderer.setPixelRatio(1);
+  renderer.setSize(captureWidth,captureHeight,false);
+  camera.aspect=captureWidth/captureHeight;
+  camera.updateProjectionMatrix();
+  renderer.render(scene,camera);
+}
+function exportPNG() {
+  const name=activeShot[0].toLowerCase().replaceAll(' ','-');
+  try {
+    renderPortrait();
+    renderer.domElement.toBlob(blob=>{
+      if(!blob){info.textContent='PNG capture failed';return;}
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement('a');link.href=url;
+      link.download='props-'+name+'-390x844.png';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    },'image/png');
+  } finally {
+    if(!captureOnly){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));render();}
+  }
+}
+const requested=shots.find(shot=>shot[0].toLowerCase().replaceAll(' ','-')===params.get('shot'))||shots[0];
+select(requested);
+if(captureOnly){
+  document.querySelector('header').hidden=true;nav.hidden=true;
+  Object.assign(renderer.domElement.style,{width:'390px',height:'844px'});
+  renderPortrait();
+} else {
+  const exportButton=document.createElement('button');exportButton.textContent='Download PNG (390 × 844)';
+  exportButton.onclick=exportPNG;nav.append(exportButton);
+  window.addEventListener('resize',render);
+}
+
 </script></html>
